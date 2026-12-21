@@ -1,0 +1,599 @@
+"""Testes da Fase P1 — Market Data Engine.
+
+Testes para provedores de dados, Point-in-Time, Corporate Actions
+e Data Quality Engine.
+"""
+
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from core.corporate_actions.engine import CorporateActionsEngine
+from core.point_in_time.manager import (
+    AcessoTemporal,
+    PointInTimeManager,
+)
+from core.statistical_engine.data_quality import (
+    DataQualityEngine,
+    ProblemaQualidade,
+    SeveridadeQualidade,
+    TipoProblemaQualidade,
+)
+from integrations.market_data_providers import (
+    Asset,
+    AssetType,
+    DataFrequency,
+    ProviderInfo,
+    ProviderType,
+    StubMarketDataProvider,
+    TemporalMetadata,
+)
+
+# =============================================================================
+# Testes do Provedor Stub
+# =============================================================================
+
+
+@pytest.mark.unit
+class TestStubMarketDataProvider:
+    """Testes para o provedor stub de dados de mercado."""
+
+    @pytest.fixture
+    def provider(self):
+        return StubMarketDataProvider()
+
+    @pytest.mark.asyncio
+    async def test_conectar_desconectar(self, provider):
+        """Testa conexão e desconexão do provedor."""
+        assert await provider.conectar() is True
+        assert provider.status == "ok"
+        assert provider.integridade == "ok"
+        assert provider.ultimo_sync is not None
+
+        assert await provider.desconectar() is True
+        assert provider.status == "disconnected"
+
+    @pytest.mark.asyncio
+    async def test_listar_ativos(self, provider):
+        """Testa listagem de ativos."""
+        await provider.conectar()
+        ativos = await provider.listar_ativos()
+
+        assert len(ativos) > 0
+        tickers = [a.ticker for a in ativos]
+        assert "ITUB4" in tickers
+        assert "WEGE3" in tickers
+        assert "VALE3" in tickers
+
+        # Verificar tipos de ativo
+        for ativo in ativos:
+            assert isinstance(ativo, Asset)
+            assert ativo.tipo in (AssetType.STOCK_COMMON, AssetType.STOCK_PREFERRED)
+            assert ativo.origem == "stub"
+            assert ativo.versao == 1
+
+    @pytest.mark.asyncio
+    async def test_obter_candle(self, provider):
+        """Testa obtenção de um candle específico."""
+        await provider.conectar()
+        data = date(2024, 1, 15)
+
+        candle = await provider.obter_candle("ITUB4", data, DataFrequency.DAILY)
+
+        assert candle is not None
+        assert candle.ticker == "ITUB4"
+        assert candle.data == data
+        assert candle.frequencia == DataFrequency.DAILY
+        assert candle.abertura > 0
+        assert candle.maxima > 0
+        assert candle.minima > 0
+        assert candle.fechamento > 0
+        assert candle.volume > 0
+        assert candle.volume_financeiro > 0
+        # Verificar consistência OHLC
+        assert candle.maxima >= candle.minima
+        assert candle.maxima >= candle.abertura
+        assert candle.maxima >= candle.fechamento
+        assert candle.minima <= candle.abertura
+        assert candle.minima <= candle.fechamento
+        # Verificar temporalidade
+        assert isinstance(candle.temporal, TemporalMetadata)
+        assert candle.temporal.data_referencia == data
+        assert candle.temporal.origem == "stub"
+
+    @pytest.mark.asyncio
+    async def test_obter_candle_ativo_inexistente(self, provider):
+        """Testa obtenção de candle para ativo não cadastrado."""
+        await provider.conectar()
+        candle = await provider.obter_candle("XXXX99", date(2024, 1, 15))
+        # O stub gera dados para qualquer ticker
+        assert candle is not None
+        assert candle.ticker == "XXXX99"
+
+    @pytest.mark.asyncio
+    async def test_obter_serie_candles(self, provider):
+        """Testa obtenção de série de candles."""
+        await provider.conectar()
+        data_inicio = date(2024, 1, 1)
+        data_fim = date(2024, 1, 10)
+
+        candles = await provider.obter_candles("ITUB4", data_inicio, data_fim, DataFrequency.DAILY)
+
+        assert len(candles) > 0
+        # Verificar que apenas dias úteis são retornados
+        for candle in candles:
+            assert candle.data.weekday() < 5  # Segunda a sexta
+            assert data_inicio <= candle.data <= data_fim
+
+    @pytest.mark.asyncio
+    async def test_obter_eventos_corporativos(self, provider):
+        """Testa obtenção de eventos corporativos (stub retorna vazio)."""
+        await provider.conectar()
+        eventos = await provider.obter_eventos_corporativos("ITUB4")
+        assert eventos == []
+
+    @pytest.mark.asyncio
+    async def test_obter_dados_fundamentalistas(self, provider):
+        """Testa obtenção de dados fundamentalistas (stub retorna None)."""
+        await provider.conectar()
+        dados = await provider.obter_dados_fundamentalistas("ITUB4", 2023, 4)
+        assert dados is None
+
+    @pytest.mark.asyncio
+    async def test_obter_indicador_macro(self, provider):
+        """Testa obtenção de indicador macro (stub retorna None)."""
+        await provider.conectar()
+        indicador = await provider.obter_indicador_macro("selic", date(2024, 1, 1))
+        assert indicador is None
+
+    @pytest.mark.asyncio
+    async def test_health_check(self, provider):
+        """Testa health check do provedor."""
+        await provider.conectar()
+        info = await provider.health_check()
+
+        assert isinstance(info, ProviderInfo)
+        assert info.nome == "stub"
+        assert info.tipo == ProviderType.STUB
+        assert info.status == "ok"
+        assert info.integridade == "ok"
+
+
+# =============================================================================
+# Testes do Point-in-Time Manager
+# =============================================================================
+
+
+@pytest.mark.unit
+class TestPointInTimeManager:
+    """Testes para o gerenciador point-in-time."""
+
+    def test_modo_tempo_real_sem_restricoes(self):
+        """No modo tempo real, qualquer dado é acessível."""
+        pit = PointInTimeManager()
+        pit.modo_tempo_real()
+
+        status, motivo = pit.verificar_acesso_temporal(date(2025, 12, 31))
+        assert status == AcessoTemporal.PERMITIDO
+        assert motivo is None
+
+        assert pit.esta_em_modo_historico() is False
+
+    def test_modo_historico_bloqueia_futuro(self):
+        """No modo histórico, dados futuros são bloqueados."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 1, 2))
+
+        status, motivo = pit.verificar_acesso_temporal(date(2018, 1, 3))
+        assert status == AcessoTemporal.BLOQUEADO_FUTURO
+        assert motivo is not None
+        assert "futuro" in motivo.lower() or "posterior" in motivo.lower()
+
+        assert pit.esta_em_modo_historico() is True
+
+    def test_modo_historico_permite_passado(self):
+        """No modo histórico, dados do passado são permitidos."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 1, 2))
+
+        status, motivo = pit.verificar_acesso_temporal(date(2018, 1, 1))
+        assert status == AcessoTemporal.PERMITIDO
+        assert motivo is None
+
+    def test_modo_historico_permite_dia_referencia(self):
+        """No modo histórico, dados da própria data de referência são permitidos."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 1, 2))
+
+        status, motivo = pit.verificar_acesso_temporal(date(2018, 1, 2))
+        assert status == AcessoTemporal.PERMITIDO
+
+    def test_balanco_nao_divulgado_bloqueado(self):
+        """Balanços com data de divulgação futura são bloqueados."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 3, 1))
+
+        # Balanço de 2017 divulgado em 2018-03-15 (futuro)
+        status, motivo = pit.verificar_balanco_acesso(
+            date(2017, 12, 31), data_divulgacao=date(2018, 3, 15)
+        )
+        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+
+    def test_balanco_divulgado_permitido(self):
+        """Balanços já divulgados são permitidos."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 3, 15))
+
+        status, motivo = pit.verificar_balanco_acesso(
+            date(2017, 12, 31), data_divulgacao=date(2018, 3, 10)
+        )
+        assert status == AcessoTemporal.PERMITIDO
+
+    def test_filtrar_dados_acessiveis(self):
+        """Filtro deve retornar apenas dados acessíveis."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 1, 15))
+
+        dados = [
+            {"data_referencia": date(2018, 1, 10), "valor": 1},
+            {"data_referencia": date(2018, 1, 20), "valor": 2},  # futuro
+            {"data_referencia": date(2018, 1, 5), "valor": 3},
+        ]
+
+        acessiveis = pit.filtrar_dados_acessiveis(dados)
+        assert len(acessiveis) == 2
+        assert acessiveis[0]["valor"] == 1
+        assert acessiveis[1]["valor"] == 3
+
+    def test_verificar_look_ahead_bias_levanta_excecao(self):
+        """Deve levantar exceção quando há look-ahead bias."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 1, 2))
+
+        with pytest.raises(ValueError, match="Look-ahead bias"):
+            pit.verificar_look_ahead_bias(
+                date(2018, 1, 2),
+                date(2018, 1, 3),
+                descricao="candle futuro",
+            )
+
+    def test_verificar_look_ahead_bias_sem_erro(self):
+        """Não deve levantar exceção quando dados são do passado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 1, 2))
+
+        # Não deve levantar exceção
+        pit.verificar_look_ahead_bias(
+            date(2018, 1, 2),
+            date(2018, 1, 1),
+            descricao="candle passado",
+        )
+
+
+# =============================================================================
+# Testes do Corporate Actions Engine
+# =============================================================================
+
+
+@pytest.mark.unit
+class TestCorporateActionsEngine:
+    """Testes para o engine de eventos corporativos."""
+
+    @pytest.fixture
+    def engine(self):
+        return CorporateActionsEngine()
+
+    def test_registrar_evento(self, engine):
+        """Testa registro de evento corporativo."""
+        evento = engine.registrar_evento(
+            ticker="ITUB4",
+            tipo="dividendo",
+            data_evento=date(2024, 3, 15),
+            valor=Decimal("0.50"),
+            data_declaracao=date(2024, 2, 28),
+            data_divulgacao=date(2024, 3, 1),
+            origem="stub",
+        )
+
+        assert evento["ticker"] == "ITUB4"
+        assert evento["tipo"] == "dividendo"
+        assert evento["data_evento"] == date(2024, 3, 15)
+        assert evento["valor"] == Decimal("0.50")
+        assert evento["origem"] == "stub"
+        assert "id" in evento
+
+    def test_listar_eventos_por_ticker(self, engine):
+        """Testa listagem filtrada por ticker."""
+        engine.registrar_evento("ITUB4", "dividendo", date(2024, 3, 15))
+        engine.registrar_evento("WEGE3", "dividendo", date(2024, 3, 20))
+        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 4, 1))
+
+        eventos_itub4 = engine.listar_eventos(ticker="ITUB4")
+        assert len(eventos_itub4) == 2
+        assert all(e["ticker"] == "ITUB4" for e in eventos_itub4)
+
+    def test_listar_eventos_por_tipo(self, engine):
+        """Testa listagem filtrada por tipo."""
+        engine.registrar_evento("ITUB4", "dividendo", date(2024, 3, 15))
+        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 4, 1))
+
+        dividendos = engine.listar_eventos(tipo="dividendo")
+        assert len(dividendos) == 1
+        assert dividendos[0]["tipo"] == "dividendo"
+
+    def test_calcular_fator_desdobramento(self, engine):
+        """Testa cálculo de fator de ajuste para desdobramento."""
+        ajuste = engine.calcular_fator_ajuste_desdobramento(Decimal("100.00"), Decimal("2.0"))
+
+        assert ajuste.preco_ajustado == Decimal("50.00")
+        assert ajuste.fator_preco == Decimal("0.5")
+        assert ajuste.fator_volume == Decimal("2.0")
+
+    def test_calcular_fator_grupamento(self, engine):
+        """Testa cálculo de fator de ajuste para grupamento."""
+        ajuste = engine.calcular_fator_ajuste_grupamento(Decimal("1.00"), Decimal("1000.0"))
+
+        assert ajuste.preco_ajustado == Decimal("1000.00")
+        assert ajuste.fator_preco == Decimal("1000.0")
+        assert ajuste.fator_volume == Decimal("0.001")
+
+    def test_obter_eventos_disponiveis_respeita_pit(self, engine):
+        """Eventos disponíveis devem respeitar point-in-time."""
+        # Evento divulgado no futuro
+        engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 3, 15),
+            data_divulgacao=date(2024, 4, 1),  # futuro
+        )
+        # Evento já divulgado
+        engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 2, 15),
+            data_divulgacao=date(2024, 2, 20),  # passado
+        )
+
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 1))
+        engine.pit = pit
+
+        disponiveis = engine.obter_eventos_disponiveis(date(2024, 3, 1), "ITUB4")
+        assert len(disponiveis) == 1
+        assert disponiveis[0]["data_evento"] == date(2024, 2, 15)
+
+
+# =============================================================================
+# Testes do Data Quality Engine
+# =============================================================================
+
+
+@pytest.mark.unit
+class TestDataQualityEngine:
+    """Testes para o engine de qualidade de dados."""
+
+    @pytest.fixture
+    def engine(self):
+        return DataQualityEngine()
+
+    def test_validar_candle_valido(self, engine):
+        """Candle válido não deve gerar problemas."""
+        problemas = engine.validar_candle(
+            "ITUB4",
+            Decimal("10.00"),
+            Decimal("11.00"),
+            Decimal("9.50"),
+            Decimal("10.50"),
+            1000000,
+            date(2024, 1, 15),
+        )
+        assert len(problemas) == 0
+
+    def test_validar_candle_maxima_menor_que_minima(self, engine):
+        """Máxima menor que mínima é crítico."""
+        problemas = engine.validar_candle(
+            "ITUB4",
+            Decimal("10.00"),
+            Decimal("9.00"),  # máxima menor que mínima
+            Decimal("9.50"),
+            Decimal("10.50"),
+            1000000,
+            date(2024, 1, 15),
+        )
+        assert len(problemas) > 0
+        assert any(p.severidade == SeveridadeQualidade.CRITICO for p in problemas)
+        assert any(p.tipo == TipoProblemaQualidade.OHLC_INCONSISTENTE for p in problemas)
+
+    def test_validar_candle_valor_negativo(self, engine):
+        """Valores negativos devem gerar erro."""
+        problemas = engine.validar_candle(
+            "ITUB4",
+            Decimal("-10.00"),
+            Decimal("11.00"),
+            Decimal("9.50"),
+            Decimal("10.50"),
+            1000000,
+            date(2024, 1, 15),
+        )
+        assert len(problemas) > 0
+        assert any(p.tipo == TipoProblemaQualidade.VALOR_NEGATIVO for p in problemas)
+
+    def test_validar_candle_maxima_menor_abertura(self, engine):
+        """Máxima menor que abertura é inconsistente."""
+        problemas = engine.validar_candle(
+            "ITUB4",
+            Decimal("11.00"),
+            Decimal("10.00"),  # máxima menor que abertura
+            Decimal("9.50"),
+            Decimal("10.50"),
+            1000000,
+            date(2024, 1, 15),
+        )
+        assert len(problemas) > 0
+        assert any(p.tipo == TipoProblemaQualidade.OHLC_INCONSISTENTE for p in problemas)
+
+    def test_detectar_gaps_temporais(self, engine):
+        """Deve detectar gaps na série temporal."""
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 2), "fechamento": Decimal("10")},
+            {
+                "ticker": "ITUB4",
+                "data": date(2024, 1, 5),
+                "fechamento": Decimal("10"),
+            },  # gap de 3 dias úteis
+        ]
+
+        problemas = engine.detectar_gaps_temporais(candles)
+        assert len(problemas) == 1
+        assert problemas[0].tipo == TipoProblemaQualidade.GAP_TEMPORAL
+        assert problemas[0].ticker == "ITUB4"
+
+    def test_detectar_duplicidades(self, engine):
+        """Deve detectar candles duplicados."""
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10")},
+        ]
+
+        problemas = engine.detectar_duplicidades(candles)
+        assert len(problemas) == 1
+        assert problemas[0].tipo == TipoProblemaQualidade.DUPLICIDADE
+
+    def test_detectar_outlier_preco(self, engine):
+        """Deve detectar variações de preço fora do padrão."""
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10.00")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 2), "fechamento": Decimal("15.00")},  # +50%
+        ]
+
+        problemas = engine.detectar_outliers_preco(candles)
+        assert len(problemas) == 1
+        assert problemas[0].tipo == TipoProblemaQualidade.OUTLIER_PRECO
+        assert problemas[0].severidade == SeveridadeQualidade.AVISO
+
+    def test_detectar_outlier_volume(self, engine):
+        """Deve detectar volumes acima do padrão."""
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "volume": 1000},
+            {"ticker": "ITUB4", "data": date(2024, 1, 2), "volume": 1000},
+            {"ticker": "ITUB4", "data": date(2024, 1, 3), "volume": 1000},
+            {"ticker": "ITUB4", "data": date(2024, 1, 4), "volume": 1000},
+            {"ticker": "ITUB4", "data": date(2024, 1, 5), "volume": 1000},
+            {"ticker": "ITUB4", "data": date(2024, 1, 8), "volume": 30000},  # >5x a média
+        ]
+
+        problemas = engine.detectar_outliers_volume(candles)
+        assert len(problemas) == 1
+        assert problemas[0].tipo == TipoProblemaQualidade.OUTLIER_VOLUME
+
+    def test_validar_integridade_referencial(self, engine):
+        """Deve detectar tickers não cadastrados."""
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1)},
+            {"ticker": "XXXX99", "data": date(2024, 1, 1)},  # não cadastrado
+        ]
+        ativos_validos = {"ITUB4", "WEGE3"}
+
+        problemas = engine.validar_integridade_referencial(candles, ativos_validos)
+        assert len(problemas) == 1
+        assert problemas[0].tipo == TipoProblemaQualidade.INTEGRIDADE_REFERENCIAL
+        assert problemas[0].ticker == "XXXX99"
+
+    def test_gerar_relatorio(self, engine):
+        """Deve gerar relatório consolidado."""
+        problemas = [
+            ProblemaQualidade(
+                tipo=TipoProblemaQualidade.GAP_TEMPORAL,
+                severidade=SeveridadeQualidade.AVISO,
+                ticker="ITUB4",
+                data=date(2024, 1, 5),
+                descricao="Gap detectado",
+            ),
+            ProblemaQualidade(
+                tipo=TipoProblemaQualidade.OHLC_INCONSISTENTE,
+                severidade=SeveridadeQualidade.CRITICO,
+                ticker="ITUB4",
+                data=date(2024, 1, 6),
+                descricao="OHLC inconsistente",
+            ),
+        ]
+
+        relatorio = engine.gerar_relatorio("ITUB4", problemas)
+
+        assert relatorio.ticker == "ITUB4"
+        assert relatorio.total_problemas == 2
+        assert relatorio.problemas_criticos == 1
+        assert relatorio.problemas_aviso == 1
+        assert relatorio.dados_validos is False
+
+    def test_gerar_relatorio_dados_validos(self, engine):
+        """Relatório sem problemas deve indicar dados válidos."""
+        relatorio = engine.gerar_relatorio("ITUB4", [])
+        assert relatorio.dados_validos is True
+        assert relatorio.total_problemas == 0
+
+
+# =============================================================================
+# Testes de integração P1
+# =============================================================================
+
+
+@pytest.mark.integration
+class TestIntegracaoP1:
+    """Testes de integração entre componentes da P1."""
+
+    def test_pit_e_corporate_actions_integracao(self):
+        """PIT e Corporate Actions devem trabalhar juntos."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 1))
+
+        engine = CorporateActionsEngine()
+        engine.pit = pit
+
+        # Registrar evento futuro
+        engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 4, 15),
+            data_divulgacao=date(2024, 3, 10),
+        )
+        # Registrar evento passado
+        engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 2, 15),
+            data_divulgacao=date(2024, 2, 20),
+        )
+
+        disponiveis = engine.obter_eventos_disponiveis(date(2024, 3, 1), "ITUB4")
+        assert len(disponiveis) == 1
+
+    def test_data_quality_e_pit_integracao(self):
+        """Data Quality deve funcionar com dados filtrados pelo PIT."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 1, 15))
+
+        dados = [
+            {"data_referencia": date(2024, 1, 10), "valor": 1, "ticker": "ITUB4"},
+            {"data_referencia": date(2024, 1, 20), "valor": 2, "ticker": "ITUB4"},  # futuro
+            {"data_referencia": date(2024, 1, 5), "valor": 3, "ticker": "ITUB4"},
+        ]
+
+        acessiveis = pit.filtrar_dados_acessiveis(dados)
+        assert len(acessiveis) == 2
+
+        # Validar os dados acessíveis com Data Quality
+        dq = DataQualityEngine()
+        for dado in acessiveis:
+            problemas = dq.validar_candle(
+                dado["ticker"],
+                Decimal("10.00"),
+                Decimal("11.00"),
+                Decimal("9.50"),
+                Decimal("10.50"),
+                1000000,
+                dado["data_referencia"],
+            )
+            assert len(problemas) == 0

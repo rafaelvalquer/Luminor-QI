@@ -1,3 +1,11 @@
-"""Módulo Point-in-Time Data Manager."""
+"""Point-in-Time Data Manager.
 
-__all__ = []
+Exporta o gerenciador de controle temporal para evitar look-ahead bias.
+"""
+
+from core.point_in_time.manager import (
+    AcessoTemporal,
+    PointInTimeManager,
+)
+
+__all__ = ["AcessoTemporal", "PointInTimeManager"]
