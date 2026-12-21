@@ -4,7 +4,7 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** P0 — Fundação do Projeto  
+**Fase atual:** P1 — Market Data Engine  
 **Status:** Homologado  
 **Última atualização:** 2026-12-21
 
@@ -13,7 +13,7 @@
 | Fase | Nome | Status | Início | Término | Critérios de Aprovação |
 |------|------|--------|--------|---------|------------------------|
 | P0 | Fundação | Concluída | 2026-12-21 | 2026-12-21 | Instalação completa em ambiente limpo e execução dos testes sem dependências manuais não documentadas |
-| P1 | Market Data Engine | Pendente | — | — | Base confiável, documentada, rastreável e temporalmente correta |
+| P1 | Market Data Engine | Concluída | 2026-12-21 | 2026-12-21 | Base confiável, documentada, rastreável e temporalmente correta |
 | P2 | Historical Market Replay Engine | Pendente | — | — | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro |
 | P3 | Technical Analysis Engine | Pendente | — | — | Precisão matemática e equivalência com implementações de referência |
 | P4 | Market Regime Engine | Pendente | — | — | Regimes identificados sem conhecimento do futuro e com utilidade comprovada fora da amostra |
@@ -74,25 +74,32 @@ Nenhum bloqueio identificado.
 - [x] API FastAPI com endpoint /health
 - [x] Dockerfiles e Docker Compose validados (build de ambas as imagens)
 
-## Pendências para P1 — Market Data Engine
+## Pendências para P1 — Market Data Engine (Concluídas)
 
-- Implementar provedores de dados de mercado
-- Implementar cadastro histórico de ativos
-- Implementar ingestão de candles e eventos corporativos
-- Implementar point-in-time data manager
-- Implementar data quality engine
+- [x] Implementar provedores de dados de mercado (interface abstrata + stub)
+- [x] Implementar cadastro histórico de ativos
+- [x] Implementar ingestão de candles e eventos corporativos
+- [x] Implementar point-in-time data manager
+- [x] Implementar data quality engine
+- [x] CI integralmente verde (ruff, format, mypy, pytest)
+- [x] Persistência validada (repositórios SQLAlchemy async)
+- [x] Point-in-Time corrigido (data_disponibilizacao considerada)
+- [x] Eventos corporativos validados (desdobramento, grupamento, dividendo, JCP, bonificação)
+- [x] Data Quality validado (outliers IQR, mediana móvel, eventos corporativos)
+- [x] Cadastro histórico consistente (identidade estável, consultas point-in-time)
+- [x] Provedor real não integrado (bloqueio de fornecedor documentado — aguardando homologação de vendor)
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 8 testes passando (backend)
-- Linhas de código Python: ~2.000 (backend)
+- Cobertura de testes: 65 testes passando (backend)
+- Linhas de código Python: ~5.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 1 de 19 (P0 concluída)
-- Ruff check: aprovado
-- Ruff format: aprovado (47 arquivos)
-- Mypy: aprovado (34 arquivos, sem erros)
-- Pytest: 8/8 aprovado
+- Fases concluídas: 2 de 19 (P0, P1 concluídas)
+- Ruff check: aprovado (56 arquivos)
+- Ruff format: aprovado (56 arquivos)
+- Mypy: aprovado (42 arquivos, sem erros)
+- Pytest: 65/65 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado

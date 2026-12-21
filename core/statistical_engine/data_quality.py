@@ -108,18 +108,51 @@ class RelatorioQualidade:
 
 
 class DataQualityEngine:
-    """Engine de validação de qualidade de dados."""
+    """Engine de validação de qualidade de dados.
 
-    def __init__(self, limiar_outlier_preco: float = 0.10, limiar_outlier_volume: float = 5.0):
+    Utiliza métodos estatísticos robustos (IQR, mediana) para detecção
+    de outliers, evitando falsos positivos em eventos legítimos do mercado.
+    """
+
+    def __init__(
+        self,
+        limiar_outlier_preco: float = 0.10,
+        limiar_outlier_volume: float = 5.0,
+        janela_volume: int = 20,
+        dias_nao_uteis: set[date] | None = None,
+    ):
         """Inicializa o engine.
 
         Args:
             limiar_outlier_preco: Limiar percentual para outlier de preço (padrão 10%).
-            limiar_outlier_volume: Múltiplo do volume médio para outlier de volume (padrão 5x).
+            limiar_outlier_volume: Múltiplo do volume mediano para outlier de volume (padrão 5x).
+            janela_volume: Janela em dias para cálculo de referência de volume (padrão 20).
+            dias_nao_uteis: Conjunto de datas de feriados/fechamento da B3.
+                Se None, considera apenas sábados e domingos.
 
         """
         self.limiar_outlier_preco = limiar_outlier_preco
         self.limiar_outlier_volume = limiar_outlier_volume
+        self.janela_volume = janela_volume
+        self.dias_nao_uteis = dias_nao_uteis or set()
+
+    def _eh_dia_nao_util(self, data: date) -> bool:
+        """Verifica se uma data é não útil (fim de semana ou feriado)."""
+        if data.weekday() >= 5:
+            return True
+        return data in self.dias_nao_uteis
+
+    def _contar_dias_uteis(self, data_inicio: date, data_fim: date) -> int:
+        """Conta dias úteis (segunda a sexta, excluindo feriados) entre duas datas."""
+        if data_inicio > data_fim:
+            return 0
+        count = 0
+        atual = data_inicio
+        while atual <= data_fim:
+            if not self._eh_dia_nao_util(atual):
+                count += 1
+            atual += timedelta(days=1)
+        return count
 
     def validar_candle(
         self,
@@ -302,7 +335,8 @@ class DataQualityEngine:
     ) -> list[ProblemaQualidade]:
         """Detecta gaps na série temporal de candles.
 
-        Identifica dias úteis faltantes entre candles consecutivos.
+        Identifica dias úteis faltantes entre candles consecutivos,
+        considerando feriados configurados em ``dias_nao_uteis``.
 
         Args:
             candles: Lista de dicionários com os dados dos candles.
@@ -324,31 +358,28 @@ class DataQualityEngine:
             data_atual = candles_ordenados[i][campo_data]
             ticker = candles_ordenados[i].get(campo_ticker, "DESCONHECIDO")
 
-            dias_diff = (data_atual - data_anterior).days
-
-            if dias_diff > 1:
-                dias_uteis_faltantes = self._contar_dias_uteis(
-                    data_anterior + timedelta(days=1),
-                    data_atual - timedelta(days=1),
-                )
-                if dias_uteis_faltantes > 0:
-                    problemas.append(
-                        ProblemaQualidade(
-                            tipo=TipoProblemaQualidade.GAP_TEMPORAL,
-                            severidade=SeveridadeQualidade.AVISO,
-                            ticker=ticker,
-                            data=data_atual,
-                            descricao=(
-                                f"Gap de {dias_uteis_faltantes} dia(s) útil(is) entre "
-                                f"{data_anterior} e {data_atual}"
-                            ),
-                            detalhes={
-                                "data_anterior": str(data_anterior),
-                                "data_atual": str(data_atual),
-                                "dias_uteis_faltantes": dias_uteis_faltantes,
-                            },
-                        )
+            dias_uteis_faltantes = self._contar_dias_uteis(
+                data_anterior + timedelta(days=1),
+                data_atual - timedelta(days=1),
+            )
+            if dias_uteis_faltantes > 0:
+                problemas.append(
+                    ProblemaQualidade(
+                        tipo=TipoProblemaQualidade.GAP_TEMPORAL,
+                        severidade=SeveridadeQualidade.AVISO,
+                        ticker=ticker,
+                        data=data_atual,
+                        descricao=(
+                            f"Gap de {dias_uteis_faltantes} dia(s) útil(is) entre "
+                            f"{data_anterior} e {data_atual}"
+                        ),
+                        detalhes={
+                            "data_anterior": str(data_anterior),
+                            "data_atual": str(data_atual),
+                            "dias_uteis_faltantes": dias_uteis_faltantes,
+                        },
                     )
+                )
 
         return problemas
 
@@ -399,52 +430,79 @@ class DataQualityEngine:
         campo_fechamento: str = "fechamento",
         campo_ticker: str = "ticker",
         campo_data: str = "data",
+        dias_eventos_corporativos: set[date] | None = None,
     ) -> list[ProblemaQualidade]:
-        """Detecta outliers de preço baseado em variação diária excessiva.
+        """Detecta outliers de preço usando método IQR (Interquartile Range).
 
-        Usa o retorno diário para identificar variações acima do limiar.
+        Usa o método IQR para identificar variações de preço atípicas,
+        evitando falsos positivos em dias de eventos corporativos conhecidos.
 
         Args:
             candles: Lista de dicionários com os dados dos candles.
             campo_fechamento: Nome do campo com o preço de fechamento.
             campo_ticker: Nome do campo com o ticker.
             campo_data: Nome do campo com a data.
+            dias_eventos_corporativos: Datas de eventos corporativos conhecidos
+                que devem ser ignoradas na detecção de outlier.
 
         Returns:
             Lista de problemas de outlier detectados.
 
         """
         problemas: list[ProblemaQualidade] = []
-        if len(candles) < 2:
+        if len(candles) < 3:
             return problemas
 
+        dias_eventos = dias_eventos_corporativos or set()
         candles_ordenados = sorted(candles, key=lambda c: c[campo_data])
 
+        # Calcular retornos diários
+        retornos: list[tuple[Any, float, Any, Any]] = []
         for i in range(1, len(candles_ordenados)):
             preco_anterior = candles_ordenados[i - 1][campo_fechamento]
             preco_atual = candles_ordenados[i][campo_fechamento]
+            data_atual = candles_ordenados[i].get(campo_data)
             ticker = candles_ordenados[i].get(campo_ticker, "DESCONHECIDO")
-            data = candles_ordenados[i].get(campo_data)
 
             if preco_anterior == 0:
                 continue
 
-            variacao = abs((preco_atual - preco_anterior) / preco_anterior)
-            if variacao > self.limiar_outlier_preco:
+            retorno = float((preco_atual - preco_anterior) / preco_anterior)
+            retornos.append((data_atual, retorno, ticker, data_atual))
+
+        if len(retornos) < 3:
+            return problemas
+
+        # Método IQR para detecção de outliers
+        valores_retorno = sorted([r[1] for r in retornos])
+        q1 = valores_retorno[len(valores_retorno) // 4]
+        q3 = valores_retorno[(3 * len(valores_retorno)) // 4]
+        iqr = q3 - q1
+        limite_superior = q3 + 1.5 * iqr
+        limite_inferior = q1 - 1.5 * iqr
+
+        for data_atual, retorno, ticker, _ in retornos:
+            # Pular datas de eventos corporativos conhecidos
+            if data_atual in dias_eventos:
+                continue
+
+            if retorno > limite_superior or retorno < limite_inferior:
                 problemas.append(
                     ProblemaQualidade(
                         tipo=TipoProblemaQualidade.OUTLIER_PRECO,
                         severidade=SeveridadeQualidade.AVISO,
                         ticker=ticker,
-                        data=data,
+                        data=data_atual,
                         descricao=(
-                            f"Variação de preço fora do padrão: {variacao * 100:.2f}% "
-                            f"({preco_anterior} -> {preco_atual})"
+                            f"Retorno de preço atípico: {retorno * 100:.2f}% "
+                            f"(limiar IQR: {limite_superior * 100:.2f}% / "
+                            f"{limite_inferior * 100:.2f}%)"
                         ),
                         detalhes={
-                            "preco_anterior": str(preco_anterior),
-                            "preco_atual": str(preco_atual),
-                            "variacao_percentual": str(variacao * 100),
+                            "retorno_percentual": str(retorno * 100),
+                            "limite_superior": str(limite_superior * 100),
+                            "limite_inferior": str(limite_inferior * 100),
+                            "metodo": "iqr",
                         },
                     )
                 )
@@ -457,54 +515,75 @@ class DataQualityEngine:
         campo_volume: str = "volume",
         campo_ticker: str = "ticker",
         campo_data: str = "data",
+        dias_eventos_corporativos: set[date] | None = None,
     ) -> list[ProblemaQualidade]:
-        """Detecta outliers de volume baseado no volume médio móvel.
+        """Detecta outliers de volume usando mediana de referência móvel.
+
+        Usa a mediana do volume em uma janela móvel como referência,
+        que é mais robusta que a média simples contra volumes extremos.
 
         Args:
             candles: Lista de dicionários com os dados dos candles.
             campo_volume: Nome do campo com o volume.
             campo_ticker: Nome do campo com o ticker.
             campo_data: Nome do campo com a data.
+            dias_eventos_corporativos: Datas de eventos corporativos conhecidos
+                que devem ser ignoradas na detecção de outlier.
 
         Returns:
             Lista de problemas de outlier de volume detectados.
 
         """
         problemas: list[ProblemaQualidade] = []
-        if len(candles) < 3:
+        if len(candles) < self.janela_volume + 1:
             return problemas
 
+        dias_eventos = dias_eventos_corporativos or set()
         candles_ordenados = sorted(candles, key=lambda c: c[campo_data])
-        volumes = [c[campo_volume] for c in candles_ordenados if c[campo_volume] is not None]
 
-        if len(volumes) < 3:
-            return problemas
-
-        volume_medio = sum(volumes) / len(volumes)
-
-        for candle in candles_ordenados:
+        for i in range(self.janela_volume, len(candles_ordenados)):
+            candle = candles_ordenados[i]
             volume = candle[campo_volume]
-            ticker = candle.get(campo_ticker, "DESCONHECIDO")
             data = candle.get(campo_data)
+            ticker = candle.get(campo_ticker, "DESCONHECIDO")
 
-            if volume is None or volume_medio == 0:
+            if volume is None or data in dias_eventos:
                 continue
 
-            if volume > volume_medio * self.limiar_outlier_volume:
+            # Janela de referência: volumes anteriores à janela_volume
+            janela_inicio = max(0, i - self.janela_volume)
+            volumes_referencia = [
+                c[campo_volume]
+                for c in candles_ordenados[janela_inicio:i]
+                if c[campo_volume] is not None
+            ]
+
+            if len(volumes_referencia) < 3:
+                continue
+
+            volume_mediano = sorted(volumes_referencia)[len(volumes_referencia) // 2]
+            if volume_mediano == 0:
+                continue
+
+            multiplo = volume / volume_mediano
+            if multiplo > self.limiar_outlier_volume:
                 problemas.append(
                     ProblemaQualidade(
                         tipo=TipoProblemaQualidade.OUTLIER_VOLUME,
                         severidade=SeveridadeQualidade.INFO,
                         ticker=ticker,
                         data=data,
-                        descricao=(f"Volume acima do padrão: {volume} vs média {volume_medio:.0f}"),
+                        descricao=(
+                            f"Volume acima do padrão: {volume} vs mediana {volume_mediano:.0f}"
+                        ),
                         detalhes={
                             "volume": str(volume),
-                            "volume_medio": str(volume_medio),
-                            "multiplo": str(volume / volume_medio),
+                            "volume_mediano": str(volume_mediano),
+                            "multiplo": str(multiplo),
+                            "metodo": "mediana_movel",
                         },
                     )
-                ) if volume > 0 else None
+                )
 
         return problemas
 
@@ -563,18 +642,6 @@ class DataQualityEngine:
         for problema in problemas:
             relatorio.adicionar_problema(problema)
         return relatorio
-
-    def _contar_dias_uteis(self, data_inicio: date, data_fim: date) -> int:
-        """Conta dias úteis (segunda a sexta) entre duas datas."""
-        if data_inicio > data_fim:
-            return 0
-        count = 0
-        atual = data_inicio
-        while atual <= data_fim:
-            if atual.weekday() < 5:
-                count += 1
-            atual += timedelta(days=1)
-        return count
 
 
 __all__ = [

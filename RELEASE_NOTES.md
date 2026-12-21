@@ -1,5 +1,25 @@
 # RELEASE_NOTES.md — Notas de Release
 
+## v0.2.0 — 2026-12-21
+
+### Fase P1 — Market Data Engine (Concluída)
+
+#### Novidades
+- **Provedores de dados**: Interface abstrata `MarketDataProvider` (ABC) com `StubMarketDataProvider` para desenvolvimento e testes. Modelos de dados: `Asset`, `Candle`, `CorporateAction`, `FundamentalData`, `EconomicIndicator`, `TemporalMetadata`, `ProviderInfo`, `ProviderType`, `AssetType`, `DataFrequency`.
+- **Cadastro histórico de ativos**: Modelo `Ativo` com identidade estável (UUID), ticker, nome, setor, tipo, data de listagem, data de deslistagem, status, versão, origem. Consultas point-in-time via `obter_ativo_na_data()` e `obter_todas_versoes_por_ticker()`.
+- **Repositórios**: `AtivoRepository`, `CandleRepository`, `EventoCorporativoRepository`, `FundamentalDadosRepository`, `IndicadorMacroRepository` com SQLAlchemy async (PostgreSQL). `CandleRepository.criar_ajustado()` preserva candles originais e registra linhagem (`candle_original_id`, `evento_corporativo_id`, flag `ajustado`).
+- **Point-in-Time Manager**: `PointInTimeManager` com controle de acesso temporal. Considera `data_referencia`, `data_divulgacao` e `data_disponibilizacao`. Política explícita para campos ausentes (None = permitido). Filtro `filtrar_dados_acessiveis()` considerando todas as datas temporais.
+- **Corporate Actions Engine**: Registro, listagem e consulta de eventos corporativos (dividendo, JCP, bonificação, desdobramento, grupamento, subscrição, fusão, incorporação, alteração de ticker). Cálculo de fatores de ajuste. `ajustar_candle()` persiste candles ajustados via repositório, preservando originais. Integridade do volume financeiro mantida após ajuste.
+- **Data Quality Engine**: Validação OHLC, valores positivos, gaps temporais (considerando feriados), duplicidades, outliers de preço (método IQR), outliers de volume (mediana móvel), integridade referencial. Suporte a datas de eventos corporativos para evitar falsos positivos. Geração de relatório consolidado.
+
+#### Alterações nos modelos
+- `candles`: adicionadas colunas `volume_financeiro_original`, `candle_original_id`, `evento_corporativo_id`, `ajustado`.
+- `ativos`: campo `ativo` (BOOLEAN) mantido para compatibilidade; `status` (ENUM: ativo, deslistado, incorporado) usado para consultas point-in-time.
+
+#### Testes
+- 65 testes pytest passando (35 unit + 30 integração).
+- Cobertura: provedores stub, Point-in-Time, Corporate Actions, Data Quality, integração P1-PIT, Data Quality+PIT, eventos corporativos avançados, cadastro histórico.
+
 ## v0.1.0 — 2026-12-21
 
 ### Fase P0 — Fundação do Projeto (Concluída)

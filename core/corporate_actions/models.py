@@ -8,6 +8,7 @@ from enum import Enum as PyEnum
 
 class TipoEventoCorporativo(str, PyEnum):
     """Tipos de eventos corporativos suportados."""
+
     DIVIDENDO = "dividendo"
     JCP = "jcp"  # Juros sobre Capital Próprio
     BONIFICACAO = "bonificacao"

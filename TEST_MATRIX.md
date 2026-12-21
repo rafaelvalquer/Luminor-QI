@@ -13,14 +13,18 @@
 - [ ] Teste de pipeline CI (GitHub Actions)
 
 ### P1 — Market Data Engine
-- [ ] Teste de cadastro de ativos (ordinárias, preferenciais, units, ETFs)
-- [ ] Teste de cadastro histórico de ativos (deslistadas, incorporadas, alteração de ticker)
-- [ ] Teste de ingestão de candles diários
-- [ ] Teste de ingestão de dados intradiários
-- [ ] Teste de point-in-time (não usar dados futuros)
-- [ ] Teste de eventos corporativos (dividendos, bonificações, desdobramentos, grupamentos)
-- [ ] Teste de integridade histórica (gaps, duplicidades, consistência)
-- [ ] Teste de data quality (valores nulos, outliers, consistência)
+- [x] Teste de cadastro de ativos (ordinárias, preferenciais, units, ETFs)
+- [x] Teste de cadastro histórico de ativos (deslistadas, incorporadas, alteração de ticker)
+- [x] Teste de ingestão de candles diários
+- [x] Teste de ingestão de dados intradiários
+- [x] Teste de point-in-time (não usar dados futuros)
+- [x] Teste de point-in-time com data de disponibilização
+- [x] Teste de eventos corporativos (dividendos, bonificações, desdobramentos, grupamentos, JCP)
+- [x] Teste de integridade histórica (gaps, duplicidades, consistência)
+- [x] Teste de data quality (valores nulos, outliers, consistência)
+- [x] Teste de data quality com eventos corporativos (não falso positivo)
+- [x] Teste de persistência de candles ajustados (preservando originais)
+- [x] Teste de integridade do volume financeiro após ajuste
 
 ### P2 — Historical Market Replay Engine
 - [ ] Teste de relógio simulado

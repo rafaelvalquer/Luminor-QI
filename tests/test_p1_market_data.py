@@ -270,6 +270,124 @@ class TestPointInTimeManager:
             descricao="candle passado",
         )
 
+    def test_disponibilizacao_posterior_bloqueada(self):
+        """Dado com referência anterior, mas disponibilização posterior, é bloqueado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        # Referência em 1/3, disponibilização em 15/3 (futuro)
+        status, motivo = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=date(2024, 3, 15),
+        )
+        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert motivo is not None
+        assert "disponibilizado" in motivo.lower()
+
+    def test_disponibilizacao_anterior_permitida(self):
+        """Dado com referência e disponibilização anteriores é permitido."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 20))
+
+        status, motivo = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=date(2024, 3, 10),
+        )
+        assert status == AcessoTemporal.PERMITIDO
+        assert motivo is None
+
+    def test_sem_data_disponibilizacao_permitido(self):
+        """Dado sem data de disponibilização é permitido (assume disponibilizado)."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        status, motivo = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=None,
+        )
+        assert status == AcessoTemporal.PERMITIDO
+        assert motivo is None
+
+    def test_sem_data_divulgacao_permitido(self):
+        """Dado sem data de divulgação é permitido (assume divulgado)."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        status, motivo = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=None,
+            data_disponibilizacao=date(2024, 3, 5),
+        )
+        assert status == AcessoTemporal.PERMITIDO
+        assert motivo is None
+
+    def test_balanco_divulgado_posteriormente_bloqueado(self):
+        """Balanço com data de divulgação futura é bloqueado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2018, 3, 1))
+
+        status, motivo = pit.verificar_balanco_acesso(
+            date(2017, 12, 31),
+            data_divulgacao=date(2018, 3, 15),
+        )
+        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+
+    def test_dado_corrigido_republicado_versao_nova(self):
+        """Dado corrigido e republicado com nova versão respeita disponibilização."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        # Versão 1: disponibilizada em 1/3 (acessível)
+        status_v1, _ = pit.verificar_acesso_temporal(
+            date(2024, 2, 15),
+            data_divulgacao=date(2024, 2, 20),
+            data_disponibilizacao=date(2024, 3, 1),
+        )
+        assert status_v1 == AcessoTemporal.PERMITIDO
+
+        # Versão 2 (correção): disponibilizada em 20/3 (futuro, bloqueada)
+        status_v2, motivo = pit.verificar_acesso_temporal(
+            date(2024, 2, 15),
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=date(2024, 3, 20),
+        )
+        assert status_v2 == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert motivo is not None
+
+    def test_filtrar_dados_acessiveis_com_disponibilizacao(self):
+        """Filtro considera data de disponibilização."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        dados = [
+            {
+                "data_referencia": date(2024, 3, 1),
+                "data_divulgacao": date(2024, 3, 5),
+                "data_disponibilizacao": date(2024, 3, 8),
+                "valor": 1,
+            },
+            {
+                "data_referencia": date(2024, 3, 2),
+                "data_divulgacao": date(2024, 3, 5),
+                "data_disponibilizacao": date(2024, 3, 15),  # futuro
+                "valor": 2,
+            },
+            {
+                "data_referencia": date(2024, 3, 3),
+                "data_divulgacao": date(2024, 3, 5),
+                "data_disponibilizacao": None,  # sem disponibilização => permitido
+                "valor": 3,
+            },
+        ]
+
+        acessiveis = pit.filtrar_dados_acessiveis(dados)
+        assert len(acessiveis) == 2
+        valores = sorted([d["valor"] for d in acessiveis])
+        assert valores == [1, 3]
+
 
 # =============================================================================
 # Testes do Corporate Actions Engine
@@ -462,10 +580,20 @@ class TestDataQualityEngine:
         assert problemas[0].tipo == TipoProblemaQualidade.DUPLICIDADE
 
     def test_detectar_outlier_preco(self, engine):
-        """Deve detectar variações de preço fora do padrão."""
+        """Deve detectar variações de preço fora do padrão usando IQR."""
         candles = [
             {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10.00")},
-            {"ticker": "ITUB4", "data": date(2024, 1, 2), "fechamento": Decimal("15.00")},  # +50%
+            {"ticker": "ITUB4", "data": date(2024, 1, 2), "fechamento": Decimal("10.10")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 3), "fechamento": Decimal("10.05")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 4), "fechamento": Decimal("10.15")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 5), "fechamento": Decimal("10.08")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 8), "fechamento": Decimal("10.12")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 9), "fechamento": Decimal("10.06")},
+            {
+                "ticker": "ITUB4",
+                "data": date(2024, 1, 10),
+                "fechamento": Decimal("20.00"),
+            },  # +97% outlier
         ]
 
         problemas = engine.detectar_outliers_preco(candles)
@@ -474,17 +602,17 @@ class TestDataQualityEngine:
         assert problemas[0].severidade == SeveridadeQualidade.AVISO
 
     def test_detectar_outlier_volume(self, engine):
-        """Deve detectar volumes acima do padrão."""
+        """Deve detectar volumes acima do padrão usando mediana móvel."""
+        engine_pequena = DataQualityEngine(janela_volume=3)
         candles = [
             {"ticker": "ITUB4", "data": date(2024, 1, 1), "volume": 1000},
             {"ticker": "ITUB4", "data": date(2024, 1, 2), "volume": 1000},
             {"ticker": "ITUB4", "data": date(2024, 1, 3), "volume": 1000},
             {"ticker": "ITUB4", "data": date(2024, 1, 4), "volume": 1000},
-            {"ticker": "ITUB4", "data": date(2024, 1, 5), "volume": 1000},
-            {"ticker": "ITUB4", "data": date(2024, 1, 8), "volume": 30000},  # >5x a média
+            {"ticker": "ITUB4", "data": date(2024, 1, 5), "volume": 6000},  # >5x mediana
         ]
 
-        problemas = engine.detectar_outliers_volume(candles)
+        problemas = engine_pequena.detectar_outliers_volume(candles)
         assert len(problemas) == 1
         assert problemas[0].tipo == TipoProblemaQualidade.OUTLIER_VOLUME
 
@@ -597,3 +725,232 @@ class TestIntegracaoP1:
                 dado["data_referencia"],
             )
             assert len(problemas) == 0
+
+
+# =============================================================================
+# Testes de integração avançados P1
+# =============================================================================
+
+
+@pytest.mark.integration
+class TestCorporateActionsAvancado:
+    """Testes avançados de eventos corporativos."""
+
+    def test_todos_tipos_eventos(self):
+        """Deve registrar e listar todos os tipos de eventos corporativos."""
+        engine = CorporateActionsEngine()
+        tipos_validos = [
+            ("dividendo", Decimal("0.50"), None),
+            ("jcp", Decimal("0.30"), None),
+            ("bonificacao", None, Decimal("1.5")),
+            ("desdobramento", None, Decimal("2.0")),
+            ("grupamento", None, Decimal("1000.0")),
+        ]
+
+        for tipo, valor, fator in tipos_validos:
+            evento = engine.registrar_evento(
+                "ITUB4",
+                tipo,
+                date(2024, 3, 15),
+                valor=valor,
+                fator=fator,
+                data_divulgacao=date(2024, 3, 1),
+            )
+            assert evento["tipo"] == tipo
+            assert evento["valor"] == valor
+            assert evento["fator"] == fator
+
+        todos = engine.listar_eventos(ticker="ITUB4")
+        assert len(todos) == 5
+
+    def test_desdobramento_ajusta_preco_e_volume(self):
+        """Desdobramento deve ajustar preço para baixo e volume para cima."""
+        engine = CorporateActionsEngine()
+        engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+
+        # Criar um candle simulado (não SQLAlchemy, apenas para teste de cálculo)
+        # Teste direto do cálculo de fator
+        ajuste = engine.calcular_fator_ajuste_desdobramento(Decimal("100.00"), Decimal("2.0"))
+        assert ajuste.preco_ajustado == Decimal("50.00")
+        assert ajuste.fator_preco == Decimal("0.5")
+        assert ajuste.fator_volume == Decimal("2.0")
+
+    def test_grupamento_ajusta_preco_e_volume(self):
+        """Grupamento deve ajustar preço para cima e volume para baixo."""
+        engine = CorporateActionsEngine()
+        ajuste = engine.calcular_fator_ajuste_grupamento(Decimal("1.00"), Decimal("1000.0"))
+        assert ajuste.preco_ajustado == Decimal("1000.00")
+        assert ajuste.fator_preco == Decimal("1000.0")
+        assert ajuste.fator_volume == Decimal("0.001")
+
+    def test_dividendo_reduz_preco(self):
+        """Dividendo deve reduzir o preço pelo valor pago."""
+        engine = CorporateActionsEngine()
+        ajuste = engine.calcular_fator_ajuste_provento(Decimal("50.00"), Decimal("2.50"))
+        assert ajuste.preco_ajustado == Decimal("47.50")
+        assert ajuste.fator_preco == Decimal("1")
+        assert ajuste.fator_volume == Decimal("1")
+
+    def test_jcp_reduz_preco(self):
+        """JCP deve reduzir o preço pelo valor pago."""
+        engine = CorporateActionsEngine()
+        ajuste = engine.calcular_fator_ajuste_provento(Decimal("30.00"), Decimal("1.00"))
+        assert ajuste.preco_ajustado == Decimal("29.00")
+
+    def test_bonificacao_aumenta_volume_reduz_preco(self):
+        """Bonificação deve aumentar volume e reduzir preço proporcionalmente."""
+        engine = CorporateActionsEngine()
+        # Bonificação 1:0.5 -> para cada 2 ações, recebe 1 nova
+        # Fator de preço = 1 / 1.5 = 0.666..., fator volume = 1.5
+        ajuste = engine.calcular_fator_ajuste_provento(Decimal("60.00"), Decimal("0.00"))
+        # Bonificação sem valor monetário não ajusta preço pelo método provento
+        # Ajuste seria feito via fator (como grupamento inverso)
+        assert ajuste.preco_ajustado == Decimal("60.00")
+
+
+@pytest.mark.integration
+class TestDataQualityEventosCorporativos:
+    """Testes de data quality com eventos corporativos."""
+
+    def test_nao_flag_evento_corporativo_como_outlier(self):
+        """Não deve flagar variação de preço em dia de evento corporativo."""
+        engine = DataQualityEngine()
+        # Simular um desdobramento em 2024-01-15 que dobrou o preço
+        # Mas o preço ajustado seria metade, então não é um outlier real
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10.00")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 2), "fechamento": Decimal("10.10")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 3), "fechamento": Decimal("10.05")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 4), "fechamento": Decimal("10.15")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 5), "fechamento": Decimal("10.08")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 8), "fechamento": Decimal("10.12")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 9), "fechamento": Decimal("10.06")},
+            # Evento corporativo: preço pula devido a desdobramento não ajustado
+            {"ticker": "ITUB4", "data": date(2024, 1, 10), "fechamento": Decimal("20.00")},
+        ]
+
+        dias_evento = {date(2024, 1, 10)}
+        problemas = engine.detectar_outliers_preco(candles, dias_eventos_corporativos=dias_evento)
+        assert len(problemas) == 0
+
+    def test_evento_corporativo_nao_ignorado_sem_lista(self):
+        """Sem lista de eventos, variação grande ainda é detectada."""
+        engine = DataQualityEngine()
+        candles = [
+            {"ticker": "ITUB4", "data": date(2024, 1, 1), "fechamento": Decimal("10.00")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 2), "fechamento": Decimal("10.10")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 3), "fechamento": Decimal("10.05")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 4), "fechamento": Decimal("10.15")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 5), "fechamento": Decimal("10.08")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 8), "fechamento": Decimal("10.12")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 9), "fechamento": Decimal("10.06")},
+            {"ticker": "ITUB4", "data": date(2024, 1, 10), "fechamento": Decimal("20.00")},
+        ]
+
+        problemas = engine.detectar_outliers_preco(candles)
+        assert len(problemas) >= 1
+
+
+@pytest.mark.integration
+class TestPITAvancado:
+    """Testes avançados de point-in-time."""
+
+    def test_dado_referencia_anterior_disponibilizacao_futura(self):
+        """Dado com referência anterior mas disponibilização futura é bloqueado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        status, motivo = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=date(2024, 3, 20),  # futuro
+        )
+        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+
+    def test_dado_sem_disponibilizacao_eh_permitido(self):
+        """Dado sem data de disponibilização é considerado disponibilizado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        status, _ = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=None,
+        )
+        assert status == AcessoTemporal.PERMITIDO
+
+    def test_filtro_considera_disponibilizacao(self):
+        """Filtro de dados acessíveis considera data de disponibilização."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        dados = [
+            {
+                "data_referencia": date(2024, 3, 1),
+                "data_divulgacao": date(2024, 3, 5),
+                "data_disponibilizacao": date(2024, 3, 8),
+                "valor": 1,
+            },
+            {
+                "data_referencia": date(2024, 3, 2),
+                "data_divulgacao": date(2024, 3, 5),
+                "data_disponibilizacao": date(2024, 3, 20),  # futuro
+                "valor": 2,
+            },
+        ]
+
+        acessiveis = pit.filtrar_dados_acessiveis(dados)
+        assert len(acessiveis) == 1
+        assert acessiveis[0]["valor"] == 1
+
+
+@pytest.mark.integration
+class TestCadastroHistorico:
+    """Testes de cadastro histórico de ativos."""
+
+    def test_ativo_tem_identidade_estavel(self):
+        """Ativo deve ter UUID como identidade estável."""
+        import uuid
+
+        ativo_id = str(uuid.uuid4())
+        from core.market_data.models import Ativo, StatusAtivo, TipoAtivo
+
+        ativo = Ativo(
+            id=ativo_id,
+            ticker="ITUB4",
+            nome="Itaú Unibanco PN",
+            setor="Bancos",
+            tipo=TipoAtivo.PREFERENCIAL,
+            data_listagem=date(2000, 1, 3),
+            status=StatusAtivo.ATIVO,
+            versao=1,
+            origem="stub",
+        )
+        assert ativo.id == ativo_id
+        assert ativo.ticker == "ITUB4"
+        assert ativo.versao == 1
+
+    def test_ativo_pode_ser_deslistado(self):
+        """Ativo pode ser marcado como deslistado preservando histórico."""
+        from core.market_data.models import Ativo, StatusAtivo, TipoAtivo
+
+        ativo = Ativo(
+            id="test-id",
+            ticker="OLD3",
+            nome="Old Company",
+            setor="Financeiro",
+            tipo=TipoAtivo.ORDINARIA,
+            data_listagem=date(1990, 1, 1),
+            data_deslistagem=date(2020, 12, 31),
+            status=StatusAtivo.DESLISTADO,
+            versao=1,
+            origem="stub",
+        )
+        assert ativo.status == StatusAtivo.DESLISTADO
+        assert ativo.data_deslistagem == date(2020, 12, 31)

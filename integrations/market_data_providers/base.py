@@ -6,15 +6,15 @@ trocas de provedor sem alterar a lógica de negócio.
 """
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from datetime import datetime, date
+from dataclasses import dataclass
+from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Any
 
 
 class ProviderType(str, Enum):
     """Tipos de provedores de dados suportados."""
+
     STUB = "stub"
     EXTERNAL = "external"
     FILE = "file"
@@ -22,15 +22,17 @@ class ProviderType(str, Enum):
 
 class AssetType(str, Enum):
     """Tipos de ativos negociados na B3."""
-    STOCK_COMMON = "ON"          # Ação ordinária
-    STOCK_PREFERRED = "PN"       # Ação preferencial
-    UNIT = "UNIT"                # Unit
-    ETF = "ETF"                  # Fundo de índice
-    BDR = "BDR"                  # Brazilian Depositary Receipt
+
+    STOCK_COMMON = "ON"  # Ação ordinária
+    STOCK_PREFERRED = "PN"  # Ação preferencial
+    UNIT = "UNIT"  # Unit
+    ETF = "ETF"  # Fundo de índice
+    BDR = "BDR"  # Brazilian Depositary Receipt
 
 
 class DataFrequency(str, Enum):
     """Frequências de dados suportadas."""
+
     TICK = "tick"
     ONE_MINUTE = "1m"
     FIVE_MINUTES = "5m"
@@ -49,12 +51,13 @@ class TemporalMetadata:
     Todo dado deve conter essas informações para evitar look-ahead bias
     e garantir que dados futuros não sejam usados retrospectivamente.
     """
-    data_referencia: date          # Data a que o dado se refere
-    data_divulgacao: date | None   # Data de divulgação pública
+
+    data_referencia: date  # Data a que o dado se refere
+    data_divulgacao: date | None  # Data de divulgação pública
     data_disponibilizacao: date | None  # Data de disponibilização pelo provedor
-    data_coleta: datetime          # Data/hora de coleta pelo sistema
-    versao: int                    # Versão do dado (para correções retroativas)
-    origem: str                    # Provedor de origem do dado
+    data_coleta: datetime  # Data/hora de coleta pelo sistema
+    versao: int  # Versão do dado (para correções retroativas)
+    origem: str  # Provedor de origem do dado
 
 
 @dataclass
@@ -101,12 +104,12 @@ class CorporateAction:
     id: str | None
     ativo_id: str | None
     ticker: str
-    tipo: str                     # dividendo, jcp, bonificacao, desdobramento, etc.
+    tipo: str  # dividendo, jcp, bonificacao, desdobramento, etc.
     data_declaracao: date | None
     data_ex: date | None
     data_pagamento: date | None
     valor: Decimal | None
-    fator: Decimal | None         # Fator de ajuste (para desdobramentos, grupamentos)
+    fator: Decimal | None  # Fator de ajuste (para desdobramentos, grupamentos)
     temporal: TemporalMetadata
 
 
@@ -116,7 +119,7 @@ class FundamentalData:
 
     ativo_id: str | None
     ticker: str
-    periodo: str                  # trimestral, anual
+    periodo: str  # trimestral, anual
     ano: int
     trimestre: int | None
     receita: Decimal | None
@@ -137,7 +140,7 @@ class FundamentalData:
 class EconomicIndicator:
     """Indicador macroeconômico."""
 
-    indicador: str                # selic, ipca, dolar, cdi, pib, etc.
+    indicador: str  # selic, ipca, dolar, cdi, pib, etc.
     valor: Decimal
     data_referencia: date
     temporal: TemporalMetadata
@@ -152,8 +155,8 @@ class ProviderInfo:
     versao: str | None
     ultimo_sync: datetime | None
     atraso_segundos: int | None
-    status: str                   # ok, warning, error
-    integridade: str              # ok, warning, error
+    status: str  # ok, warning, error
+    integridade: str  # ok, warning, error
 
 
 class MarketDataProvider(ABC):
@@ -165,6 +168,7 @@ class MarketDataProvider(ABC):
     """
 
     def __init__(self, nome: str, tipo: ProviderType = ProviderType.STUB):
+        """Inicializa o provedor de dados de mercado."""
         self.nome = nome
         self.tipo = tipo
         self._ultimo_sync: datetime | None = None
@@ -178,6 +182,7 @@ class MarketDataProvider(ABC):
 
         Returns:
             True se a conexão foi estabelecida com sucesso.
+
         """
 
     @abstractmethod

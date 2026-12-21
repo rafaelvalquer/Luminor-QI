@@ -8,7 +8,6 @@ até que um provedor real de dados da B3 seja integrado.
 import asyncio
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
 
 from integrations.market_data_providers.base import (
     Asset,
@@ -47,6 +46,7 @@ class StubMarketDataProvider(MarketDataProvider):
     ]
 
     def __init__(self) -> None:
+        """Inicializa o provedor stub."""
         super().__init__(nome="stub", tipo=ProviderType.STUB)
         self._ativo = True
         self._ultimo_sync = datetime.now()

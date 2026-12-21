@@ -5,9 +5,6 @@ Suporta operações point-in-time com controle de versão e temporalidade.
 """
 
 from datetime import date, datetime
-from decimal import Decimal
-from typing import Any
-from uuid import uuid4
 
 from sqlalchemy import and_, delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +16,6 @@ from core.market_data.models import (
     FundamentalDados,
     IndicadorMacro,
     StatusAtivo,
-    TipoAtivo,
     TipoEventoCorporativo,
 )
 
@@ -28,6 +24,7 @@ class AtivoRepository:
     """Repositório para cadastro histórico de ativos."""
 
     def __init__(self, session: AsyncSession):
+        """Inicializa o repositório de ativos."""
         self.session = session
 
     async def criar(self, ativo: Ativo) -> Ativo:
@@ -37,14 +34,13 @@ class AtivoRepository:
         await self.session.refresh(ativo)
         return ativo
 
-    async def obter_por_ticker(
-        self, ticker: str, apenas_ativos: bool = True
-    ) -> Ativo | None:
+    async def obter_por_ticker(self, ticker: str, apenas_ativos: bool = True) -> Ativo | None:
         """Obtém ativo por ticker.
 
         Args:
             ticker: Código do ativo.
             apenas_ativos: Se True, retorna apenas ativos com status ATIVO.
+
         """
         stmt = select(Ativo).where(Ativo.ticker == ticker)
         if apenas_ativos:
@@ -55,9 +51,7 @@ class AtivoRepository:
 
     async def obter_por_id(self, ativo_id: str) -> Ativo | None:
         """Obtém ativo por ID."""
-        result = await self.session.execute(
-            select(Ativo).where(Ativo.id == ativo_id)
-        )
+        result = await self.session.execute(select(Ativo).where(Ativo.id == ativo_id))
         return result.scalars().first()
 
     async def listar_todos(self, apenas_ativos: bool = True) -> list[Ativo]:
@@ -92,11 +86,44 @@ class AtivoRepository:
             await self.session.refresh(ativo)
         return ativo
 
+    async def obter_todas_versoes_por_ticker(self, ticker: str) -> list[Ativo]:
+        """Obtém todas as versões históricas de um ativo por ticker.
+
+        Retorna ativos ativos, deslistados e incorporados, permitindo
+        consultas point-in-time no cadastro histórico.
+        """
+        stmt = select(Ativo).where(Ativo.ticker == ticker)
+        stmt = stmt.order_by(Ativo.data_listagem.asc(), Ativo.versao.asc())
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def obter_ativo_na_data(self, ticker: str, data: date) -> Ativo | None:
+        """Obtém o ativo vigente em uma data específica (point-in-time).
+
+        Retorna o ativo cuja data de listagem é <= data e cuja data de
+        deslistagem é None ou > data. Se houver múltiplas versões,
+        retorna a de maior versão.
+        """
+        stmt = (
+            select(Ativo)
+            .where(
+                and_(
+                    Ativo.ticker == ticker,
+                    Ativo.data_listagem <= data,
+                )
+            )
+            .where((Ativo.data_deslistagem.is_(None)) | (Ativo.data_deslistagem > data))
+        )
+        stmt = stmt.order_by(Ativo.versao.desc())
+        result = await self.session.execute(stmt)
+        return result.scalars().first()
+
 
 class CandleRepository:
     """Repositório para dados de candles (OHLCV)."""
 
     def __init__(self, session: AsyncSession):
+        """Inicializa o repositório de candles."""
         self.session = session
 
     async def criar(self, candle: Candle) -> Candle:
@@ -114,14 +141,10 @@ class CandleRepository:
             await self.session.refresh(candle)
         return candles
 
-    async def obter_por_ativo_e_data(
-        self, ativo_id: str, data: date
-    ) -> Candle | None:
+    async def obter_por_ativo_e_data(self, ativo_id: str, data: date) -> Candle | None:
         """Obtém um candle específico por ativo e data."""
         result = await self.session.execute(
-            select(Candle).where(
-                and_(Candle.ativo_id == ativo_id, Candle.data == data)
-            )
+            select(Candle).where(and_(Candle.ativo_id == ativo_id, Candle.data == data))
         )
         return result.scalars().first()
 
@@ -145,14 +168,10 @@ class CandleRepository:
         )
         return list(result.scalars().all())
 
-    async def obter_por_ticker_e_data(
-        self, ticker: str, data: date
-    ) -> Candle | None:
+    async def obter_por_ticker_e_data(self, ticker: str, data: date) -> Candle | None:
         """Obtém candle por ticker e data."""
         result = await self.session.execute(
-            select(Candle).where(
-                and_(Candle.ticker == ticker, Candle.data == data)
-            )
+            select(Candle).where(and_(Candle.ticker == ticker, Candle.data == data))
         )
         return result.scalars().first()
 
@@ -187,11 +206,57 @@ class CandleRepository:
         result = await self.session.execute(stmt)
         return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
+    async def criar_ajustado(
+        self,
+        candle: Candle,
+        candle_original_id: str | None = None,
+        evento_corporativo_id: str | None = None,
+    ) -> Candle:
+        """Insere um candle ajustado preservando o original.
+
+        O candle original NÃO é modificado. O candle ajustado recebe
+        referências para o original e para o evento que causou o ajuste.
+        """
+        candle.candle_original_id = candle_original_id
+        candle.evento_corporativo_id = evento_corporativo_id
+        candle.ajustado = True
+        candle.origem = "ajustado"
+        candle.versao = (candle.versao or 1) + 1
+        self.session.add(candle)
+        await self.session.flush()
+        await self.session.refresh(candle)
+        return candle
+
+    async def obter_ajustados_por_ativo(self, ativo_id: str) -> list[Candle]:
+        """Obtém todos os candles ajustados de um ativo."""
+        result = await self.session.execute(
+            select(Candle).where(
+                and_(
+                    Candle.ativo_id == ativo_id,
+                    Candle.ajustado == True,  # noqa: E712
+                )
+            )
+        )
+        return list(result.scalars().all())
+
+    async def obter_originais_por_ativo(self, ativo_id: str) -> list[Candle]:
+        """Obtém apenas candles originais (não ajustados) de um ativo."""
+        result = await self.session.execute(
+            select(Candle).where(
+                and_(
+                    Candle.ativo_id == ativo_id,
+                    Candle.ajustado == False,  # noqa: E712
+                )
+            )
+        )
+        return list(result.scalars().all())
+
 
 class EventoCorporativoRepository:
     """Repositório para eventos corporativos."""
 
     def __init__(self, session: AsyncSession):
+        """Inicializa o repositório de eventos corporativos."""
         self.session = session
 
     async def criar(self, evento: EventoCorporativo) -> EventoCorporativo:
@@ -201,9 +266,7 @@ class EventoCorporativoRepository:
         await self.session.refresh(evento)
         return evento
 
-    async def criar_lote(
-        self, eventos: list[EventoCorporativo]
-    ) -> list[EventoCorporativo]:
+    async def criar_lote(self, eventos: list[EventoCorporativo]) -> list[EventoCorporativo]:
         """Insere múltiplos eventos em lote."""
         self.session.add_all(eventos)
         await self.session.flush()
@@ -211,9 +274,7 @@ class EventoCorporativoRepository:
             await self.session.refresh(evento)
         return eventos
 
-    async def obter_por_ativo(
-        self, ativo_id: str
-    ) -> list[EventoCorporativo]:
+    async def obter_por_ativo(self, ativo_id: str) -> list[EventoCorporativo]:
         """Obtém todos os eventos corporativos de um ativo."""
         result = await self.session.execute(
             select(EventoCorporativo)
@@ -243,14 +304,10 @@ class EventoCorporativoRepository:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
-    async def obter_ativos_afetados(
-        self, data: date
-    ) -> list[EventoCorporativo]:
+    async def obter_ativos_afetados(self, data: date) -> list[EventoCorporativo]:
         """Obtém eventos com data_ex em uma data específica."""
         result = await self.session.execute(
-            select(EventoCorporativo).where(
-                EventoCorporativo.data_ex == data
-            )
+            select(EventoCorporativo).where(EventoCorporativo.data_ex == data)
         )
         return list(result.scalars().all())
 
@@ -259,6 +316,7 @@ class FundamentalDadosRepository:
     """Repositório para dados fundamentalistas."""
 
     def __init__(self, session: AsyncSession):
+        """Inicializa o repositório de dados fundamentalistas."""
         self.session = session
 
     async def criar(self, dados: FundamentalDados) -> FundamentalDados:
@@ -288,9 +346,7 @@ class FundamentalDadosRepository:
         result = await self.session.execute(stmt)
         return result.scalars().first()
 
-    async def listar_por_ativo(
-        self, ativo_id: str
-    ) -> list[FundamentalDados]:
+    async def listar_por_ativo(self, ativo_id: str) -> list[FundamentalDados]:
         """Lista todos os dados fundamentalistas de um ativo."""
         result = await self.session.execute(
             select(FundamentalDados)
@@ -304,6 +360,7 @@ class IndicadorMacroRepository:
     """Repositório para indicadores macroeconômicos."""
 
     def __init__(self, session: AsyncSession):
+        """Inicializa o repositório de indicadores macro."""
         self.session = session
 
     async def criar(self, indicador: IndicadorMacro) -> IndicadorMacro:
