@@ -12,7 +12,7 @@
 
 | Fase | Nome | Status | Início | Término | Critérios de Aprovação |
 |------|------|--------|--------|---------|------------------------|
-| P0 | Fundação | Em progresso | 2026-12-21 | — | Instalação completa em ambiente limpo e execução dos testes sem dependências manuais não documentadas |
+| P0 | Fundação | Concluída | 2026-12-21 | 2026-12-21 | Instalação completa em ambiente limpo e execução dos testes sem dependências manuais não documentadas |
 | P1 | Market Data Engine | Pendente | — | — | Base confiável, documentada, rastreável e temporalmente correta |
 | P2 | Historical Market Replay Engine | Pendente | — | — | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro |
 | P3 | Technical Analysis Engine | Pendente | — | — | Precisão matemática e equivalência com implementações de referência |
