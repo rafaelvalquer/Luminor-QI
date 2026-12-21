@@ -4,15 +4,19 @@ Testes para provedores de dados, Point-in-Time, Corporate Actions
 e Data Quality Engine.
 """
 
+import asyncio
+import uuid
 from datetime import date
 from decimal import Decimal
 
 import pytest
 
 from core.corporate_actions.engine import CorporateActionsEngine
+from core.market_data.calendar import B3Calendar, TipoDiaB3
 from core.point_in_time.manager import (
     AcessoTemporal,
     PointInTimeManager,
+    PoliticaTemporal,
 )
 from core.statistical_engine.data_quality import (
     DataQualityEngine,
@@ -174,9 +178,10 @@ class TestPointInTimeManager:
         pit = PointInTimeManager()
         pit.modo_tempo_real()
 
-        status, motivo = pit.verificar_acesso_temporal(date(2025, 12, 31))
-        assert status == AcessoTemporal.PERMITIDO
-        assert motivo is None
+        resultado = pit.verificar_acesso_temporal(date(2025, 12, 31))
+        assert resultado.status == AcessoTemporal.PERMITIDO
+        assert resultado.motivo is None
+        assert resultado.em_quarentena is False
 
         assert pit.esta_em_modo_historico() is False
 
@@ -185,29 +190,29 @@ class TestPointInTimeManager:
         pit = PointInTimeManager()
         pit.definir_data_referencia(date(2018, 1, 2))
 
-        status, motivo = pit.verificar_acesso_temporal(date(2018, 1, 3))
-        assert status == AcessoTemporal.BLOQUEADO_FUTURO
-        assert motivo is not None
-        assert "futuro" in motivo.lower() or "posterior" in motivo.lower()
+        resultado = pit.verificar_acesso_temporal(date(2018, 1, 3))
+        assert resultado.status == AcessoTemporal.BLOQUEADO_FUTURO
+        assert resultado.motivo is not None
+        assert "futuro" in resultado.motivo.lower() or "posterior" in resultado.motivo.lower()
 
         assert pit.esta_em_modo_historico() is True
 
     def test_modo_historico_permite_passado(self):
         """No modo histórico, dados do passado são permitidos."""
-        pit = PointInTimeManager()
+        pit = PointInTimeManager(politica=PoliticaTemporal.PERMISSIVE)
         pit.definir_data_referencia(date(2018, 1, 2))
 
-        status, motivo = pit.verificar_acesso_temporal(date(2018, 1, 1))
-        assert status == AcessoTemporal.PERMITIDO
-        assert motivo is None
+        resultado = pit.verificar_acesso_temporal(date(2018, 1, 1))
+        assert resultado.status == AcessoTemporal.PERMITIDO
+        assert resultado.em_quarentena is False
 
     def test_modo_historico_permite_dia_referencia(self):
         """No modo histórico, dados da própria data de referência são permitidos."""
-        pit = PointInTimeManager()
+        pit = PointInTimeManager(politica=PoliticaTemporal.PERMISSIVE)
         pit.definir_data_referencia(date(2018, 1, 2))
 
-        status, motivo = pit.verificar_acesso_temporal(date(2018, 1, 2))
-        assert status == AcessoTemporal.PERMITIDO
+        resultado = pit.verificar_acesso_temporal(date(2018, 1, 2))
+        assert resultado.status == AcessoTemporal.PERMITIDO
 
     def test_balanco_nao_divulgado_bloqueado(self):
         """Balanços com data de divulgação futura são bloqueados."""
@@ -215,20 +220,20 @@ class TestPointInTimeManager:
         pit.definir_data_referencia(date(2018, 3, 1))
 
         # Balanço de 2017 divulgado em 2018-03-15 (futuro)
-        status, motivo = pit.verificar_balanco_acesso(
+        resultado = pit.verificar_balanco_acesso(
             date(2017, 12, 31), data_divulgacao=date(2018, 3, 15)
         )
-        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert resultado.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
 
     def test_balanco_divulgado_permitido(self):
         """Balanços já divulgados são permitidos."""
         pit = PointInTimeManager()
         pit.definir_data_referencia(date(2018, 3, 15))
 
-        status, motivo = pit.verificar_balanco_acesso(
+        resultado = pit.verificar_balanco_acesso(
             date(2017, 12, 31), data_divulgacao=date(2018, 3, 10)
         )
-        assert status == AcessoTemporal.PERMITIDO
+        assert resultado.status == AcessoTemporal.PERMITIDO
 
     def test_filtrar_dados_acessiveis(self):
         """Filtro deve retornar apenas dados acessíveis."""
@@ -236,9 +241,24 @@ class TestPointInTimeManager:
         pit.definir_data_referencia(date(2018, 1, 15))
 
         dados = [
-            {"data_referencia": date(2018, 1, 10), "valor": 1},
-            {"data_referencia": date(2018, 1, 20), "valor": 2},  # futuro
-            {"data_referencia": date(2018, 1, 5), "valor": 3},
+            {
+                "data_referencia": date(2018, 1, 10),
+                "data_divulgacao": date(2018, 1, 11),
+                "data_disponibilizacao": date(2018, 1, 12),
+                "valor": 1,
+            },
+            {
+                "data_referencia": date(2018, 1, 20),
+                "data_divulgacao": date(2018, 1, 21),
+                "data_disponibilizacao": date(2018, 1, 22),
+                "valor": 2,
+            },  # futuro
+            {
+                "data_referencia": date(2018, 1, 5),
+                "data_divulgacao": date(2018, 1, 6),
+                "data_disponibilizacao": date(2018, 1, 7),
+                "valor": 3,
+            },
         ]
 
         acessiveis = pit.filtrar_dados_acessiveis(dados)
@@ -260,7 +280,7 @@ class TestPointInTimeManager:
 
     def test_verificar_look_ahead_bias_sem_erro(self):
         """Não deve levantar exceção quando dados são do passado."""
-        pit = PointInTimeManager()
+        pit = PointInTimeManager(politica=PoliticaTemporal.PERMISSIVE)
         pit.definir_data_referencia(date(2018, 1, 2))
 
         # Não deve levantar exceção
@@ -276,64 +296,79 @@ class TestPointInTimeManager:
         pit.definir_data_referencia(date(2024, 3, 10))
 
         # Referência em 1/3, disponibilização em 15/3 (futuro)
-        status, motivo = pit.verificar_acesso_temporal(
+        resultado = pit.verificar_acesso_temporal(
             date(2024, 3, 1),
             data_divulgacao=date(2024, 3, 5),
             data_disponibilizacao=date(2024, 3, 15),
         )
-        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
-        assert motivo is not None
-        assert "disponibilizado" in motivo.lower()
+        assert resultado.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert resultado.motivo is not None
+        assert "disponibilizado" in resultado.motivo.lower()
 
     def test_disponibilizacao_anterior_permitida(self):
         """Dado com referência e disponibilização anteriores é permitido."""
         pit = PointInTimeManager()
         pit.definir_data_referencia(date(2024, 3, 20))
 
-        status, motivo = pit.verificar_acesso_temporal(
+        resultado = pit.verificar_acesso_temporal(
             date(2024, 3, 1),
             data_divulgacao=date(2024, 3, 5),
             data_disponibilizacao=date(2024, 3, 10),
         )
-        assert status == AcessoTemporal.PERMITIDO
-        assert motivo is None
+        assert resultado.status == AcessoTemporal.PERMITIDO
+        assert resultado.motivo is None
 
-    def test_sem_data_disponibilizacao_permitido(self):
-        """Dado sem data de disponibilização é permitido (assume disponibilizado)."""
-        pit = PointInTimeManager()
+    def test_sem_data_disponibilizacao_strict_quarentena(self):
+        """Dado sem data de disponibilização nem divulgação vai para quarentena no modo STRICT."""
+        pit = PointInTimeManager(politica=PoliticaTemporal.STRICT)
         pit.definir_data_referencia(date(2024, 3, 10))
 
-        status, motivo = pit.verificar_acesso_temporal(
+        resultado = pit.verificar_acesso_temporal(
             date(2024, 3, 1),
-            data_divulgacao=date(2024, 3, 5),
+            data_divulgacao=None,
             data_disponibilizacao=None,
         )
-        assert status == AcessoTemporal.PERMITIDO
-        assert motivo is None
+        assert resultado.status == AcessoTemporal.QUARANTENA
+        assert resultado.em_quarentena is True
+        assert "quarentena" in resultado.motivo.lower()
 
-    def test_sem_data_divulgacao_permitido(self):
-        """Dado sem data de divulgação é permitido (assume divulgado)."""
-        pit = PointInTimeManager()
+    def test_sem_data_divulgacao_strict_quarentena(self):
+        """Dado apenas com disponibilização (sem divulgação) tem procedência e é permitido."""
+        pit = PointInTimeManager(politica=PoliticaTemporal.STRICT)
         pit.definir_data_referencia(date(2024, 3, 10))
 
-        status, motivo = pit.verificar_acesso_temporal(
+        resultado = pit.verificar_acesso_temporal(
             date(2024, 3, 1),
             data_divulgacao=None,
             data_disponibilizacao=date(2024, 3, 5),
         )
-        assert status == AcessoTemporal.PERMITIDO
-        assert motivo is None
+        # Tem data_disponibilizacao, então tem procedência temporal
+        assert resultado.status == AcessoTemporal.PERMITIDO
+        assert resultado.em_quarentena is False
+
+    def test_sem_dados_temporais_permissivo_permitido(self):
+        """No modo PERMISSIVE, dados sem datas temporais são permitidos."""
+        pit = PointInTimeManager(politica=PoliticaTemporal.PERMISSIVE)
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        resultado = pit.verificar_acesso_temporal(
+            date(2024, 3, 1),
+            data_divulgacao=None,
+            data_disponibilizacao=None,
+        )
+        assert resultado.status == AcessoTemporal.PERMITIDO
+        assert resultado.em_quarentena is False
 
     def test_balanco_divulgado_posteriormente_bloqueado(self):
         """Balanço com data de divulgação futura é bloqueado."""
         pit = PointInTimeManager()
         pit.definir_data_referencia(date(2018, 3, 1))
 
-        status, motivo = pit.verificar_balanco_acesso(
+        resultado = pit.verificar_balanco_acesso(
             date(2017, 12, 31),
             data_divulgacao=date(2018, 3, 15),
         )
-        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert resultado.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
 
     def test_dado_corrigido_republicado_versao_nova(self):
         """Dado corrigido e republicado com nova versão respeita disponibilização."""
@@ -341,21 +376,21 @@ class TestPointInTimeManager:
         pit.definir_data_referencia(date(2024, 3, 10))
 
         # Versão 1: disponibilizada em 1/3 (acessível)
-        status_v1, _ = pit.verificar_acesso_temporal(
+        resultado_v1 = pit.verificar_acesso_temporal(
             date(2024, 2, 15),
             data_divulgacao=date(2024, 2, 20),
             data_disponibilizacao=date(2024, 3, 1),
         )
-        assert status_v1 == AcessoTemporal.PERMITIDO
+        assert resultado_v1.status == AcessoTemporal.PERMITIDO
 
         # Versão 2 (correção): disponibilizada em 20/3 (futuro, bloqueada)
-        status_v2, motivo = pit.verificar_acesso_temporal(
+        resultado_v2 = pit.verificar_acesso_temporal(
             date(2024, 2, 15),
             data_divulgacao=date(2024, 3, 5),
             data_disponibilizacao=date(2024, 3, 20),
         )
-        assert status_v2 == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
-        assert motivo is not None
+        assert resultado_v2.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert resultado_v2.motivo is not None
 
     def test_filtrar_dados_acessiveis_com_disponibilizacao(self):
         """Filtro considera data de disponibilização."""
@@ -372,7 +407,7 @@ class TestPointInTimeManager:
             {
                 "data_referencia": date(2024, 3, 2),
                 "data_divulgacao": date(2024, 3, 5),
-                "data_disponibilizacao": date(2024, 3, 15),  # futuro
+                "data_disponibilizacao": date(2024, 3, 20),  # futuro
                 "valor": 2,
             },
             {
@@ -388,7 +423,67 @@ class TestPointInTimeManager:
         valores = sorted([d["valor"] for d in acessiveis])
         assert valores == [1, 3]
 
+    def test_indicador_macro_acesso(self):
+        """Indicador macro respeita point-in-time de divulgação."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
 
+        # Indicador divulgado antes da referência: permitido
+        resultado = pit.verificar_indicador_macro_acesso(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 5),
+        )
+        assert resultado.status == AcessoTemporal.PERMITIDO
+
+        # Indicador divulgado depois da referência: bloqueado
+        resultado = pit.verificar_indicador_macro_acesso(
+            date(2024, 3, 1),
+            data_divulgacao=date(2024, 3, 15),
+        )
+        assert resultado.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+
+    def test_ativo_acesso_listado_na_referencia(self):
+        """Ativo listado antes da referência e ainda ativo é permitido."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        resultado = pit.verificar_ativo_acesso(
+            data_listagem=date(2020, 1, 1),
+            data_deslistagem=None,
+            data_divulgacao=date(2020, 1, 2),
+            data_disponibilizacao=date(2020, 1, 3),
+        )
+        assert resultado.status == AcessoTemporal.PERMITIDO
+
+    def test_ativo_acesso_listado_apos_referencia_bloqueado(self):
+        """Ativo listado depois da referência é bloqueado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        resultado = pit.verificar_ativo_acesso(
+            data_listagem=date(2024, 4, 1),
+            data_deslistagem=None,
+            data_divulgacao=date(2024, 3, 5),
+            data_disponibilizacao=date(2024, 3, 6),
+        )
+        assert resultado.status == AcessoTemporal.BLOQUEADO_FUTURO
+
+    def test_ativo_acesso_deslistado_antes_referencia_bloqueado(self):
+        """Ativo deslistado antes da referência é bloqueado."""
+        pit = PointInTimeManager()
+        pit.definir_data_referencia(date(2024, 3, 10))
+
+        resultado = pit.verificar_ativo_acesso(
+            data_listagem=date(2020, 1, 1),
+            data_deslistagem=date(2023, 12, 31),
+            data_divulgacao=date(2020, 1, 2),
+            data_disponibilizacao=date(2020, 1, 3),
+        )
+        assert resultado.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+
+
+# =============================================================================
+# Testes do Corporate Actions Engine
 # =============================================================================
 # Testes do Corporate Actions Engine
 # =============================================================================
@@ -704,9 +799,27 @@ class TestIntegracaoP1:
         pit.definir_data_referencia(date(2024, 1, 15))
 
         dados = [
-            {"data_referencia": date(2024, 1, 10), "valor": 1, "ticker": "ITUB4"},
-            {"data_referencia": date(2024, 1, 20), "valor": 2, "ticker": "ITUB4"},  # futuro
-            {"data_referencia": date(2024, 1, 5), "valor": 3, "ticker": "ITUB4"},
+            {
+                "data_referencia": date(2024, 1, 10),
+                "data_divulgacao": date(2024, 1, 11),
+                "data_disponibilizacao": date(2024, 1, 12),
+                "valor": 1,
+                "ticker": "ITUB4",
+            },
+            {
+                "data_referencia": date(2024, 1, 20),
+                "data_divulgacao": date(2024, 1, 21),
+                "data_disponibilizacao": date(2024, 1, 22),
+                "valor": 2,
+                "ticker": "ITUB4",
+            },  # futuro
+            {
+                "data_referencia": date(2024, 1, 5),
+                "data_divulgacao": date(2024, 1, 6),
+                "data_disponibilizacao": date(2024, 1, 7),
+                "valor": 3,
+                "ticker": "ITUB4",
+            },
         ]
 
         acessiveis = pit.filtrar_dados_acessiveis(dados)
@@ -806,12 +919,171 @@ class TestCorporateActionsAvancado:
     def test_bonificacao_aumenta_volume_reduz_preco(self):
         """Bonificação deve aumentar volume e reduzir preço proporcionalmente."""
         engine = CorporateActionsEngine()
-        # Bonificação 1:0.5 -> para cada 2 ações, recebe 1 nova
-        # Fator de preço = 1 / 1.5 = 0.666..., fator volume = 1.5
-        ajuste = engine.calcular_fator_ajuste_provento(Decimal("60.00"), Decimal("0.00"))
-        # Bonificação sem valor monetário não ajusta preço pelo método provento
-        # Ajuste seria feito via fator (como grupamento inverso)
-        assert ajuste.preco_ajustado == Decimal("60.00")
+        # Bonificação 1:0.5 -> para cada 2 ações, recebe 1 nova (fator 1.5)
+        # Preço dividido por 1.5, volume multiplicado por 1.5
+        ajuste = engine.calcular_fator_ajuste_bonificacao(Decimal("60.00"), Decimal("1.5"))
+        assert ajuste.preco_ajustado == Decimal("40.00")
+        assert ajuste.fator_preco == Decimal("1") / Decimal("1.5")
+        assert ajuste.fator_volume == Decimal("1.5")
+
+    @pytest.mark.asyncio
+    async def test_bonificacao_ajusta_candle(self):
+        """Bonificação deve ajustar candle preço e volume."""
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 4, 1))
+
+        engine.registrar_evento(
+            "ITUB4",
+            "bonificacao",
+            date(2024, 3, 15),
+            fator=Decimal("1.5"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("60.00"),
+            maxima=Decimal("62.00"),
+            minima=Decimal("58.00"),
+            fechamento=Decimal("60.00"),
+            volume=1000,
+            volume_financeiro=Decimal("60000.00"),
+            qtd_negocios=500,
+        )
+
+        ajuste_candle, fator = await engine.ajustar_candle(
+            candle,
+            engine.listar_eventos(ticker="ITUB4")[0],
+            date(2024, 4, 1),
+        )
+        assert fator is not None
+        assert ajuste_candle.fechamento == Decimal("40.00")
+        assert ajuste_candle.volume == 1500
+        assert ajuste_candle.versao == 2
+
+    @pytest.mark.asyncio
+    async def test_desdobramento_ajusta_candle(self):
+        """Desdobramento deve ajustar candle preço e volume."""
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 4, 1))
+
+        engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+
+        ajuste_candle, fator = await engine.ajustar_candle(
+            candle,
+            engine.listar_eventos(ticker="ITUB4")[0],
+            date(2024, 4, 1),
+        )
+        assert fator is not None
+        assert ajuste_candle.fechamento == Decimal("50.00")
+        assert ajuste_candle.volume == 2000
+        assert ajuste_candle.versao == 2
+
+    @pytest.mark.asyncio
+    async def test_grupamento_ajusta_candle(self):
+        """Grupamento deve ajustar candle preço e volume."""
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 4, 1))
+
+        engine.registrar_evento(
+            "ITUB4",
+            "grupamento",
+            date(2024, 3, 15),
+            fator=Decimal("1000.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("1.00"),
+            maxima=Decimal("1.05"),
+            minima=Decimal("0.98"),
+            fechamento=Decimal("1.00"),
+            volume=1000000,
+            volume_financeiro=Decimal("1000000.00"),
+            qtd_negocios=500,
+        )
+
+        ajuste_candle, fator = await engine.ajustar_candle(
+            candle,
+            engine.listar_eventos(ticker="ITUB4")[0],
+            date(2024, 4, 1),
+        )
+        assert fator is not None
+        assert ajuste_candle.fechamento == Decimal("1000.00")
+        assert ajuste_candle.volume == 1000
+        assert ajuste_candle.versao == 2
+
+    @pytest.mark.asyncio
+    async def test_ajustar_candle_bloqueado_por_pit(self):
+        """Candle não deve ser ajustado se evento estiver bloqueado por PIT."""
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 2, 1))
+
+        engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+
+        ajuste_candle, fator = await engine.ajustar_candle(
+            candle,
+            engine.listar_eventos(ticker="ITUB4")[0],
+            date(2024, 2, 1),
+        )
+        assert fator is None
+        assert ajuste_candle == candle
+        assert ajuste_candle.versao is None
 
 
 @pytest.mark.integration
@@ -866,24 +1138,24 @@ class TestPITAvancado:
         pit = PointInTimeManager()
         pit.definir_data_referencia(date(2024, 3, 10))
 
-        status, motivo = pit.verificar_acesso_temporal(
+        resultado = pit.verificar_acesso_temporal(
             date(2024, 3, 1),
             data_divulgacao=date(2024, 3, 5),
             data_disponibilizacao=date(2024, 3, 20),  # futuro
         )
-        assert status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
+        assert resultado.status == AcessoTemporal.BLOQUEADO_NAO_DIVULGADO
 
     def test_dado_sem_disponibilizacao_eh_permitido(self):
         """Dado sem data de disponibilização é considerado disponibilizado."""
         pit = PointInTimeManager()
         pit.definir_data_referencia(date(2024, 3, 10))
 
-        status, _ = pit.verificar_acesso_temporal(
+        resultado = pit.verificar_acesso_temporal(
             date(2024, 3, 1),
             data_divulgacao=date(2024, 3, 5),
             data_disponibilizacao=None,
         )
-        assert status == AcessoTemporal.PERMITIDO
+        assert resultado.status == AcessoTemporal.PERMITIDO
 
     def test_filtro_considera_disponibilizacao(self):
         """Filtro de dados acessíveis considera data de disponibilização."""
@@ -916,8 +1188,6 @@ class TestCadastroHistorico:
 
     def test_ativo_tem_identidade_estavel(self):
         """Ativo deve ter UUID como identidade estável."""
-        import uuid
-
         ativo_id = str(uuid.uuid4())
         from core.market_data.models import Ativo, StatusAtivo, TipoAtivo
 
@@ -954,3 +1224,302 @@ class TestCadastroHistorico:
         )
         assert ativo.status == StatusAtivo.DESLISTADO
         assert ativo.data_deslistagem == date(2020, 12, 31)
+
+
+# =============================================================================
+# Testes do B3 Calendar
+# =============================================================================
+
+
+class TestB3Calendar:
+    """Testes para o calendário de pregão da B3."""
+
+    def test_feriado_fixo_ano_novo(self):
+        """1 de janeiro é feriado."""
+        cal = B3Calendar()
+        assert cal.eh_feriado(date(2024, 1, 1))
+        assert not cal.eh_dia_util(date(2024, 1, 1))
+
+    def test_feriado_fixo_tiradentes(self):
+        """21 de abril é feriado."""
+        cal = B3Calendar()
+        assert cal.eh_feriado(date(2024, 4, 21))
+        assert not cal.eh_dia_util(date(2024, 4, 21))
+
+    def test_feriado_fixo_trabalho(self):
+        """1 de maio é feriado."""
+        cal = B3Calendar()
+        assert cal.eh_feriado(date(2024, 5, 1))
+        assert not cal.eh_dia_util(date(2024, 5, 1))
+
+    def test_feriado_fixo_independencia(self):
+        """7 de setembro é feriado."""
+        cal = B3Calendar()
+        assert cal.eh_feriado(date(2024, 9, 7))
+        assert not cal.eh_dia_util(date(2024, 9, 7))
+
+    def test_feriado_fixo_natal(self):
+        """25 de dezembro é feriado."""
+        cal = B3Calendar()
+        assert cal.eh_feriado(date(2024, 12, 25))
+        assert not cal.eh_dia_util(date(2024, 12, 25))
+
+    def test_dia_util_normal(self):
+        """Dia de semana não feriado é dia útil."""
+        cal = B3Calendar()
+        # 2 de janeiro de 2024 é terça-feira, não é feriado
+        assert cal.eh_dia_util(date(2024, 1, 2))
+        assert cal.tipo_dia(date(2024, 1, 2)) == TipoDiaB3.DIA_UTIL
+
+    def test_final_de_semana_nao_eh_dia_util(self):
+        """Sábado e domingo não são dias úteis."""
+        cal = B3Calendar()
+        # 6 de janeiro de 2024 é sábado
+        assert not cal.eh_dia_util(date(2024, 1, 6))
+        assert cal.tipo_dia(date(2024, 1, 6)) == TipoDiaB3.FINAL_DE_SEMANA
+        # 7 de janeiro de 2024 é domingo
+        assert not cal.eh_dia_util(date(2024, 1, 7))
+        assert cal.tipo_dia(date(2024, 1, 7)) == TipoDiaB3.FINAL_DE_SEMANA
+
+    def test_feriado_movel_pascoa(self):
+        """Feriados móveis são baseados na Páscoa."""
+        cal = B3Calendar()
+        # Páscoa de 2024 é 31 de março
+        pascoa = cal._calcular_pascoa(2024)
+        assert pascoa == date(2024, 3, 31)
+        # Sexta-feira Santa é 2 dias antes
+        sexta_santa = date(2024, 3, 29)
+        assert cal.eh_feriado(sexta_santa)
+        # Carnaval segunda é 48 dias antes
+        carnaval_segunda = date(2024, 2, 12)
+        assert cal.eh_feriado(carnaval_segunda)
+
+    def test_proximo_dia_util_apos_feriado(self):
+        """Próximo dia útil após feriado pula o feriado."""
+        cal = B3Calendar()
+        # 31 de dezembro de 2023 é domingo, 1 de janeiro de 2024 é feriado
+        # 2 de janeiro de 2024 é terça-feira (dia útil)
+        proximo = cal.proximo_dia_util(date(2023, 12, 31))
+        assert proximo == date(2024, 1, 2)
+
+    def test_dia_util_anterior_antes_feriado(self):
+        """Dia útil anterior a um feriado."""
+        cal = B3Calendar()
+        # 2 de janeiro de 2024 é terça-feira (dia útil)
+        # 31 de dezembro de 2023 é domingo
+        anterior = cal.dia_util_anterior(date(2024, 1, 2))
+        assert anterior == date(2023, 12, 29)  # sexta-feira
+
+    def test_dias_uteis_entre(self):
+        """Conta dias úteis entre duas datas."""
+        cal = B3Calendar()
+        # De 1 a 5 de janeiro de 2024: 1 (feriado), 2-5 (úteis) = 4 dias úteis
+        count = cal.dias_uteis_entre(date(2024, 1, 1), date(2024, 1, 5))
+        assert count == 4
+
+    def test_adicionar_dias_uteis(self):
+        """Adiciona dias úteis a uma data."""
+        cal = B3Calendar()
+        # 2 de janeiro de 2024 (terça) + 1 dia útil = 3 de janeiro (quarta)
+        resultado = cal.adicionar_dias_uteis(date(2024, 1, 2), 1)
+        assert resultado == date(2024, 1, 3)
+        # 2 de janeiro de 2024 + 2 dias úteis = 5 de janeiro (sexta, pula 4/1 que é quinta útil, não - espera)
+        # 2 jan (ter) -> 3 jan (qua) -> 4 jan (qui) = 2 dias úteis
+        resultado = cal.adicionar_dias_uteis(date(2024, 1, 2), 2)
+        assert resultado == date(2024, 1, 4)
+
+
+# =============================================================================
+# Testes de integração com PostgreSQL
+# =============================================================================
+
+
+def _pg_url() -> str:
+    return "postgresql+asyncpg://test:test@localhost:5432/test"
+
+
+@pytest.mark.integration
+class TestPostgreSQLIntegracao:
+    """Testes de integração com PostgreSQL (requer banco rodando)."""
+
+    def test_criar_e_obter_ativo(self):
+        """Deve criar e obter um ativo no PostgreSQL."""
+        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+        from core.market_data.models import Ativo, Base, StatusAtivo, TipoAtivo
+        from core.market_data.repository import AtivoRepository
+
+        async def _run():
+            engine = create_async_engine(_pg_url(), echo=False)
+            session_factory = async_sessionmaker(
+                engine, class_=AsyncSession, expire_on_commit=False
+            )
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.drop_all)
+                await conn.run_sync(Base.metadata.create_all)
+            try:
+                async with session_factory() as session:
+                    repo = AtivoRepository(session)
+                    ativo_id = str(uuid.uuid4())
+                    ativo = Ativo(
+                        id=ativo_id,
+                        ticker="ITUB4",
+                        nome="Itaú Unibanco PN",
+                        setor="Bancos",
+                        tipo=TipoAtivo.PREFERENCIAL,
+                        data_listagem=date(2000, 1, 3),
+                        status=StatusAtivo.ATIVO,
+                        versao=1,
+                        origem="stub",
+                    )
+                    criado = await repo.criar(ativo)
+                    await session.commit()
+                    assert criado.id == ativo_id
+                    assert criado.ticker == "ITUB4"
+
+                    obtido = await repo.obter_por_ticker("ITUB4")
+                    assert obtido is not None
+                    assert obtido.ticker == "ITUB4"
+                    assert obtido.nome == "Itaú Unibanco PN"
+            finally:
+                async with engine.begin() as conn:
+                    await conn.run_sync(Base.metadata.drop_all)
+                await engine.dispose()
+
+        asyncio.run(_run())
+
+    def test_criar_e_obter_candle(self):
+        """Deve criar e obter um candle no PostgreSQL."""
+        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+        from core.market_data.models import Ativo, Base, Candle, StatusAtivo, TipoAtivo
+        from core.market_data.repository import AtivoRepository, CandleRepository
+
+        async def _run():
+            engine = create_async_engine(_pg_url(), echo=False)
+            session_factory = async_sessionmaker(
+                engine, class_=AsyncSession, expire_on_commit=False
+            )
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.drop_all)
+                await conn.run_sync(Base.metadata.create_all)
+            try:
+                async with session_factory() as session:
+                    ativo_repo = AtivoRepository(session)
+                    ativo_id = str(uuid.uuid4())
+                    ativo = Ativo(
+                        id=ativo_id,
+                        ticker="ITUB4",
+                        nome="Itaú Unibanco PN",
+                        setor="Bancos",
+                        tipo=TipoAtivo.PREFERENCIAL,
+                        data_listagem=date(2000, 1, 3),
+                        status=StatusAtivo.ATIVO,
+                        versao=1,
+                        origem="stub",
+                    )
+                    await ativo_repo.criar(ativo)
+                    await session.commit()
+
+                    candle = Candle(
+                        ativo_id=ativo_id,
+                        ticker="ITUB4",
+                        data=date(2024, 3, 10),
+                        frequencia="1d",
+                        abertura=Decimal("100.00"),
+                        maxima=Decimal("105.00"),
+                        minima=Decimal("98.00"),
+                        fechamento=Decimal("100.00"),
+                        volume=1000,
+                        volume_financeiro=Decimal("100000.00"),
+                        qtd_negocios=500,
+                        data_referencia=date(2024, 3, 10),
+                        versao=1,
+                        origem="stub",
+                    )
+
+                    candle_repo = CandleRepository(session)
+                    criado = await candle_repo.criar(candle)
+                    await session.commit()
+
+                    assert criado.id is not None
+                    assert criado.ticker == "ITUB4"
+                    assert criado.fechamento == Decimal("100.00")
+
+                    obtidos = await candle_repo.obter_serie(
+                        ativo_id, date(2024, 3, 1), date(2024, 3, 31)
+                    )
+                    assert len(obtidos) == 1
+                    assert obtidos[0].ticker == "ITUB4"
+            finally:
+                async with engine.begin() as conn:
+                    await conn.run_sync(Base.metadata.drop_all)
+                await engine.dispose()
+
+        asyncio.run(_run())
+
+    def test_criar_evento_corporativo(self):
+        """Deve criar um evento corporativo no PostgreSQL."""
+        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+        from core.market_data.models import (
+            Ativo,
+            Base,
+            EventoCorporativo,
+            StatusAtivo,
+            TipoAtivo,
+            TipoEventoCorporativo,
+        )
+        from core.market_data.repository import AtivoRepository, EventoCorporativoRepository
+
+        async def _run():
+            engine = create_async_engine(_pg_url(), echo=False)
+            session_factory = async_sessionmaker(
+                engine, class_=AsyncSession, expire_on_commit=False
+            )
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.drop_all)
+                await conn.run_sync(Base.metadata.create_all)
+            try:
+                async with session_factory() as session:
+                    ativo_repo = AtivoRepository(session)
+                    ativo_id = str(uuid.uuid4())
+                    await ativo_repo.criar(
+                        Ativo(
+                            id=ativo_id,
+                            ticker="ITUB4",
+                            nome="Itaú Unibanco PN",
+                            setor="Bancos",
+                            tipo=TipoAtivo.PREFERENCIAL,
+                            data_listagem=date(2000, 1, 3),
+                            status=StatusAtivo.ATIVO,
+                            versao=1,
+                            origem="stub",
+                        )
+                    )
+                    await session.commit()
+
+                    repo = EventoCorporativoRepository(session)
+                    evento = EventoCorporativo(
+                        ativo_id=ativo_id,
+                        ticker="ITUB4",
+                        tipo=TipoEventoCorporativo.DESDOBRAMENTO,
+                        data_ex=date(2024, 3, 15),
+                        data_referencia=date(2024, 3, 15),
+                        fator=Decimal("2.0"),
+                        data_divulgacao=date(2024, 3, 1),
+                        versao=1,
+                        origem="stub",
+                    )
+                    criado = await repo.criar(evento)
+                    await session.commit()
+
+                    assert criado.id is not None
+                    assert criado.tipo == TipoEventoCorporativo.DESDOBRAMENTO
+                    assert criado.fator == Decimal("2.0")
+            finally:
+                async with engine.begin() as conn:
+                    await conn.run_sync(Base.metadata.drop_all)
+                await engine.dispose()
+
+        asyncio.run(_run())

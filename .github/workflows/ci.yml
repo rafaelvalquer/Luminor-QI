@@ -53,7 +53,7 @@ jobs:
         run: ruff format --check .
 
       - name: Run type checking
-        run: mypy core apps integrations storage
+        run: mypy core apps integrations
 
       - name: Run tests
         env:

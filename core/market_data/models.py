@@ -98,11 +98,7 @@ class Ativo(Base):
         back_populates="ativo", cascade="all, delete-orphan"
     )
 
-    __table_args__ = (
-        Index("ix_ativos_ticker_status", "ticker", "status"),
-        Index("ix_ativos_setor", "setor"),
-        Index("ix_ativos_ticker_ativo", "ticker", "status"),
-    )
+    __table_args__ = (Index("ix_ativos_ticker_status", "ticker", "status"),)
 
     def __repr__(self) -> str:
         """Representação em string do ativo."""

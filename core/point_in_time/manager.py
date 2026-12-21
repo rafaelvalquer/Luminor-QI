@@ -8,8 +8,15 @@ Princípio: Se a simulação está em 02/01/2018, o sistema não pode utilizar
 informações divulgadas posteriormente (preços, volume, balanços, dividendos,
 notícias, indicadores econômicos, composição dos índices, eventos corporativos,
 alterações cadastrais).
+
+Política para dados sem procedência temporal comprovada:
+- Modo STRICT: dados sem data de divulgação ou disponibilização são colocados
+  em quarentena (não acessíveis para pesquisas históricas aprovadas).
+- Modo PERMISSIVE: dados sem datas temporais são considerados acessíveis
+  (comportamento legado, não recomendado para produção).
 """
 
+from dataclasses import dataclass
 from datetime import date, datetime
 from enum import Enum
 from typing import Any
@@ -21,6 +28,23 @@ class AcessoTemporal(str, Enum):
     PERMITIDO = "permitido"
     BLOQUEADO_FUTURO = "bloqueado_futuro"
     BLOQUEADO_NAO_DIVULGADO = "bloqueado_nao_divulgado"
+    QUARANTENA = "quarentena"
+
+
+class PoliticaTemporal(str, Enum):
+    """Política para dados com campos temporais ausentes."""
+
+    STRICT = "strict"
+    PERMISSIVE = "permissive"
+
+
+@dataclass
+class ResultadoAcesso:
+    """Resultado detalhado de verificação de acesso temporal."""
+
+    status: AcessoTemporal
+    motivo: str | None
+    em_quarentena: bool = False
 
 
 class PointInTimeManager:
@@ -29,18 +53,31 @@ class PointInTimeManager:
     Controla a data de referência da simulação e valida se um dado pode
     ser acessado com base em sua data de referência, divulgação e
     disponibilização.
+
+    Args:
+        data_referencia: Data de referência da simulação. Se None,
+            usa a data atual (modo operação ao vivo).
+        politica: Política para dados com campos temporais ausentes.
+            STRICT coloca dados sem procedência em quarentena.
+            PERMISSIVE considera dados ausentes como acessíveis.
+
     """
 
-    def __init__(self, data_referencia: date | None = None):
-        """Inicializa o gerenciador com uma data de referência.
+    def __init__(
+        self,
+        data_referencia: date | None = None,
+        politica: PoliticaTemporal = PoliticaTemporal.STRICT,
+    ):
+        """Inicializa o gerenciador point-in-time.
 
         Args:
-            data_referencia: Data de referência da simulação. Se None,
-                usa a data atual (modo operação ao vivo).
+            data_referencia: Data de referência da simulação.
+            politica: Política para dados com campos temporais ausentes.
 
         """
         self._data_referencia: date | None = data_referencia
         self._data_coleta: datetime | None = None
+        self.politica = politica
 
     @property
     def data_referencia(self) -> date | None:
@@ -60,6 +97,15 @@ class PointInTimeManager:
     def data_coleta(self, valor: datetime | None) -> None:
         self._data_coleta = valor
 
+    @property
+    def politica(self) -> PoliticaTemporal:
+        """Política temporal em vigor."""
+        return self._politica
+
+    @politica.setter
+    def politica(self, valor: PoliticaTemporal) -> None:
+        self._politica = valor
+
     def definir_data_referencia(self, data: date) -> None:
         """Define a data de referência da simulação."""
         self._data_referencia = data
@@ -74,26 +120,36 @@ class PointInTimeManager:
         """Retorna True se o gerenciador está em modo histórico."""
         return self._data_referencia is not None
 
+    def _dado_tem_procedencia_temporal(
+        self, data_divulgacao: date | None, data_disponibilizacao: date | None
+    ) -> bool:
+        """Verifica se o dado tem procedência temporal comprovada.
+
+        Um dado tem procedência temporal se pelo menos uma das datas
+        (divulgação ou disponibilização) está informada.
+        """
+        return data_divulgacao is not None or data_disponibilizacao is not None
+
     def verificar_acesso_temporal(
         self,
         data_referencia_dado: date,
         data_divulgacao: date | None = None,
         data_disponibilizacao: date | None = None,
-    ) -> tuple[AcessoTemporal, str | None]:
+    ) -> ResultadoAcesso:
         """Verifica se um dado pode ser acessado na data de referência atual.
 
-        Regras point-in-time (política explícita para campos ausentes):
+        Regras point-in-time:
         1. Se não há data de referência definida (modo tempo real), acesso permitido.
         2. Se data_referencia_dado > data_referencia, acesso bloqueado (futuro).
         3. Se data_divulgacao não None e > data_referencia, bloqueado (não divulgado).
-           - data_divulgacao None => assume já divulgado.
         4. Se data_disponibilizacao não None e > data_referencia, bloqueado (não disponibilizado).
-           - data_disponibilizacao None => assume já disponibilizado.
-        5. Caso contrário, acesso permitido.
+        5. Se dados sem procedência temporal e política STRICT, quarentena.
+        6. Caso contrário, acesso permitido.
 
-        Política para campos ausentes:
-        - data_divulgacao ausente => dado considerado divulgado (não bloqueia).
-        - data_disponibilizacao ausente => dado considerado disponibilizado (não bloqueia).
+        Política para campos ausentes (configurável via self.politica):
+        - STRICT: dados sem data_de_divulgacao E sem data_disponibilizacao =>
+          QUARANTENA (não acessível para pesquisas históricas aprovadas).
+        - PERMISSIVE: dados sem datas temporais => PERMITIDO.
 
         Args:
             data_referencia_dado: Data de referência do dado.
@@ -101,45 +157,74 @@ class PointInTimeManager:
             data_disponibilizacao: Data de disponibilização pelo provedor.
 
         Returns:
-            Tupla com (status de acesso, motivo do bloqueio ou None).
+            ResultadoAcesso com status, motivo e flag de quarentena.
 
         """
         # Modo tempo real: sem restrições
         if self._data_referencia is None:
-            return AcessoTemporal.PERMITIDO, None
+            return ResultadoAcesso(
+                status=AcessoTemporal.PERMITIDO, motivo=None, em_quarentena=False
+            )
 
         # Regra 1: dado é do futuro (data de referência posterior)
         if data_referencia_dado > self._data_referencia:
-            return (
-                AcessoTemporal.BLOQUEADO_FUTURO,
-                f"Dado de {data_referencia_dado} é posterior à data de referência "
-                f"{self._data_referencia}",
+            return ResultadoAcesso(
+                status=AcessoTemporal.BLOQUEADO_FUTURO,
+                motivo=(
+                    f"Dado de {data_referencia_dado} é posterior à data de referência "
+                    f"{self._data_referencia}"
+                ),
+                em_quarentena=False,
             )
 
         # Regra 2: dado ainda não foi divulgado (apenas se data_divulgacao informada)
         if data_divulgacao is not None and data_divulgacao > self._data_referencia:
-            return (
-                AcessoTemporal.BLOQUEADO_NAO_DIVULGADO,
-                f"Dado divulgado em {data_divulgacao} está posterior à data de "
-                f"referência {self._data_referencia}",
+            return ResultadoAcesso(
+                status=AcessoTemporal.BLOQUEADO_NAO_DIVULGADO,
+                motivo=(
+                    f"Dado divulgado em {data_divulgacao} está posterior à data de "
+                    f"referência {self._data_referencia}"
+                ),
+                em_quarentena=False,
             )
 
         # Regra 3: dado ainda não foi disponibilizado pelo provedor (apenas se informada)
         if data_disponibilizacao is not None and data_disponibilizacao > self._data_referencia:
-            return (
-                AcessoTemporal.BLOQUEADO_NAO_DIVULGADO,
-                f"Dado disponibilizado em {data_disponibilizacao} está posterior à "
-                f"data de referência {self._data_referencia}",
+            return ResultadoAcesso(
+                status=AcessoTemporal.BLOQUEADO_NAO_DIVULGADO,
+                motivo=(
+                    f"Dado disponibilizado em {data_disponibilizacao} está posterior à "
+                    f"data de referência {self._data_referencia}"
+                ),
+                em_quarentena=False,
             )
 
-        return AcessoTemporal.PERMITIDO, None
+        # Regra 4: dados sem procedência temporal comprovada
+        if not self._dado_tem_procedencia_temporal(data_divulgacao, data_disponibilizacao):
+            if self.politica == PoliticaTemporal.STRICT:
+                return ResultadoAcesso(
+                    status=AcessoTemporal.QUARANTENA,
+                    motivo=(
+                        "Dado sem procedência temporal comprovada (sem data de "
+                        "divulgação nem disponibilização) colocado em quarentena"
+                    ),
+                    em_quarentena=True,
+                )
+            # PERMISSIVE: considera acessível
+            return ResultadoAcesso(
+                status=AcessoTemporal.PERMITIDO,
+                motivo=("Dado sem procedência temporal - modo permissivo"),
+                em_quarentena=False,
+            )
+
+        return ResultadoAcesso(status=AcessoTemporal.PERMITIDO, motivo=None, em_quarentena=False)
 
     def verificar_candle_acesso(
         self,
         data_candle: date,
         data_divulgacao: date | None = None,
         data_disponibilizacao: date | None = None,
-    ) -> tuple[AcessoTemporal, str | None]:
+    ) -> ResultadoAcesso:
         """Verifica se um candle pode ser acessado."""
         return self.verificar_acesso_temporal(data_candle, data_divulgacao, data_disponibilizacao)
 
@@ -147,20 +232,92 @@ class PointInTimeManager:
         self,
         data_referencia_balanco: date,
         data_divulgacao: date | None = None,
-    ) -> tuple[AcessoTemporal, str | None]:
+        data_disponibilizacao: date | None = None,
+    ) -> ResultadoAcesso:
         """Verifica se um balanço pode ser acessado.
 
         Balanços só podem ser usados após a data de divulgação.
         """
-        return self.verificar_acesso_temporal(data_referencia_balanco, data_divulgacao)
+        return self.verificar_acesso_temporal(
+            data_referencia_balanco, data_divulgacao, data_disponibilizacao
+        )
 
     def verificar_evento_corporativo_acesso(
         self,
         data_evento: date,
         data_divulgacao: date | None = None,
-    ) -> tuple[AcessoTemporal, str | None]:
+        data_disponibilizacao: date | None = None,
+    ) -> ResultadoAcesso:
         """Verifica se um evento corporativo pode ser acessado."""
-        return self.verificar_acesso_temporal(data_evento, data_divulgacao)
+        return self.verificar_acesso_temporal(data_evento, data_divulgacao, data_disponibilizacao)
+
+    def verificar_indicador_macro_acesso(
+        self,
+        data_referencia_indicador: date,
+        data_divulgacao: date | None = None,
+        data_disponibilizacao: date | None = None,
+    ) -> ResultadoAcesso:
+        """Verifica se um indicador macroeconômico pode ser acessado.
+
+        Indicadores só podem ser usados após a data de divulgação.
+        """
+        return self.verificar_acesso_temporal(
+            data_referencia_indicador, data_divulgacao, data_disponibilizacao
+        )
+
+    def verificar_ativo_acesso(
+        self,
+        data_listagem: date | None,
+        data_deslistagem: date | None,
+        data_divulgacao: date | None = None,
+        data_disponibilizacao: date | None = None,
+    ) -> ResultadoAcesso:
+        """Verifica se um ativo pode ser acessado na data de referência.
+
+        Um ativo é acessível se:
+        - Está listado na data de referência (data_listagem <= referencia)
+        - Não foi deslistado antes da referência (data_deslistagem > referencia ou None)
+        - Respeita point-in-time de divulgação/disponibilização
+        """
+        # Primeiro verifica point-in-time de divulgação/disponibilização
+        data_ref = data_listagem or self._data_referencia
+        if data_ref is None:
+            data_ref = date.today()
+        resultado = self.verificar_acesso_temporal(
+            data_ref,
+            data_divulgacao,
+            data_disponibilizacao,
+        )
+        if resultado.status != AcessoTemporal.PERMITIDO:
+            return resultado
+
+        # Verifica se o ativo está listado na data de referência
+        if self._data_referencia is not None and data_listagem is not None:
+            if data_listagem > self._data_referencia:
+                return ResultadoAcesso(
+                    status=AcessoTemporal.BLOQUEADO_FUTURO,
+                    motivo=(
+                        f"Ativo listado em {data_listagem} é posterior à data de "
+                        f"referência {self._data_referencia}"
+                    ),
+                    em_quarentena=False,
+                )
+
+        if (
+            self._data_referencia is not None
+            and data_deslistagem is not None
+            and data_deslistagem <= self._data_referencia
+        ):
+            return ResultadoAcesso(
+                status=AcessoTemporal.BLOQUEADO_NAO_DIVULGADO,
+                motivo=(
+                    f"Ativo deslistado em {data_deslistagem} está inativo na data de "
+                    f"referência {self._data_referencia}"
+                ),
+                em_quarentena=False,
+            )
+
+        return ResultadoAcesso(status=AcessoTemporal.PERMITIDO, motivo=None, em_quarentena=False)
 
     def filtrar_dados_acessiveis(
         self,
@@ -171,8 +328,8 @@ class PointInTimeManager:
     ) -> list[dict[str, Any]]:
         """Filtra uma lista de dados, retornando apenas os acessíveis.
 
-        Remove dados que estejam no futuro, não divulgados ou não
-        disponibilizados na data de referência atual.
+        Remove dados que estejam no futuro, não divulgados, não
+        disponibilizados ou em quarentena na data de referência atual.
 
         Args:
             dados: Lista de dicionários com os dados.
@@ -181,7 +338,7 @@ class PointInTimeManager:
             campo_data_disponibilizacao: Nome do campo com a data de disponibilização.
 
         Returns:
-            Lista filtrada com apenas dados acessíveis.
+            Lista filtrada com apenas dados acessíveis (sem quarentena).
 
         """
         acessiveis = []
@@ -191,8 +348,8 @@ class PointInTimeManager:
             data_disp = dado.get(campo_data_disponibilizacao)
             if data_ref is None:
                 continue
-            status, _ = self.verificar_acesso_temporal(data_ref, data_div, data_disp)
-            if status == AcessoTemporal.PERMITIDO:
+            resultado = self.verificar_acesso_temporal(data_ref, data_div, data_disp)
+            if resultado.status == AcessoTemporal.PERMITIDO:
                 acessiveis.append(dado)
         return acessiveis
 
@@ -201,6 +358,7 @@ class PointInTimeManager:
         data_simulacao: date,
         data_dado: date,
         data_divulgacao: date | None = None,
+        data_disponibilizacao: date | None = None,
         descricao: str = "",
     ) -> None:
         """Verifica se há tentativa de look-ahead bias e levanta exceção se encontrado.
@@ -209,20 +367,24 @@ class PointInTimeManager:
         que nenhum dado futuro seja usado acidentalmente.
 
         Raises:
-            ValueError: Se houver acesso a dados futuros.
+            ValueError: Se houver acesso a dados futuros ou em quarentena.
 
         """
-        status, motivo = self.verificar_acesso_temporal(data_dado, data_divulgacao)
-        if status != AcessoTemporal.PERMITIDO:
+        resultado = self.verificar_acesso_temporal(
+            data_dado, data_divulgacao, data_disponibilizacao
+        )
+        if resultado.status != AcessoTemporal.PERMITIDO:
             msg = (
                 f"Look-ahead bias detectado: {descricao or 'dado'} "
                 f"(data={data_dado}) não acessível na simulação de {data_simulacao}. "
-                f"Motivo: {motivo}"
+                f"Motivo: {resultado.motivo}"
             )
             raise ValueError(msg)
 
 
 __all__ = [
     "AcessoTemporal",
+    "PoliticaTemporal",
+    "ResultadoAcesso",
     "PointInTimeManager",
 ]

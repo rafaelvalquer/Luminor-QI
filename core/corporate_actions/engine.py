@@ -21,6 +21,7 @@ from core.market_data.repository import CandleRepository
 from core.point_in_time.manager import (
     AcessoTemporal,
     PointInTimeManager,
+    ResultadoAcesso,
 )
 
 
@@ -147,7 +148,7 @@ class CorporateActionsEngine:
         data_simulacao: date,
         data_evento: date,
         data_divulgacao: date | None = None,
-    ) -> tuple[AcessoTemporal, str | None]:
+    ) -> ResultadoAcesso:
         """Verifica se um evento corporativo pode ser acessado na data de simulação.
 
         Regras point-in-time:
@@ -201,9 +202,10 @@ class CorporateActionsEngine:
         preco_original: Decimal,
         valor_provento: Decimal,
     ) -> FatorAjuste:
-        """Calcula fator de ajuste para proventos (dividendo, JCP, bonificação).
+        """Calcula fator de ajuste para proventos (dividendo, JCP).
 
         Proventos reduzem o preço pelo valor pago por ação. O volume não muda.
+        Não se aplica a bonificação (use calcular_fator_ajuste_bonificacao).
         """
         preco_ajustado = preco_original - valor_provento
         return FatorAjuste(
@@ -212,6 +214,28 @@ class CorporateActionsEngine:
             fator_preco=Decimal("1"),
             fator_volume=Decimal("1"),
             descricao=f"Provento valor {valor_provento}",
+        )
+
+    def calcular_fator_ajuste_bonificacao(
+        self,
+        preco_original: Decimal,
+        fator_bonificacao: Decimal,
+    ) -> FatorAjuste:
+        """Calcula fator de ajuste para bonificação de ações.
+
+        Em uma bonificação, novas ações são emitidas gratuitamente aos acionistas.
+        O preço é dividido pelo fator (1 + ratio_bonus) e o volume é multiplicado.
+        Ex: bonificação 1:0.5 -> fator 1.5, preço dividido por 1.5, volume ×1,5.
+        Matematicamente equivalente a um desdobramento com o mesmo fator.
+        """
+        preco_ajustado = preco_original / fator_bonificacao
+        fator_volume = fator_bonificacao
+        return FatorAjuste(
+            preco_ajustado=preco_ajustado,
+            volume_ajustado=0,
+            fator_preco=Decimal("1") / fator_bonificacao,
+            fator_volume=fator_volume,
+            descricao=f"Bonificação fator {fator_bonificacao}",
         )
 
     async def ajustar_candle(
@@ -241,12 +265,12 @@ class CorporateActionsEngine:
             Tupla com (candle ajustado ou original, fator de ajuste ou None).
 
         """
-        status, motivo = self.verificar_acesso_evento(
+        resultado = self.verificar_acesso_evento(
             data_simulacao,
             evento["data_evento"],
             evento.get("data_divulgacao"),
         )
-        if status != AcessoTemporal.PERMITIDO:
+        if resultado.status != AcessoTemporal.PERMITIDO:
             return candle, None
 
         tipo = evento["tipo"]
@@ -257,7 +281,9 @@ class CorporateActionsEngine:
             ajuste = self.calcular_fator_ajuste_desdobramento(candle.fechamento, fator)
         elif tipo == "grupamento" and fator:
             ajuste = self.calcular_fator_ajuste_grupamento(candle.fechamento, fator)
-        elif tipo in ("dividendo", "jcp", "bonificacao") and valor is not None:
+        elif tipo == "bonificacao" and fator:
+            ajuste = self.calcular_fator_ajuste_bonificacao(candle.fechamento, fator)
+        elif tipo in ("dividendo", "jcp") and valor is not None:
             ajuste = self.calcular_fator_ajuste_provento(candle.fechamento, valor)
         else:
             # Evento não ajusta preço do candle diretamente
@@ -316,12 +342,12 @@ class CorporateActionsEngine:
         eventos = self.listar_eventos(ticker=ticker)
         disponiveis = []
         for evento in eventos:
-            status, _ = self.verificar_acesso_evento(
+            resultado = self.verificar_acesso_evento(
                 data_simulacao,
                 evento["data_evento"],
                 evento.get("data_divulgacao"),
             )
-            if status == AcessoTemporal.PERMITIDO:
+            if resultado.status == AcessoTemporal.PERMITIDO:
                 disponiveis.append(evento)
         return disponiveis
 
