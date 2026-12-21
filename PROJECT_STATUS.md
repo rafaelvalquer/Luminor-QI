@@ -57,7 +57,7 @@
 
 ## Bloqueios Atuais
 
-Nenhum bloqueio identificado.
+Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content ParameterBi (fixação)
 
 ## Pendências da P0 — Resolvidas
 
@@ -95,7 +95,7 @@ Nenhum bloqueio identificado.
 - Linhas de código Python: ~5.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 2 de 19 (P0, P1 concluídas)
+- Fases concluídas: 2 de 19 (P0, P1 concluídas; P2 em desenvolvimento)
 - Ruff check: aprovado (56 arquivos)
 - Ruff format: aprovado (56 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
