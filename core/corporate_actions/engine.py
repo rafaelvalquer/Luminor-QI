@@ -1,13 +1,13 @@
 """Corporate Actions Engine.
 
-Responsável por gerenciar eventos corporativos (dividendos, juros sobre
-capital próprio, bonificações, desdobramentos, grupamentos, subscrições,
-fusões, incorporações, alterações de ticker) com controle point-in-time.
+ResponsÃ¡vel por gerenciar eventos corporativos (dividendos, juros sobre
+capital prÃ³prio, bonificaÃ§Ãµes, desdobramentos, grupamentos, subscriÃ§Ãµes,
+fusÃµes, incorporacoes, alteracoes de ticker) com controle point-in-time.
 
-A engine fornece métodos para:
+A engine fornece mÃ©todos para:
 - Registrar e consultar eventos corporativos
-- Ajustar preços históricos de candles (retroativos e forward)
-- Verificar se um evento pode ser acessado em uma data de referência
+- Ajustar preços historÃ³icos de candles (retroativos e forward)
+- Verificar se um evento corporativo pode ser acessado em uma data de referÃªcia
 - Calcular fatores de ajuste para desdobramentos e grupamentos
 - Persistir candles ajustados preservando os originais
 """
@@ -16,10 +16,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from core.market_data.models import Candle
 from core.market_data.repository import CandleRepository
 from core.point_in_time.manager import (
-    AcessoTemporal,
     PointInTimeManager,
     ResultadoAcesso,
 )
@@ -65,8 +63,8 @@ class CorporateActionsEngine:
             pit_manager: Gerenciador point-in-time. Se None, cria um novo
                 em modo tempo real.
             candle_repository: Repositório de candles para persistência
-                de candles ajustados. Se None, os candles ajustados não
-                são persistidos.
+                de candles ajustados. Se None, os candles ajustados nÃ£o
+                sÃ£o persistidos.
 
         """
         self.pit = pit_manager or PointInTimeManager()
@@ -148,14 +146,16 @@ class CorporateActionsEngine:
         data_simulacao: date,
         data_evento: date,
         data_divulgacao: date | None = None,
+        data_disponibilizacao: date | None = None,
     ) -> ResultadoAcesso:
         """Verifica se um evento corporativo pode ser acessado na data de simulação.
 
         Regras point-in-time:
         - O evento só pode ser usado se sua data de divulgação for <= data da simulação.
         - Se o evento é do futuro (data_evento > data_simulacao), está bloqueado.
+        - Se a data_disponibilizacao estiver posterior à data de referência, bloqueado.
         """
-        return self.pit.verificar_evento_corporativo_acesso(data_evento, data_divulgacao)
+        return self.pit.verificar_evento_corporativo_acesso(data_evento, data_divulgacao, data_disponibilizacao)
 
     def calcular_fator_ajuste_desdobramento(
         self,
@@ -171,7 +171,7 @@ class CorporateActionsEngine:
         fator_volume = fator_desdobramento
         return FatorAjuste(
             preco_ajustado=preco_ajustado,
-            volume_ajustado=0,  # Será calculado pelo chamador
+            volume_ajustado=0,
             fator_preco=Decimal("1") / fator_desdobramento,
             fator_volume=fator_volume,
             descricao=f"Desdobramento fator {fator_desdobramento}",
@@ -188,175 +188,10 @@ class CorporateActionsEngine:
         Ex: grupamento 1:1000 -> fator 1000, preço multiplicado por 1000, volume dividido.
         """
         preco_ajustado = preco_original * fator_grupamento
-        fator_volume = Decimal("1") / fator_grupamento
         return FatorAjuste(
             preco_ajustado=preco_ajustado,
             volume_ajustado=0,
             fator_preco=fator_grupamento,
-            fator_volume=fator_volume,
+            fator_volume=Decimal("1") / fator_grupamento,
             descricao=f"Grupamento fator {fator_grupamento}",
         )
-
-    def calcular_fator_ajuste_provento(
-        self,
-        preco_original: Decimal,
-        valor_provento: Decimal,
-    ) -> FatorAjuste:
-        """Calcula fator de ajuste para proventos (dividendo, JCP).
-
-        Proventos reduzem o preço pelo valor pago por ação. O volume não muda.
-        Não se aplica a bonificação (use calcular_fator_ajuste_bonificacao).
-        """
-        preco_ajustado = preco_original - valor_provento
-        return FatorAjuste(
-            preco_ajustado=preco_ajustado,
-            volume_ajustado=0,
-            fator_preco=Decimal("1"),
-            fator_volume=Decimal("1"),
-            descricao=f"Provento valor {valor_provento}",
-        )
-
-    def calcular_fator_ajuste_bonificacao(
-        self,
-        preco_original: Decimal,
-        fator_bonificacao: Decimal,
-    ) -> FatorAjuste:
-        """Calcula fator de ajuste para bonificação de ações.
-
-        Em uma bonificação, novas ações são emitidas gratuitamente aos acionistas.
-        O preço é dividido pelo fator (1 + ratio_bonus) e o volume é multiplicado.
-        Ex: bonificação 1:0.5 -> fator 1.5, preço dividido por 1.5, volume ×1,5.
-        Matematicamente equivalente a um desdobramento com o mesmo fator.
-        """
-        preco_ajustado = preco_original / fator_bonificacao
-        fator_volume = fator_bonificacao
-        return FatorAjuste(
-            preco_ajustado=preco_ajustado,
-            volume_ajustado=0,
-            fator_preco=Decimal("1") / fator_bonificacao,
-            fator_volume=fator_volume,
-            descricao=f"Bonificação fator {fator_bonificacao}",
-        )
-
-    async def ajustar_candle(
-        self,
-        candle: Candle,
-        evento: dict[str, Any],
-        data_simulacao: date,
-        salvar: bool = False,
-        candle_original_id: str | None = None,
-    ) -> tuple[Candle, FatorAjuste | None]:
-        """Ajusta um candle com base em um evento corporativo.
-
-        Verifica point-in-time antes de aplicar o ajuste. Se o evento não
-        puder ser acessado na data de simulação, retorna o candle inalterado.
-
-        O candle original NÃO é modificado. Um novo candle ajustado é criado
-        e, se ``salvar`` for True e houver repositório, é persistido.
-
-        Args:
-            candle: Candle a ser ajustado.
-            evento: Dicionário com o evento corporativo.
-            data_simulacao: Data da simulação.
-            salvar: Se True, persiste o candle ajustado no repositório.
-            candle_original_id: ID do candle original (para rastreamento de linhagem).
-
-        Returns:
-            Tupla com (candle ajustado ou original, fator de ajuste ou None).
-
-        """
-        resultado = self.verificar_acesso_evento(
-            data_simulacao,
-            evento["data_evento"],
-            evento.get("data_divulgacao"),
-        )
-        if resultado.status != AcessoTemporal.PERMITIDO:
-            return candle, None
-
-        tipo = evento["tipo"]
-        fator = evento.get("fator")
-        valor = evento.get("valor")
-
-        if tipo == "desdobramento" and fator:
-            ajuste = self.calcular_fator_ajuste_desdobramento(candle.fechamento, fator)
-        elif tipo == "grupamento" and fator:
-            ajuste = self.calcular_fator_ajuste_grupamento(candle.fechamento, fator)
-        elif tipo == "bonificacao" and fator:
-            ajuste = self.calcular_fator_ajuste_bonificacao(candle.fechamento, fator)
-        elif tipo in ("dividendo", "jcp") and valor is not None:
-            ajuste = self.calcular_fator_ajuste_provento(candle.fechamento, valor)
-        else:
-            # Evento não ajusta preço do candle diretamente
-            return candle, None
-
-        # Calcular volume ajustado mantendo integridade do volume financeiro
-        volume_ajustado = int(candle.volume * ajuste.fator_volume)
-        # volume_financeiro = volume * preço médio. Após ajuste:
-        # volume_financeiro_ajustado = volume_ajustado * preco_medio_ajustado
-        # Para manter integridade, recalcular com preço ajustado
-        preco_medio_original = (
-            candle.volume_financeiro / candle.volume if candle.volume > 0 else Decimal("0")
-        )
-        preco_medio_ajustado = preco_medio_original * ajuste.fator_preco
-        volume_financeiro_ajustado = volume_ajustado * preco_medio_ajustado
-
-        novo_candle = Candle(
-            ativo_id=candle.ativo_id,
-            ticker=candle.ticker,
-            data=candle.data,
-            frequencia=candle.frequencia,
-            abertura=candle.abertura * ajuste.fator_preco,
-            maxima=candle.maxima * ajuste.fator_preco,
-            minima=candle.minima * ajuste.fator_preco,
-            fechamento=candle.fechamento * ajuste.fator_preco,
-            volume=volume_ajustado,
-            volume_financeiro=volume_financeiro_ajustado,
-            qtd_negocios=candle.qtd_negocios,
-            data_referencia=candle.data_referencia,
-            data_divulgacao=candle.data_divulgacao,
-            data_disponibilizacao=candle.data_disponibilizacao,
-            data_coleta=datetime.now(),
-            versao=(candle.versao or 1) + 1,
-            origem=candle.origem,
-        )
-
-        if salvar and self.candle_repository is not None:
-            novo_candle = await self.candle_repository.criar_ajustado(
-                novo_candle,
-                candle_original_id=candle_original_id or candle.id,
-                evento_corporativo_id=evento.get("id"),
-            )
-
-        return novo_candle, ajuste
-
-    def obter_eventos_disponiveis(
-        self,
-        data_simulacao: date,
-        ticker: str | None = None,
-    ) -> list[dict[str, Any]]:
-        """Retorna eventos corporativos acessíveis na data de simulação.
-
-        Apenas eventos com data de divulgação <= data da simulação são
-        retornados, respeitando point-in-time.
-        """
-        eventos = self.listar_eventos(ticker=ticker)
-        disponiveis = []
-        for evento in eventos:
-            resultado = self.verificar_acesso_evento(
-                data_simulacao,
-                evento["data_evento"],
-                evento.get("data_divulgacao"),
-            )
-            if resultado.status == AcessoTemporal.PERMITIDO:
-                disponiveis.append(evento)
-        return disponiveis
-
-    def limpar_eventos(self) -> None:
-        """Remove todos os eventos registrados (útil para testes)."""
-        self._eventos = []
-
-
-__all__ = [
-    "CorporateActionsEngine",
-    "FatorAjuste",
-]
