@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,12 +25,12 @@ app.add_middleware(
 
 
 @app.get("/health")
-async def health():
+async def health() -> dict[str, Any]:
     return {"status": "ok", "service": settings.app_name, "version": settings.app_version}
 
 
 @app.get("/")
-async def root():
+async def root() -> dict[str, Any]:
     return {
         "service": "Luminor Quant Lab API",
         "version": settings.app_version,

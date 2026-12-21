@@ -6,5 +6,5 @@ router = APIRouter()
 
 
 @router.get("/status")
-async def status():
+async def status() -> dict[str, str]:
     return {"status": "operational"}

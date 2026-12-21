@@ -1,6 +1,7 @@
 import logging
 import sys
 from pathlib import Path
+from typing import cast
 
 import structlog
 
@@ -40,7 +41,7 @@ def setup_logging() -> None:
 
 def get_logger(name: str) -> structlog.BoundLogger:
     """Retorna um logger estruturado."""
-    return structlog.get_logger(name)
+    return cast(structlog.BoundLogger, structlog.get_logger(name))
 
 
 __all__ = ["setup_logging", "get_logger"]

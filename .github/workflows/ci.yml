@@ -81,6 +81,10 @@ jobs:
         working-directory: ./apps/dashboard
         run: npm ci
 
+      - name: Run frontend typecheck
+        working-directory: ./apps/dashboard
+        run: npm run typecheck
+
       - name: Run frontend linting
         working-directory: ./apps/dashboard
         run: npm run lint

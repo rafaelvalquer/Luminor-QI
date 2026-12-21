@@ -2,10 +2,10 @@ FROM node:20-slim
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY apps/dashboard/package*.json ./
 RUN npm install
 
-COPY . .
+COPY apps/dashboard/ . .
 
 EXPOSE 5173
 

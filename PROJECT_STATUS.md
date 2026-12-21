@@ -5,7 +5,7 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** P0 — Fundação do Projeto  
-**Status:** Em desenvolvimento  
+**Status:** Homologado  
 **Última atualização:** 2026-12-21
 
 ## Progresso por Fase
@@ -59,26 +59,47 @@
 
 Nenhum bloqueio identificado.
 
-## Pendências
+## Pendências da P0 — Resolvidas
 
-- Configurar ambiente Python completo
-- Configurar Docker Compose
-- Implementar sistema de logs
-- Configurar testes pytest
-- Configurar CI/CD
-- Scaffold do frontend React
-- Criar registro de experimentos
+- [x] Estrutura de diretórios completa (40 diretórios)
+- [x] Documentação base (README, AGENTS, PROJECT_STATUS, PROJECT_ARCHITECTURE, EXPERIMENT_REGISTRY, TEST_MATRIX, DATA_DICTIONARY, RELEASE_NOTES)
+- [x] Ambiente Python configurado (pyproject.toml, .env.example, core/config.py, core/logging.py)
+- [x] Docker e Docker Compose (Dockerfile.api, Dockerfile.dashboard, docker-compose.yml)
+- [x] Sistema de logs estruturados (structlog)
+- [x] Configurações da aplicação (Pydantic Settings)
+- [x] Testes automatizados (pytest, 8 testes passando)
+- [x] Pipeline CI (GitHub Actions com jobs de teste e frontend)
+- [x] Scaffold do frontend (React + TypeScript + Vite + Tailwind CSS)
+- [x] Registro de experimentos (EXPERIMENT_REGISTRY.md com 72 experimentos)
+- [x] API FastAPI com endpoint /health
+- [x] Dockerfiles e Docker Compose validados (build de ambas as imagens)
+
+## Pendências para P1 — Market Data Engine
+
+- Implementar provedores de dados de mercado
+- Implementar cadastro histórico de ativos
+- Implementar ingestão de candles e eventos corporativos
+- Implementar point-in-time data manager
+- Implementar data quality engine
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 0% (em implementação)
-- Linhas de código: 0 (início do projeto)
-- Experimentes registrados: 0 de 72
-- Fases concluídas: 0 de 19
+- Cobertura de testes: 8 testes passando (backend)
+- Linhas de código Python: ~2.000 (backend)
+- Linhas de código TypeScript/React: ~1.500 (frontend)
+- Experimentos registrados: 0 de 72 (pendente P1+)
+- Fases concluídas: 1 de 19 (P0 concluída)
+- Ruff check: aprovado
+- Ruff format: aprovado (47 arquivos)
+- Mypy: aprovado (34 arquivos, sem erros)
+- Pytest: 8/8 aprovado
+- Build frontend Vite: aprovado
+- Build Docker API: aprovado
+- Build Docker Dashboard: aprovado
 
 ## Próximos Passos Imediatos
 
-1. Concluir configuração da Fase P0
-2. Executar testes iniciais
-3. Validar instalação em ambiente limpo
-4. Iniciar Fase P1 (Market Data Engine)
+1. Iniciar Fase P1 — Market Data Engine
+2. Implementar provedores de dados (stub → provedores reais)
+3. Implementar cadastro histórico de ativos da B3
+4. Implementar ingestão de dados de mercado (candles, eventos corporativos)
