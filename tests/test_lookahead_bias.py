@@ -1,7 +1,5 @@
 """Testes de look-ahead bias (Phase P2)."""
 
-import pytest
-
 
 def test_no_future_data_access():
     """O simulador não deve permitir acesso a dados futuros."""

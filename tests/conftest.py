@@ -21,6 +21,7 @@ def tmp_duckdb_path(tmp_path: Path) -> Path:
 def sample_settings():
     """Configurações de exemplo para testes."""
     from core.config import Settings
+
     return Settings(
         app_env="testing",
         app_debug=True,

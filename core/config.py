@@ -1,5 +1,6 @@
-from pydantic_settings import BaseSettings
 from functools import lru_cache
+
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
@@ -63,6 +64,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
 
     class Config:
+        """Configuração do Pydantic Settings."""
+
         env_file = ".env"
         env_file_encoding = "utf-8"
 
