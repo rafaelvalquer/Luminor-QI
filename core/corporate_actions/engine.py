@@ -157,6 +157,40 @@ class CorporateActionsEngine:
         """
         return self.pit.verificar_evento_corporativo_acesso(data_evento, data_divulgacao, data_disponibilizacao)
 
+    def obter_eventos_disponiveis(self, data_inicio: date | None = None, data_fim: date | None = None, tipo: str | None = None):
+        """Retorna eventos corporativos disponíveis para divulgação até data_inicio."""
+        eventos = self._eventos
+        resultado = []
+        for evento in eventos:
+            if evento.get("ticker") != (ticker if ticker else None):
+                continue
+            data_evento = evento.get("data_evento")
+            data_divulgacao = evento.get("data_divulgacao")
+            data_disponibilizacao = evento.get("data_disponibilizacao")
+            if data_inicio is not None and data_evento > data_inicio:
+                continue
+            if data_fim is not None and data_evento < data_fim:
+                continue
+            if data_divulgacao is not None and data_divulgacao > data_inicio:
+                continue
+            if data_disponibilizacao is not None and data_disponibilizacao > data_inicio:
+                continue
+            resultado.append({
+                "id": evento.get("id"),
+                "ticker": evento.get("ticker"),
+                "tipo": evento.get("tipo"),
+                "data_evento": data_evento,
+                "valor": evento.get("valor"),
+                "fator": evento.get("fator"),
+                "data_declaracao": evento.get("data_declaracao"),
+                "data_divulgacao": data_divulgacao if data_divulgacao is not None else evento.get("data_divulgacao"),
+                "data_disponibilizacao": data_disponibilizacao if data_disponibilizacao is not None else evento.get("data_disponibilizacao"),
+                "origem": evento.get("origem"),
+                "versao": evento.get("versao"),
+                "data_coleta": evento.get("data_coleta"),
+            })
+        return sorted(resultado, key=lambda r: r["data_evento"])
+
     def calcular_fator_ajuste_desdobramento(
         self,
         preco_original: Decimal,
