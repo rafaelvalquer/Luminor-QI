@@ -1,0 +1,95 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: luminor-postgres
+    environment:
+      POSTGRES_USER: luminor
+      POSTGRES_PASSWORD: luminor_dev
+      POSTGRES_DB: luminor_quant_lab
+    ports:
+      - "5432:5432"
+    volumes:
+      - luminor_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luminor -d luminor_quant_lab"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - luminor-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: luminor-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - luminor_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - luminor-network
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: luminor-api
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=postgresql+asyncpg://luminor:luminor_dev@postgres:5432/luminor_quant_lab
+      - REDIS_URL=redis://redis:6379/0
+      - LOG_LEVEL=INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - luminor-network
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: luminor-worker
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=postgresql+asyncpg://luminor:luminor_dev@postgres:5432/luminor_quant_lab
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - luminor-network
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dashboard
+    container_name: luminor-dashboard
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - api
+    networks:
+      - luminor-network
+
+networks:
+  luminor-network:
+    driver: bridge
+
+volumes:
+  luminor_postgres_data:
+  luminor_redis_data:

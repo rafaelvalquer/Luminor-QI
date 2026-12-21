@@ -1,0 +1,105 @@
+# EXPERIMENT_REGISTRY.md — Registro de Experimentos
+
+## Lista de Experimentos (EXP-001 a EXP-072)
+
+| ID | Nome | Fase | Status | Decisão | Data |
+|----|------|------|--------|---------|------|
+| EXP-001 | Aquisição de dados | P1 | Pendente | — | — |
+| EXP-002 | Normalização | P1 | Pendente | — | — |
+| EXP-003 | Integridade histórica | P1 | Pendente | — | — |
+| EXP-004 | Point-in-Time | P1 | Pendente | — | — |
+| EXP-005 | Eventos corporativos | P1 | Pendente | — | — |
+| EXP-006 | Data Quality | P1 | Pendente | — | — |
+| EXP-007 | Historical Replay | P2 | Pendente | — | — |
+| EXP-008 | Integridade temporal | P2 | Pendente | — | — |
+| EXP-009 | Reprodução determinística | P2 | Pendente | — | — |
+| EXP-010 | Indicadores | P3 | Pendente | — | — |
+| EXP-011 | Padrões | P3 | Pendente | — | — |
+| EXP-012 | Performance | P3 | Pendente | — | — |
+| EXP-013 | Identificação de regimes | P4 | Pendente | — | — |
+| EXP-014 | Transições | P4 | Pendente | — | — |
+| EXP-015 | Robustez da classificação | P4 | Pendente | — | — |
+| EXP-016 | Baselines | P5 | Pendente | — | — |
+| EXP-017 | Combinações | P5 | Pendente | — | — |
+| EXP-018 | Algoritmos evolutivos | P5 | Pendente | — | — |
+| EXP-019 | Otimização bayesiana | P5 | Pendente | — | — |
+| EXP-020 | Eliminação progressiva | P5 | Pendente | — | — |
+| EXP-021 | Ensemble | P5 | Pendente | — | — |
+| EXP-022 | Estratégias globais | P6 | Pendente | — | — |
+| EXP-023 | Estratégias setoriais | P6 | Pendente | — | — |
+| EXP-024 | Estratégias individuais | P6 | Pendente | — | — |
+| EXP-025 | Estratégias contextuais | P6 | Pendente | — | — |
+| EXP-026 | Backtest | P7 | Pendente | — | — |
+| EXP-027 | Execução | P7 | Pendente | — | — |
+| EXP-028 | Custos | P7 | Pendente | — | — |
+| EXP-029 | Reconciliação financeira | P7 | Pendente | — | — |
+| EXP-030 | Walk-Forward | P8 | Pendente | — | — |
+| EXP-031 | OOS | P8 | Pendente | — | — |
+| EXP-032 | Deflated Sharpe | P8 | Pendente | — | — |
+| EXP-033 | PBO | P8 | Pendente | — | — |
+| EXP-034 | Monte Carlo | P8 | Pendente | — | — |
+| EXP-035 | Robustez | P8 | Pendente | — | — |
+| EXP-036 | Strategy Registry | P9 | Pendente | — | — |
+| EXP-037 | Knowledge Database | P9 | Pendente | — | — |
+| EXP-038 | Versionamento | P9 | Pendente | — | — |
+| EXP-039 | Modelos probabilísticos | P10 | Pendente | — | — |
+| EXP-040 | Calibração | P10 | Pendente | — | — |
+| EXP-041 | Comparação | P10 | Pendente | — | — |
+| EXP-042 | Otimização | P11 | Pendente | — | — |
+| EXP-043 | Correlação | P11 | Pendente | — | — |
+| EXP-044 | Risco agregado | P11 | Pendente | — | — |
+| EXP-045 | Alocação | P11 | Pendente | — | — |
+| EXP-046 | Provedores | P12 | Pendente | — | — |
+| EXP-047 | Ingestão | P12 | Pendente | — | — |
+| EXP-048 | Market State | P12 | Pendente | — | — |
+| EXP-049 | Atualização incremental | P12 | Pendente | — | — |
+| EXP-050 | Reconexão e integridade | P12 | Pendente | — | — |
+| EXP-051 | Stock Scanner | P13 | Pendente | — | — |
+| EXP-052 | Ranking | P13 | Pendente | — | — |
+| EXP-053 | Classificação | P13 | Pendente | — | — |
+| EXP-054 | Alertas | P13 | Pendente | — | — |
+| EXP-055 | Latência | P13 | Pendente | — | — |
+| EXP-056 | Stock Intelligence | P14 | Pendente | — | — |
+| EXP-057 | Explicabilidade | P14 | Pendente | — | — |
+| EXP-058 | Comparação de ativos | P14 | Pendente | — | — |
+| EXP-059 | Paper Trading | P15 | Pendente | — | — |
+| EXP-060 | Champion-Challenger | P15 | Pendente | — | — |
+| EXP-061 | Comparação histórica e real | P15 | Pendente | — | — |
+| EXP-062 | Strategy Health | P16 | Pendente | — | — |
+| EXP-063 | Deterioração | P16 | Pendente | — | — |
+| EXP-064 | Reavaliação | P16 | Pendente | — | — |
+| EXP-065 | Seleção automática controlada | P16 | Pendente | — | — |
+| EXP-066 | Baseline | P19 | Pendente | — | — |
+| EXP-067 | Vetorização | P19 | Pendente | — | — |
+| EXP-068 | Paralelismo | P19 | Pendente | — | — |
+| EXP-069 | Numba | P19 | Pendente | — | — |
+| EXP-070 | Rust | P19 | Pendente | — | — |
+| EXP-071 | Memória | P19 | Pendente | — | — |
+| EXP-072 | Benchmark integrado | P19 | Pendente | — | — |
+
+## Estrutura de Cada Experimento
+
+```
+experiments/EXP-NNN/
+├── hypothesis.md      # Hipótese a ser testada
+├── objective.md       # Objetivo do experimento
+├── baseline.md        # Baseline para comparação
+├── dataset.md         # Dataset utilizado (períodos, ativos, fontes)
+├── methodology.md     # Metodologia detalhada
+├── code/              # Código do experimento
+├── config/            # Configurações e parâmetros
+├── results/           # Resultados brutos e processados
+├── comparison.md      # Comparação com baseline
+├── statistical_analysis.md  # Análise estatística (testes de significância, etc.)
+├── conclusion.md      # Conclusão
+├── decision.md        # Decisão: Aprovado / Reprovado / Inconclusivo / Requer nova pesquisa
+└── next_hypothesis.md # Próxima hipótese derivada
+```
+
+## Regras
+
+- Nunca apagar experimentos reprovados.
+- Eles fazem parte do conhecimento acumulado.
+- Toda decisão deve ser justificada com evidências.
+- Experimentos devem ser reproduzíveis.
+- Registrar dados, versões, períodos e configurações usados.

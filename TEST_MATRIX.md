@@ -1,0 +1,199 @@
+# TEST_MATRIX.md — Matriz de Testes
+
+## Testes por Fase
+
+### P0 — Fundação
+- [ ] Teste de instalação do ambiente Python
+- [ ] Teste de inicialização dos serviços Docker (PostgreSQL, Redis)
+- [ ] Teste de leitura/gravação de variáveis de ambiente
+- [ ] Teste de sistema de logs (estruturado, com rotação)
+- [ ] Teste de configuração da aplicação
+- [ ] Teste de execução dos testes pytest
+- [ ] Teste de build do frontend (Vite)
+- [ ] Teste de pipeline CI (GitHub Actions)
+
+### P1 — Market Data Engine
+- [ ] Teste de cadastro de ativos (ordinárias, preferenciais, units, ETFs)
+- [ ] Teste de cadastro histórico de ativos (deslistadas, incorporadas, alteração de ticker)
+- [ ] Teste de ingestão de candles diários
+- [ ] Teste de ingestão de dados intradiários
+- [ ] Teste de point-in-time (não usar dados futuros)
+- [ ] Teste de eventos corporativos (dividendos, bonificações, desdobramentos, grupamentos)
+- [ ] Teste de integridade histórica (gaps, duplicidades, consistência)
+- [ ] Teste de data quality (valores nulos, outliers, consistência)
+
+### P2 — Historical Market Replay Engine
+- [ ] Teste de relógio simulado
+- [ ] Teste de controle de acesso temporal (bloqueio de dados futuros)
+- [ ] Teste de snapshots
+- [ ] Teste de reprodução determinística (mesma seed = mesmo resultado)
+- [ ] Teste de execução incremental
+- [ ] Teste de retomada de simulações
+- [ ] Teste de detecção de look-ahead bias
+- [ ] Teste de cenários adversos (tentativa de vazamento de futuro)
+
+### P3 — Technical Analysis Engine
+- [ ] Teste de SMA, EMA, WMA, VWAP
+- [ ] Teste de RSI, MACD, ADX, ATR
+- [ ] Teste de Bollinger Bands, Estocástico, OBV, MFI
+- [ ] Teste de ROC, CCI, Momentum
+- [ ] Teste de volatilidade histórica, retornos acumulados, desvio padrão
+- [ ] Teste de volume relativo, força relativa
+- [ ] Teste de equivalência com implementações de referência (TA-Lib, pandas-ta)
+- [ ] Teste de vetorização e performance
+
+### P4 — Market Regime Engine
+- [ ] Teste de identificação de regimes (alta, baixa, lateral, volatilidade alta/baixa, transição, estresse, recuperação)
+- [ ] Teste de transições entre regimes
+- [ ] Teste de robustez da classificação
+- [ ] Teste sem look-ahead bias
+
+### P5 — Strategy Discovery Engine
+- [ ] Teste de busca combinatória de indicadores
+- [ ] Teste de algoritmos evolutivos (mutação, cruzamento)
+- [ ] Teste de otimização bayesiana (Optuna)
+- [ ] Teste de busca progressiva (eliminação)
+- [ ] Teste de ensemble
+- [ ] Teste de validação estrutural de estratégias
+
+### P6 — Especialização por Ação e Setor
+- [ ] Teste de estratégias globais
+- [ ] Teste de estratégias setoriais
+- [ ] Teste de estratégias individuais
+- [ ] Teste de estratégias contextuais (ação + regime)
+- [ ] Teste de proteções (mínimo de observações, regularização, modelos hierárquicos)
+
+### P7 — Backtesting Engine
+- [ ] Teste de ordens de compra e venda
+- [ ] Teste de ordens limitadas e a mercado
+- [ ] Teste de stops e take profit
+- [ ] Teste de execução parcial
+- [ ] Teste de slippage e spread
+- [ ] Teste de corretagem e emolumentos
+- [ ] Teste de dividendos e eventos corporativos
+- [ ] Teste de gestão de caixa
+- [ ] Teste de métricas (retorno, CAGR, Sharpe, Sortino, Calmar, MDD, Profit Factor, etc.)
+- [ ] Teste de reconciliação financeira
+
+### P8 — Validação Estatística
+- [ ] Teste de Walk-Forward Analysis
+- [ ] Teste de Out-of-Sample
+- [ ] Teste de Purged Cross-Validation
+- [ ] Teste de embargo temporal
+- [ ] Teste de Deflated Sharpe Ratio
+- [ ] Teste de Probability of Backtest Overfitting (PBO)
+- [ ] Teste de Bootstrap por blocos
+- [ ] Teste de Monte Carlo
+- [ ] Teste de correção de múltiplos testes
+- [ ] Teste de análise de sensibilidade
+
+### P9 — Knowledge Engine
+- [ ] Teste de registro de estratégias (identificação, versão, parâmetros, regras)
+- [ ] Teste de base de conhecimento
+- [ ] Teste de versionamento de estratégias
+- [ ] Teste de rastreabilidade completa
+
+### P10 — Probability Engine
+- [ ] Teste de probabilidade de valorização/desvalorização
+- [ ] Teste de retorno esperado, mediana, quantis
+- [ ] Teste de probabilidade de atingir alvo e stop
+- [ ] Teste de regressão logística e modelos de classificação
+- [ ] Teste de calibração probabilística (Brier Score, Log Loss, Reliability Diagrams)
+- [ ] Teste fora da amostra
+
+### P11 — Portfolio Optimization Engine
+- [ ] Teste de alocação Equal Weight
+- [ ] Teste de Minimum Variance
+- [ ] Teste de Mean-Variance
+- [ ] Teste de Risk Parity
+- [ ] Teste de simulação de capital (ex: R$ 1.000)
+- [ ] Teste de correlação e diversificação
+- [ ] Teste de rebalanceamento
+
+### P12 — Live Market Data Engine
+- [ ] Teste de conexão com provedores
+- [ ] Teste de recepção de cotações
+- [ ] Teste de atualização de candles
+- [ ] Teste de atualização de indicadores
+- [ ] Teste de controle de atrasos
+- [ ] Teste de reconexão automática
+- [ ] Teste de validação de dados
+- [ ] Teste de controle de duplicações
+- [ ] Teste de histórico intradiário
+- [ ] Teste de monitoramento de integridade
+
+### P13 — Live Market Intelligence Engine
+- [ ] Teste de stock scanner (universo elegível da B3)
+- [ ] Teste de opportunity ranking
+- [ ] Teste de classificações (compra, venda, manter, evitar, etc.)
+- [ ] Teste de horizontes (intraday, curto, médio, longo prazo)
+- [ ] Teste de alertas
+- [ ] Teste de latência do scanner
+
+### P14 — Stock Intelligence
+- [ ] Teste de página individual de ativo
+- [ ] Teste de explicabilidade (por que selecionou, qual estratégia, fatores de risco)
+- [ ] Teste de comparação setorial
+
+### P15 — Paper Trading Engine
+- [ ] Teste de capital virtual
+- [ ] Teste de compra e venda simuladas
+- [ ] Teste de ordens, stops, alvos
+- [ ] Teste de custos e slippage
+- [ ] Teste de posições e resultados
+- [ ] Teste de comparação com backtests
+- [ ] Teste de champion-challenger
+
+### P16 — Aprendizado Contínuo
+- [ ] Teste de monitoramento de estratégias
+- [ ] Teste de detecção de deterioração
+- [ ] Teste de rollback e histórico de versões
+- [ ] Teste de reavaliação e promoção/rejeição
+
+### P17 — Frontend
+- [ ] Teste de dashboard principal
+- [ ] Teste de market overview
+- [ ] Teste de opportunity ranking
+- [ ] Teste de stock analysis
+- [ ] Teste de strategy explorer
+- [ ] Teste de portfolio manager
+- [ ] Teste de investment simulator
+- [ ] Teste de alert center
+- [ ] Teste de data status
+- [ ] Teste de integração com API (sem dados fictícios)
+
+### P18 — Segurança e Governança
+- [ ] Teste de autenticação
+- [ ] Teste de controle de acesso
+- [ ] Teste de proteção de credenciais
+- [ ] Teste de logs de auditoria
+- [ ] Teste de backups e recuperação
+- [ ] Teste de isolamento de pesquisa e produção
+
+### P19 — Benchmark e Otimização
+- [ ] Teste de estratégias testadas por segundo
+- [ ] Teste de pregões processados por segundo
+- [ ] Teste de ativos analisados por segundo
+- [ ] Teste de tempo de backtest
+- [ ] Teste de consumo de RAM e CPU
+- [ ] Teste de escalabilidade
+- [ ] Teste de latência do scanner
+
+## Tipos de Teste
+
+| Tipo | Descrição | Ferramenta |
+|------|-----------|------------|
+| Unitário | Teste de funções individuais | pytest |
+| Integração | Teste de integração entre módulos | pytest |
+| Regressão | Teste de não regressão | pytest |
+| Performance | Teste de desempenho | pytest-benchmark |
+| Estatístico | Teste de validação estatística | pytest, SciPy |
+| E2E | Teste end-to-end | pytest, Playwright (frontend) |
+
+## Critérios de Aprovação
+
+- Todos os testes unitários devem passar.
+- Cobertura mínima de 80% para código de core/.
+- Testes de look-ahead bias devem falhar se houver vazamento de futuro.
+- Testes de performance devem estabelecer baseline e não regressar.
+- Testes estatísticos devem validar significância (p < 0.05).
