@@ -7,20 +7,22 @@ import pytest
 from core.historical_replay.engine import ReplayClock, ReplayEngine
 from core.point_in_time.manager import PointInTimeManager, PoliticaTemporal
 
+_MISSING = object()
 
-def _candle(
-    data: date, fechamento: float, data_divulgacao=None, data_disponibilizacao=None
-) -> dict:
+
+def _candle(data: date, fechamento: float, data_divulgacao=_MISSING, data_disponibilizacao=_MISSING) -> dict:
+    if data_divulgacao is _MISSING:
+        data_divulgacao = data
+    if data_disponibilizacao is _MISSING:
+        data_disponibilizacao = data
     return {
         "ticker": "ITUB4",
         "data": data,
         "fechamento": fechamento,
         "volume": 1000,
         "volume_financeiro": fechamento * 1000,
-        "data_divulgacao": data_divulgacao if data_divulgacao is not None else data,
-        "data_disponibilizacao": data_disponibilizacao
-        if data_disponibilizacao is not None
-        else data,
+        "data_divulgacao": data_divulgacao,
+        "data_disponibilizacao": data_disponibilizacao,
     }
 
 
@@ -58,7 +60,7 @@ class TestReplayDeterminista:
 
     def test_replay_bloqueia_dado_nao_divulgado(self):
         engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
-        engine.preparar(date(2024, 1, 1))
+        engine.preparar(date(2024, 1, 2))
         candles = [_candle(date(2024, 1, 2), 10.0, data_divulgacao=date(2024, 3, 1))]
         resultado = engine.executar(candles)
         assert not resultado.sucesso
@@ -66,11 +68,9 @@ class TestReplayDeterminista:
 
     def test_replay_strict_quarentena_sem_procedencia(self):
         engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
-        engine.preparar(date(2024, 1, 1))
+        engine.preparar(date(2024, 1, 2))
         engine.pit.politica = PoliticaTemporal.STRICT
-        candles = [
-            _candle(date(2024, 1, 2), 10.0, data_divulgacao=None, data_disponibilizacao=None)
-        ]
+        candles = [_candle(date(2024, 1, 2), 10.0, data_divulgacao=None, data_disponibilizacao=None)]
         resultado = engine.executar(candles)
         assert not resultado.sucesso
         assert resultado.tentativa_lookahead
@@ -81,8 +81,22 @@ class TestReplayDeterminista:
         candles = [_candle(date(2024, 1, 2), 10.0), _candle(date(2024, 3, 1), 12.0)]
         resultado = engine.executar(candles)
         assert resultado.sucesso
-        assert len(resultado.snapshot.candles) == 2
         assert resultado.snapshot.data == date(2024, 3, 1)
+        assert resultado.snapshot.posicao == 2
+
+    def test_checkpoint_e_retomada(self, tmp_path):
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        candles = [_candle(date(2024, 1, 2), 10.0), _candle(date(2024, 1, 3), 11.0)]
+        resultado = engine.executar(candles)
+        assert resultado.sucesso
+        caminho = tmp_path / "checkpoint.json"
+        engine.salvar_checkpoint(resultado.snapshot, caminho)
+        carregado = ReplayEngine.retomar(caminho)
+        assert carregado is not None
+        assert carregado.posicao == 2
+        assert carregado.data == date(2024, 1, 3)
+        assert len(carregado.candles) == 2
 
 
 @pytest.mark.integration
@@ -90,7 +104,5 @@ class TestReplayIntegracao:
     def test_replay_com_fonte_de_dados_checagem(self):
         """Smoke test de integração com PointInTimeManager."""
         engine = ReplayEngine(pit=PointInTimeManager(data_referencia=date(2024, 1, 1)))
-        resultado = engine.executar(
-            [_candle(date(2024, 1, 2), 10.0, data_divulgacao=date(2024, 1, 2))]
-        )
+        resultado = engine.executar([_candle(date(2024, 1, 2), 10.0, data_divulgacao=date(2024, 1, 2))])
         assert resultado.sucesso

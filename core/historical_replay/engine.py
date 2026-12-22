@@ -4,9 +4,11 @@ Responsável por simular o mercado histórico de forma determinística,
 respeitando o point-in-time e bloqueando acesso a dados futuros.
 """
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any, Iterable
 
 from core.point_in_time.manager import AcessoTemporal, PointInTimeManager
@@ -141,6 +143,55 @@ class ReplayEngine:
             )
         except Exception as exc:  # noqa: BLE001
             return ReplayResultado(sucesso=False, mensagem=str(exc), snapshot=snapshot)
+
+    def salvar_checkpoint(self, snapshot: Snapshot, caminho: str | Path) -> None:
+        """Persistir um checkpoint JSON do snapshot para retomada."""
+        import json
+        from datetime import date
+        from typing import Any
+
+        def serializar(obj: Any) -> Any:
+            if isinstance(obj, date):
+                return obj.isoformat()
+            if isinstance(obj, list):
+                return [serializar(item) for item in obj]
+            if isinstance(obj, dict):
+                return {k: serializar(v) for k, v in obj.items()}
+            return obj
+
+        destino = Path(caminho)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(
+            json.dumps(
+                serializar(
+                    {
+                        "data": snapshot.data,
+                        "posicao": snapshot.posicao,
+                        "versao": snapshot.versao,
+                        "candles": snapshot.candles,
+                        "decisoes": snapshot.decisoes,
+                    }
+                ),
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    @staticmethod
+    def retomar(caminho: str | Path) -> Snapshot | None:
+        """Carrega um checkpoint salvo."""
+        caminho = Path(caminho)
+        if not caminho.exists():
+            return None
+        data = json.loads(caminho.read_text(encoding="utf-8"))
+        return Snapshot(
+            data=date.fromisoformat(data["data"]),
+            posicao=int(data["posicao"]),
+            candles=data["candles"],
+            decisoes=data["decisoes"],
+            versao=int(data["versao"]),
+        )
 
 
 __all__ = ["ReplayClock", "Snapshot", "ReplayResultado", "ReplayEngine"]
