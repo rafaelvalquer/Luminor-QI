@@ -4,7 +4,7 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** P13 — Live Market Intelligence Engine (implementado/testado); próximas: P14  
+**Fase atual:** P14 — Stock Intelligence Engine (implementado/testado); próximas: P15  
 **Status:** Em desenvolvimento (fases validadas no código; homologação com dados reais pendente)  
 **Última atualização:** 2026-12-22
 
@@ -30,7 +30,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P6-Especialização | Especialização por Ação e Setor | IMPLEMENTADO | Comparação global vs setorial vs específico com walk-forward OOS, regularização (poucas obs → setor), controle Bonferroni e critério de ganho justificável; dados sintéticos, homologação real BLOQUEADO |
 | P12 | Live Market Data Engine | TESTADO | Fonte plugável (stub sintético marcado), atualização idempotente (dedupe por hash), sem regressão de timestamp, rejeição de futuro/divulgação posterior (PIT), versionamento com hash, gap/outlier, separação real/sintético |
 | P13 | Live Market Intelligence Engine | TESTADO | Features causais (descarta futuro), tendência/volatilidade, score em [-1,1] com componentes explicativos, recomendação por faixas + confiança, advertência de não-ordem-real, ausência de look-ahead |
-| P14 | Stock Intelligence | PENDENTE | Não iniciado |
+| P14 | Stock Intelligence Engine | TESTADO | Resumo individual por ativo (causal, descarta futuro): SMA/volatilidade/tendência, prob. valorização (opcional), confiança, advertências (sintético/poucas obs./sem retornos) |
 | P15 | Paper Trading Engine | PENDENTE | Não iniciado |
 | P16 | Aprendizado Contínuo | PENDENTE | Não iniciado |
 | P17 | Frontend Completo | PENDENTE | Scaffold existe; app completo não iniciado |
@@ -86,11 +86,11 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 306/306 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 314/314 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 0 de 72 (pendente dados reais)
-- Fases TESTADO/VALIDADO: P0–P13 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); P14–P19 PENDENTE
+- Fases TESTADO/VALIDADO: P0–P14 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); P15–P19 PENDENTE
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
@@ -100,5 +100,5 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Próximos Passos Imediatos
 
-1. Fase P14 — Stock Intelligence (pendente)
+1. Fase P15 — Paper Trading Engine (pendente)
 2. Ciclo 3: importar dados reais, primeiro experimento integrado e homologação real (BLOQUEADO por arquivo COTAHIST legítimo)
