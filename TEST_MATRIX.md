@@ -25,11 +25,13 @@
 - [x] Teste de data quality com eventos corporativos (não falso positivo)
 - [x] Teste de persistência de candles ajustados (preservando originais)
 - [x] Teste de persistência de candles ajustados (preservando originais)
+- [x] Teste de consistência OHLC completo (abertura/máxima/mínima/fechamento) para desdobramento, grupamento e dividendo
 - [x] Teste de integridade do volume financeiro após ajuste
 - [x] Teste de `ajustar_candle` com múltiplos eventos acumulados e preservação do original
 - [x] Teste de dividendos consecutivos e desdobramento seguido de grupamento
 - [x] Teste de eventos futuros bloqueados e eventos sem procedência temporal (STRICT)
 - [x] Teste de idempotência (duplicidade de evento) e fatores inválidos
+- [x] **COTAHIST layout oficial 245 bytes**: header (00)/detalhe (01)/trailer (99), contagem do trailer, quarentena OHLC, truncado, ZIP (múltiplos membros/sem extensão), streaming, manifesto SHA-256
 
 ### P4/P5/P6 — Backtest, Discovery e Ingestion
 - [x] Teste de backtest com compra/venda, stops/alvos e custos
