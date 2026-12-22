@@ -54,20 +54,20 @@
 - [x] Teste de cenários adversos (tentativa de vazamento de futuro)
 
 ### P3 — Technical Analysis Engine
-- [ ] Teste de SMA, EMA, WMA, VWAP
-- [ ] Teste de RSI, MACD, ADX, ATR
-- [ ] Teste de Bollinger Bands, Estocástico, OBV, MFI
-- [ ] Teste de ROC, CCI, Momentum
-- [ ] Teste de volatilidade histórica, retornos acumulados, desvio padrão
-- [ ] Teste de volume relativo, força relativa
+- [x] Teste de SMA, EMA, WMA, VWAP
+- [x] Teste de RSI, MACD, ADX, ATR
+- [x] Teste de Bollinger Bands, Estocástico, OBV, MFI
+- [x] Teste de ROC, CCI, Momentum
+- [x] Teste de volatilidade histórica, retornos acumulados, desvio padrão
+- [x] Teste de volume relativo, força relativa
 - [ ] Teste de equivalência com implementações de referência (TA-Lib, pandas-ta)
 - [ ] Teste de vetorização e performance
 
 ### P4 — Market Regime Engine
-- [ ] Teste de identificação de regimes (alta, baixa, lateral, volatilidade alta/baixa, transição, estresse, recuperação)
-- [ ] Teste de transições entre regimes
-- [ ] Teste de robustez da classificação
-- [ ] Teste sem look-ahead bias
+- [x] Teste de identificação de regimes (alta, baixa, lateral, volatilidade alta/baixa, transição, estresse, recuperação)
+- [x] Teste de transições entre regimes
+- [x] Teste de robustez da classificação
+- [x] Teste sem look-ahead bias
 
 ### P5 — Strategy Discovery Engine
 - [ ] Teste de busca combinatória de indicadores
