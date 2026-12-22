@@ -118,7 +118,7 @@ class CotahistRecord:
     preex: Decimal | None
     indopc: str
     datven: date | None
-    faccot: Decimal | None
+    faccot: int | None
     ptoexe: str
     codisi: str
     dismes: str
@@ -144,8 +144,15 @@ def _campo(linha: str, chave: str) -> str:
     return linha[inicio:fim]
 
 
-def _parse_decimais_implicitos(value: str, casas: int = 4) -> Decimal | None:
-    """Parse string para Decimal aplicando escala implícita (casas decimais)."""
+def _parse_decimais_implicitos(value: str, casas: int = 2) -> Decimal | None:
+    """Parse string para Decimal aplicando escala implícita (casas decimais).
+
+    Conforme o layout oficial da B3 (SeriesHistoricas_Layout.pdf):
+    - Preços (PREABE/PREMAX/PREMIN/PREMED/PREULT/PREOFC/PREOFV/PREEXE) e
+      VOLTOT são `(11)V99` / `(16)V99` → 2 casas decimais implícitas.
+      Ex.: 0000000003525 → 35,25 (multiplicado por 1/100, NÃO /10000).
+    - VOLTOT é `(16)V99` com 2 casas implícitas.
+    """
     value = (value or "").strip()
     if not value:
         return None
@@ -155,9 +162,27 @@ def _parse_decimais_implicitos(value: str, casas: int = 4) -> Decimal | None:
         return None
     try:
         # O layout tem casas decimais implícitas: o valor inteiro representa
-        # o número real multiplicado por 10**casas.
+        # o número real multiplicado por 10**casas. Para preços e volume,
+        # casas = 2 (conforme especificação oficial).
         return Decimal(value) / (Decimal(10) ** casas)
     except InvalidOperation:
+        return None
+
+
+def _parse_int_faccot(value: str) -> int | None:
+    """Parse FATCOT como inteiro (`N(07)`, sem casas implícitas).
+
+    '1' = cotação unitária; '1000' = cotação por lote de mil ações.
+    """
+    value = (value or "").strip()
+    if not value:
+        return None
+    value = value.replace(" ", "")
+    if not value:
+        return None
+    try:
+        return int(value)
+    except ValueError:
         return None
 
 
@@ -218,25 +243,50 @@ def _parse_registro(linha: str) -> CotahistRecord | None:
         preex=_parse_decimais_implicitos(_campo(linha, "preex")),
         indopc=_campo(linha, "indopc").strip(),
         datven=_parse_date_fixo(_campo(linha, "datven")),
-        faccot=_parse_decimais_implicitos(_campo(linha, "faccot")),
+        faccot=_parse_int_faccot(_campo(linha, "faccot")),
         ptoexe=_campo(linha, "ptoexe").strip(),
         codisi=_campo(linha, "codisi").strip(),
         dismes=_campo(linha, "dismes").strip(),
     )
 
 
+# Offset do trailer TOTAL DE REGISTROS (posições 32–42 1-based → offset 31:42)
+_TRAILER_TOTAL_OFFSET = (31, 42)
+
+
 def _parse_trailer(linha: str) -> int | None:
-    """Parse trailer (tipo 99) e retorna a contagem total declarada."""
+    """Parse trailer (tipo 99) e retorna a contagem total declarada.
+
+    O campo TOTAL DE REGISTROS oficial está nas posições 32–42 (N(11)),
+    0-based offset 31:42. A convenção mudou ao longo das décadas:
+    - Arquivos antigos (ex.: A2010): contam header + trailer junto com as
+      cotações → total = cotações + 2.
+    - Arquivos atuais (ex.: A2025/2026): contam apenas as cotações.
+    Aceita-se as duas convenções; o chamador valida contra o número real.
+    """
     if len(linha) != TAMANHO_REGISTRO:
         return None
     tipreg = _campo(linha, "tipreg").strip()
     if tipreg != "99":
         return None
-    # A contagem declarada está na região TOTAL (totneg/quatot) do trailer.
-    # Em arquivos COTAHIST, o trailer tipo 99 traz a contagem em QUATOT/TOTNEG.
-    # Implementação conservadora: lê TOTNEG como contagem.
-    totneg = _parse_int_fixo(_campo(linha, "totneg"))
-    return totneg
+    # Lê o total declarado da região oficial (offset 31:42), não de totneg/quatot.
+    valor = linha[_TRAILER_TOTAL_OFFSET[0] : _TRAILER_TOTAL_OFFSET[1]]
+    total = _parse_int_fixo(valor)
+    if total is None:
+        # Fallback: tenta totneg para arquivos antigos/corrompidos
+        total = _parse_int_fixo(_campo(linha, "totneg"))
+    return total
+
+
+def contagem_compativeis(total_declarado: int, n_validos: int, n_quarentena: int) -> bool:
+    """Verifica se a contagem do trailer é compatível com os registros processados.
+
+    Aceita as duas convenções históricas: total == cotações válidas+quarentena
+    (arquivos atuais) OU total == cotações+quarentena+2 (header+trailer,
+    arquivos antigos).
+    """
+    n_cotacoes_validas = n_validos + n_quarentena
+    return total_declarado == n_cotacoes_validas or total_declarado == n_cotacoes_validas + 2
 
 
 def validar_ohlc_issues(r: CotahistRecord) -> list[str]:
@@ -259,7 +309,9 @@ def parse_cotahist_texto(  # noqa: C901
             continue
         # Linha curta pode ser trailer truncado ou linha vazia; tenta identificar.
         if len(linha) != TAMANHO_REGISTRO:
-            resultado.erros.append(f"Registro com {len(linha)} bytes (esperado {TAMANHO_REGISTRO}): {linha[:40]!r}")
+            resultado.erros.append(
+                f"Registro com {len(linha)} bytes (esperado {TAMANHO_REGISTRO}): {linha[:40]!r}"
+            )
             continue
         tipreg = _campo(linha, "tipreg").strip()
         if tipreg == "00":
@@ -295,10 +347,15 @@ def parse_cotahist_texto(  # noqa: C901
         resultado.registros.append(r)
         resultado.total_processado += 1
 
-    if resultado.total_declarado is not None and resultado.total_declarado != resultado.total_processado + resultado.total_quarentena:
+    if resultado.total_declarado is not None and not contagem_compativeis(
+        resultado.total_declarado,
+        resultado.total_processado,
+        resultado.total_quarentena,
+    ):
         resultado.erros.append(
             f"Contagem do trailer ({resultado.total_declarado}) != processados+quarentena "
-            f"({resultado.total_processado + resultado.total_quarentena})"
+            f"({resultado.total_processado + resultado.total_quarentena}) "
+            f"(aceitos: cotações ou cotações+2 para header/trailer)"
         )
     return resultado
 
@@ -338,7 +395,9 @@ def parse_cotahist_stream(arquivo: Path, validar_ohlc: bool = True) -> Resultado
         if not linha:
             continue
         if len(linha) != TAMANHO_REGISTRO:
-            resultado.erros.append(f"Registro com {len(linha)} bytes (esperado {TAMANHO_REGISTRO}): {linha[:40]!r}")
+            resultado.erros.append(
+                f"Registro com {len(linha)} bytes (esperado {TAMANHO_REGISTRO}): {linha[:40]!r}"
+            )
             continue
         tipreg = _campo(linha, "tipreg").strip()
         if tipreg == "00":
@@ -357,14 +416,21 @@ def parse_cotahist_stream(arquivo: Path, validar_ohlc: bool = True) -> Resultado
             continue
         problemas = validar_ohlc_issues(r) if validar_ohlc else []
         if problemas:
-            resultado.quarentena.append({"data": r.data_pregao.isoformat(), "codneg": r.codneg, "motivos": problemas})
+            resultado.quarentena.append(
+                {"data": r.data_pregao.isoformat(), "codneg": r.codneg, "motivos": problemas}
+            )
             continue
         resultado.registros.append(r)
         resultado.total_processado += 1
-    if resultado.total_declarado is not None and resultado.total_declarado != resultado.total_processado + resultado.total_quarentena:
+    if resultado.total_declarado is not None and not contagem_compativeis(
+        resultado.total_declarado,
+        resultado.total_processado,
+        resultado.total_quarentena,
+    ):
         resultado.erros.append(
             f"Contagem do trailer ({resultado.total_declarado}) != processados+quarentena "
-            f"({resultado.total_processado + resultado.total_quarentena})"
+            f"({resultado.total_processado + resultado.total_quarentena}) "
+            f"(aceitos: cotações ou cotações+2 para header/trailer)"
         )
     return resultado
 
@@ -382,21 +448,61 @@ def exportar_csv(registros: list[CotahistRecord], destino: Path) -> None:
         writer = csv.writer(f)
         writer.writerow(
             [
-                "data_pregao", "codbdi", "codneg", "tmperc", "nomres", "especi",
-                "prazot", "modref", "preabe", "premax", "premim", "premed",
-                "preult", "preofc", "preofv", "totneg", "quatot", "voltot",
-                "preex", "indopc", "datven", "faccot", "ptoexe", "codisi", "dismes",
+                "data_pregao",
+                "codbdi",
+                "codneg",
+                "tmperc",
+                "nomres",
+                "especi",
+                "prazot",
+                "modref",
+                "preabe",
+                "premax",
+                "premim",
+                "premed",
+                "preult",
+                "preofc",
+                "preofv",
+                "totneg",
+                "quatot",
+                "voltot",
+                "preex",
+                "indopc",
+                "datven",
+                "faccot",
+                "ptoexe",
+                "codisi",
+                "dismes",
             ]
         )
         for r in registros:
             writer.writerow(
                 [
-                    r.data_pregao.isoformat(), r.codbdi, r.codneg, r.tmperc,
-                    r.nomres, r.especi, r.prazot, r.modref, r.preabe, r.premax,
-                    r.premim, r.premed, r.preult, r.preofc, r.preofv, r.totneg,
-                    r.quatot, r.voltot, r.preex, r.indopc,
-                    r.datven.isoformat() if r.datven else "", r.faccot, r.ptoexe,
-                    r.codisi, r.dismes,
+                    r.data_pregao.isoformat(),
+                    r.codbdi,
+                    r.codneg,
+                    r.tmperc,
+                    r.nomres,
+                    r.especi,
+                    r.prazot,
+                    r.modref,
+                    r.preabe,
+                    r.premax,
+                    r.premim,
+                    r.premed,
+                    r.preult,
+                    r.preofc,
+                    r.preofv,
+                    r.totneg,
+                    r.quatot,
+                    r.voltot,
+                    r.preex,
+                    r.indopc,
+                    r.datven.isoformat() if r.datven else "",
+                    r.faccot,
+                    r.ptoexe,
+                    r.codisi,
+                    r.dismes,
                 ]
             )
 
