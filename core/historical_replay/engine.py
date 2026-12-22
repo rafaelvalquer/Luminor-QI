@@ -133,7 +133,10 @@ class ReplayEngine:
             # Pula candles já processados
             candles_para_processar = ordenados[start_idx:]
 
-            if candles_para_processar:
+            # Look-ahead inicial apenas em execução nova (sem checkpoint): o primeiro
+            # dado não pode ser posterior à data de referência. Em retomada, o próximo
+            # candle é o sequencial esperado e a validação PIT é feita por candle.
+            if start_idx == 0 and candles_para_processar:
                 primeiro_data = candles_para_processar[0].get("data")
                 if primeiro_data is not None and primeiro_data > self.clock.data_atual:
                     return ReplayResultado(
@@ -223,17 +226,53 @@ class ReplayEngine:
 
     @staticmethod
     def retomar(caminho: str | Path) -> Snapshot | None:
-        """Carrega um checkpoint salvo."""
-        from datetime import date
-
+        """Carrega um checkpoint salvo, restaurando tipos de dados (date/datetime)."""
         caminho = Path(caminho)
         if not caminho.exists():
             return None
         data = json.loads(caminho.read_text(encoding="utf-8"))
+        return ReplayEngine._deserializar_snapshot(data)
+
+    @staticmethod
+    def _deserializar_snapshot(data: dict[str, Any]) -> Snapshot:  # noqa: C901
+        """Load checkpoint JSON (dicts) em Snapshot tipado."""
+        from datetime import date, datetime
+
+        def desserializar_data(valor: Any) -> Any:
+            if isinstance(valor, str) and len(valor) == 10 and valor[4] == "-" and valor[7] == "-":
+                try:
+                    return date.fromisoformat(valor)
+                except ValueError:
+                    return valor
+            if isinstance(valor, str) and "T" in valor:
+                try:
+                    return datetime.fromisoformat(valor)
+                except ValueError:
+                    return valor
+            return valor
+
+        def desserializar_candle(candle: Any) -> Any:
+            if isinstance(candle, dict):
+                resultado = {}
+                for k, v in candle.items():
+                    if k in ("data", "data_divulgacao", "data_disponibilizacao"):
+                        resultado[k] = desserializar_data(v)
+                    else:
+                        resultado[k] = v
+                return resultado
+            return candle
+
+        def desserializar_candles(candles: Any) -> Any:
+            if isinstance(candles, list):
+                return [desserializar_candle(c) for c in candles]
+            if isinstance(candles, dict):
+                return {k: desserializar_data(v) for k, v in candles.items()}
+            return candles
+
         return Snapshot(
             data=date.fromisoformat(data["data"]),
             posicao=int(data["posicao"]),
-            candles=data["candles"],
+            candles=desserializar_candles(data["candles"]),
             decisoes=data["decisoes"],
             versao=int(data["versao"]),
             clock_data_atual=date.fromisoformat(data["clock_data_atual"]) if data.get("clock_data_atual") else None,

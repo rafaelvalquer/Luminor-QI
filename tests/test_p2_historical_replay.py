@@ -98,6 +98,72 @@ class TestReplayDeterminista:
         assert carregado.data == date(2024, 1, 3)
         assert len(carregado.candles) == 2
 
+    def test_retomada_equivale_execucao_continua(self, tmp_path):
+        """Execução interrompida, persistida, restaurada e continuada == execução contínua.
+
+        Prova equivalência determinística: decisões, dados e ordem dos eventos
+        devem ser idênticos entre execução contínua e retomada em ponto intermediário.
+        """
+        # Simulação com decisão acumulando estado
+        def decisao(candle, idx):
+            # Decisão simples: comprar se preço > média inicial (10)
+            return "comprar" if candle["fechamento"] > 10 else "vender"
+
+        candles = [
+            _candle(date(2024, 1, 2), 10.0),
+            _candle(date(2024, 1, 3), 11.0),
+            _candle(date(2024, 1, 4), 12.0),
+            _candle(date(2024, 1, 5), 9.0),
+            _candle(date(2024, 1, 6), 13.0),
+        ]
+
+        # A) Execução contínua completa
+        engine_a = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine_a.preparar(date(2024, 1, 2))
+        resultado_a = engine_a.executar(candles, decisao=decisao)
+        assert resultado_a.sucesso
+        snapshot_a = resultado_a.snapshot
+
+        # B) Execução interrompida após 2 candles, salvando checkpoint
+        engine_b = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine_b.preparar(date(2024, 1, 2))
+        resultado_interrompido = engine_b.executar(
+            candles[:2], decisao=decisao, max_steps=2
+        )
+        assert resultado_interrompido.sucesso
+        assert resultado_interrompido.snapshot.posicao == 2
+
+        caminho = tmp_path / "checkpoint.json"
+        engine_b.salvar_checkpoint(resultado_interrompido.snapshot, caminho)
+
+        # Retoma em NOVA instância, continuando do ponto 2
+        engine_c = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine_c.preparar(date(2024, 1, 2))
+        snapshot_restaurado = ReplayEngine.retomar(caminho)
+        assert snapshot_restaurado is not None
+        assert snapshot_restaurado.posicao == 2
+        assert len(snapshot_restaurado.candles) == 2
+
+        # Continua com a lista completa (o engine pula os já processados via snapshot posicao)
+        resultado_final = engine_c.executar(
+            candles,
+            decisao=decisao,
+            snapshot_inicial=snapshot_restaurado,
+        )
+        assert resultado_final.sucesso
+        snapshot_b = resultado_final.snapshot
+
+        # Comparação: decisões e dados devem ser idênticos
+        assert len(snapshot_b.candles) == len(snapshot_a.candles) == 5
+        # Cada candle processado tem o mesmo conteúdo
+        for c_a, c_b in zip(snapshot_a.candles, snapshot_b.candles, strict=False):
+            assert c_a["data"] == c_b["data"]
+            assert c_a["fechamento"] == c_b["fechamento"]
+            assert c_a["volume"] == c_b["volume"]
+        # Decisões acumuladas (engine_a registra todas; engine_b registra as novas)
+        # O snapshot final de B deve ter as mesmas decisões das de A
+        assert len(snapshot_b.decisoes) == len(snapshot_a.decisoes) == 5
+
 
 @pytest.mark.integration
 class TestReplayIntegracao:

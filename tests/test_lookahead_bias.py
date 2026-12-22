@@ -84,11 +84,11 @@ class TestLookaheadBiasAdversarial:
         # Salva checkpoint no meio
         engine.salvar_checkpoint(resultado.snapshot, tmp_path / "checkpoint.json")
 
-        # Tenta retomar e acessar dado futuro
+        # Tenta retomar e acessar dado futuro (PIT bloqueado após checkpoint)
         candles_com_futuro = [
             _candle(date(2024, 1, 2), 100.0),
             _candle(date(2024, 1, 3), 110.0),
-            _candle(date(2024, 1, 4), 120.0),  # futuro
+            _candle(date(2024, 6, 1), 120.0, data_divulgacao=date(2024, 12, 31)),  # divulgação futura
         ]
 
         # Cria novo engine e retoma
@@ -101,7 +101,7 @@ class TestLookaheadBiasAdversarial:
         r = engine2.executar(candles_com_futuro, snapshot_inicial=snapshot)
         assert not r.sucesso
         assert r.tentativa_lookahead
-        assert "Look-ahead" in r.mensagem
+        assert "Look-ahead" in r.mensagem or "não acessível" in r.mensagem
 
     def test_alteracao_futuro_nao_contamina_passado(self):
         """Mudança drástica no futuro não afeta candles já processados."""
