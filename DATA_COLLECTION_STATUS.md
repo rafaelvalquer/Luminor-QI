@@ -105,8 +105,20 @@ Consolidado (parcial): 1 arquivo obtido, 1 importado, 3,157,935 registros histó
 - Registros no Parquet (soma por ano): **~22,711,408** (cada linha é um pregão/ativo do ano; ativos se repetem entre anos).
 - Ativos únicos por ano: somados ~1,469,613 (por ano; ativos se repetem entre anos).
 - 2006: 1 registro em quarentena. Demais anos: 0 quarentena, 0 erros DQ.
-- Primeiro pregão disponível: 2000-01-02 (verificar na base 2000). Último: 2026-12 (verificar).
-- Data de referência de disponibilidade: 2025-01-02…2026-12-30 (conforme lote).
+- Primeiro pregão disponível: 2000-01-02 (base 2000). Último: 2026-12-30 (base 2026).
+- 2000/2001 inicialmente BLOQUEADOS por ZIP com membro sem extensão (`COTAHIST.A2000`) — **corrigido** no coletor (aceita membros sem extensão); agora VALIDADO.
+
+## Primeiro experimento quantitativo REAL (2025, SMA 10/30, custos reais, Backtesting Engine oficial)
+
+| Ativo | Candles | Lucro R$ | Lucro % | MDD % | Custos R$ | Ops | Reconciliação |
+|------|--------:|---------:|--------:|-------:|---------:|---:|---|
+| ITUB4 | 250 | -17,871 | -1.79 | 2.21 | 9,454 | 8 | ok |
+| BBAS3 | 250 | -19,659 | -1.97 | 2.51 | 9,417 | 8 | ok |
+| PETR4 | 250 | -33,383 | -3.34 | 3.80 | 6,918 | 6 | ok |
+| VALE3 | 250 | +1,705 | +0.17 | 3.04 | 10,766 | 9 | ok |
+| WEGE3 | 250 | -19,878 | -1.99 | 3.51 | 8,171 | 7 | ok |
+
+> Resultados mistos (VALE3 levemente positivo; demais negativos) — cientificamente válido; o objetivo é homogeneizar o pipeline, não comprovar rentabilidade. Execução é single-ativo por sessão; multiativo no mesmo backtest é pendente (limitação a corrigir).
 
 ## Bloqueios restantes
 

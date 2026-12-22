@@ -5,8 +5,8 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** P14 — Stock Intelligence Engine (implementado/testado); próximas: P15  
-**Status:** Em desenvolvimento (fases validadas no código; homologação com dados reais pendente)  
-**Última atualização:** 2026-12-22
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real iniciado)
+**Última atualização:** 2026-12-22 (suíte: 335 testes passando)
 
 ## Progresso por Fase
 
@@ -32,7 +32,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P13 | Live Market Intelligence Engine | TESTADO | Features causais (descarta futuro), tendência/volatilidade, score em [-1,1] com componentes explicativos, recomendação por faixas + confiança, advertência de não-ordem-real, ausência de look-ahead |
 | P14 | Stock Intelligence Engine | TESTADO | Resumo individual por ativo (causal, descarta futuro): SMA/volatilidade/tendência, prob. valorização (opcional), confiança, advertências (sintético/poucas obs./sem retornos) |
 | P15 | Paper Trading Engine | TESTADO | Execução paper com custos sem duplicidade, defasagem t+1, posições, P&L realizado/não realizado, rejeições explícitas |
-| Infra — Coleta/Banco Real | Infraestrutura de coleta real e banco histórico | IMPLEMENTADO (mecanística) / população real BLOQUEADO | Coletor COTAHIST (ZIP/CRC/SHA-256/validação), schema PostgreSQL idempotente com metadados PIT/retificação, carga Parquet particionada com deduplicação/quarentena, Data Quality (sintéticos misturados, escala, fora de calendário), CLI (coletar/importar-diretorio/validar-base/atualizar/status-base). Sem arquivo/fonte legítima → BLOQUEADO; sem sintéticos na base real. |
+| Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), idempotência por ano, DQ (0 quarentena exceto 2006=1), cross-check cru↔parquet. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
 | P16 | Aprendizado Contínuo | PENDENTE | Não iniciado |
 | P17 | Frontend Completo | PENDENTE | Scaffold existe; app completo não iniciado |
 | P18 | Segurança e Governança | PENDENTE | Não iniciado |
