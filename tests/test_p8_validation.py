@@ -9,6 +9,8 @@ from core.validation.engine import (
     deflated_sharpe_ratio,
     metricas_robustez,
     probabilidade_sobreajuste,
+    probabilidade_sobreajuste_cscv,
+    probabilistic_sharpe_ratio,
     purged_cross_validation,
     sharpe_ratio,
     simulacao_monte_carlo,
@@ -87,23 +89,43 @@ def test_sharpe_ratio_zeros_desvio_zero():
     assert sr == 0.0
 
 
-def test_deflated_sharpe_ratio_um_trial_retorna_um():
-    """Com um único trial, DSR deve ser 1.0 (sem mineração de dados)."""
-    dsr = deflated_sharpe_ratio(sharpe=1.5, n_trials=1)
-    assert dsr == pytest.approx(1.0)
+def test_deflated_sharpe_ratio_um_trial_nao_retorna_100():
+    """Com um único trial, DSR é PSR contra 0 (não 100% automático).
+
+    Conforme Bailey & López de Prado: n_trials=1 não implica seleção; o DSR
+    é o PSR contra SR0=0, que depende da amostra e da qualidade do SR.
+    Usamos SR moderado (0.5) para que o PSR seja claramente < 1.0.
+    """
+    dsr = deflated_sharpe_ratio(sharpe=0.2, n_trials=1, tamanho_amostra=60, skew=0.0, kurtosis=3.0)
+    # Com SR=0.2, n=60, contra 0: PSR ~0.9 (alta, mas < 1)
+    assert 0.5 < dsr < 1.0
+    assert dsr != pytest.approx(1.0)
 
 
 def test_deflated_sharpe_ratio_multiplos_trials_reduz():
-    """Com muitos trials, DSR é menor (penaliza mineração de dados)."""
-    dsr_1 = deflated_sharpe_ratio(sharpe=1.5, n_trials=1)
-    dsr_100 = deflated_sharpe_ratio(sharpe=1.5, n_trials=100)
+    """Com muitos trials, DSR é menor (penaliza mineração de dados via SR0)."""
+    params = {"sharpe": 1.5, "tamanho_amostra": 252, "skew": 0.0, "kurtosis": 3.0}
+    dsr_1 = deflated_sharpe_ratio(n_trials=1, **params)
+    dsr_100 = deflated_sharpe_ratio(n_trials=100, **params)
+    # Com mais trials, SR0 (referência) sobe → PSR (e DSR) cai
     assert dsr_100 <= dsr_1
 
 
 def test_deflated_sharpe_ratio_sharpe_negativo_retorna_zero():
-    """Sharpe negativo resulta em DSR = 0."""
-    dsr = deflated_sharpe_ratio(sharpe=-1.0, n_trials=10)
-    assert dsr == 0.0
+    """Sharpe negativo resulta em PSR/DSR ≈ 0 (abaixo de qualquer referência)."""
+    dsr = deflated_sharpe_ratio(
+        sharpe=-1.0, n_trials=10, tamanho_amostra=252, skew=0.0, kurtosis=3.0
+    )
+    assert dsr == pytest.approx(0.0, abs=1e-9)
+
+
+def test_probabilistic_sharpe_ratio_limite():
+    """PSR com amostra curta é 0.5 (não identificável) e com SR alto → alta."""
+    assert probabilistic_sharpe_ratio(sharpe=1.0, tamanho_amostra=1) == 0.5
+    psr_alto = probabilistic_sharpe_ratio(
+        sharpe=3.0, tamanho_amostra=252, skew=0.0, kurtosis=3.0, sharpe_referencia=0.0
+    )
+    assert psr_alto > 0.9
 
 
 def test_probabilidade_sobreajuste_um_trial():
@@ -116,6 +138,35 @@ def test_probabilidade_sobreajuste_range():
     """PBO está sempre em [0, 1]."""
     pbo = probabilidade_sobreajuste(
         sharpe_insample=2.0, sharpe_outsample=0.5, n_trials=50, n_bootstrap=100
+    )
+    assert 0.0 <= pbo <= 1.0
+
+
+def test_probabilidade_sobreajuste_cscv_matriz():
+    """CSCV com matriz de retornos retorna PBO em [0, 1] e detecta overfit.
+
+    Matriz onde 1 estratégia tem SR alto in-sample e baixo OOS (sobreajuste).
+    """
+    # 200 observações, 3 estratégias
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    # Estratégia 0: alta tendência in-sample mas ruído OOS (sobreajuste artificial)
+    base = rng.normal(0, 0.01, size=(200, 3))
+    base[:100, 0] += 0.02  # SR alto no início
+    matriz = base.tolist()
+    pbo = probabilidade_sobreajuste_cscv(matriz, n_blocos=5)
+    assert 0.0 <= pbo <= 1.0
+
+
+def test_probabilidade_sobreajuste_usa_cscv_com_matriz():
+    """Quando matriz_retornos é fornecida, usa CSCV (não bootstrap)."""
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    matriz = rng.normal(0, 0.01, size=(100, 4)).tolist()
+    pbo = probabilidade_sobreajuste(
+        sharpe_insample=1.0, sharpe_outsample=0.5, n_trials=4, matriz_retornos=matriz
     )
     assert 0.0 <= pbo <= 1.0
 

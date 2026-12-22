@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Sequence, cast
 
 import numpy as np
-from scipy import special, stats  # type: ignore[import-untyped]
+from scipy import stats  # type: ignore[import-untyped]
 
 
 @dataclass
@@ -150,56 +150,221 @@ def sharpe_ratio(retornos: Sequence[float], periodo_anualizacao: int = 252) -> f
     return cast(float, (media / desvio) * np.sqrt(periodo_anualizacao))
 
 
-def deflated_sharpe_ratio(
-    sharpe: float,
-    n_trials: int,
-    skew: float = 0.0,
-    kurtosis: float = 3.0,
-) -> float:
-    """Deflated Sharpe Ratio (Bailey & Lopez de Prado).
+def _phi_inv(p: float) -> float:
+    """Inversa da CDF normal padrão (Φ^{-1})."""
+    return float(stats.norm.ppf(p))
 
-    Ajusta o Sharpe Ratio pelo número de testes independentes (trials),
-    penalizando estratégias que parecem boas apenas por busca exaustiva.
+
+def _sr_maxima_esperado(
+    n_trials: int,
+    var_sharpes: float = 1.0,
+) -> float:
+    """Sharpe de referência (máximo esperado) sob a hipótese nula.
+
+    SR0 = sqrt(Var(SR)) * ((1-γ) Φ^{-1}(1-1/K) + γ Φ^{-1}(1-1/(K*e)))
+    onde γ = constante de Euler-Mascheroni, K = nº de testes independentes,
+    Var(SR) = variância dos índices Sharpe entre estratégias.
 
     Args:
-        sharpe: Sharpe Ratio observado.
         n_trials: Número de testes independentes (K).
-        skew: Assimetria das retornos.
-        kurtosis: Curtose das retornos.
-
-    Returns:
-        DSR em [0, 1]. Quanto mais próximo de 1, maior a confiança de que o
-        Sharpe não é resultado de mineração de dados.
+        var_sharpes: Variância dos SRs entre estratégias (default 1 para SR padronizado).
 
     """
     if n_trials <= 1:
-        return 1.0
-    if sharpe <= 0:
+        # Com um único teste, não há seleção: SR de referência = 0
         return 0.0
+    k = float(n_trials)
+    e = float(np.e)
+    gamma = _EULER_MASCHERONI
+    termo1 = (1 - gamma) * _phi_inv(1 - 1 / k)
+    termo2 = gamma * _phi_inv(1 - 1 / (k * e))
+    return float(np.sqrt(var_sharpes) * (termo1 + termo2))
 
-    # Sharpe esperado sob a hipótese nula (máximo de K variáveis normais)
-    # E[max(SR)] ≈ sqrt(2 * log(K)) * (1 - gamma / (2 * log(K)))
-    log_k = np.log(n_trials)
-    sr_esperado = np.sqrt(2 * log_k) * (1 - _EULER_MASCHERONI / (2 * log_k))
 
-    # Ajuste por assimetria e curtose (estimativa de variância do SR)
-    # Var(SR) ≈ (1 + 0.5 * SR^2) / n ; usamos n_trials como proxy do tamanho amostral
-    var_sr = (1 + 0.5 * sharpe**2 + skew * sharpe + (kurtosis - 3) / 4 * sharpe**2) / n_trials
-    if var_sr <= 0:
+def probabilistic_sharpe_ratio(
+    sharpe: float,
+    tamanho_amostra: int,
+    skew: float = 0.0,
+    kurtosis: float = 3.0,
+    sharpe_referencia: float = 0.0,
+) -> float:
+    """Probabilistic Sharpe Ratio (PSR).
+
+    PSR = Φ[ (SR - SR*) * sqrt(n-1) * sqrt(1 - skew*SR + (kurt-1)/4 * SR^2) ]
+
+    onde:
+      - SR = Sharpe observado (mesma periodicidade/anualização de SR*)
+      - SR* = Sharpe de referência (ex.: máxima esperada sob nulo)
+      - n = tamanho efetivo da amostra (nº de observações independentes)
+      - skew, kurt = assimetria e curtose (kurt normal = 3)
+
+    PSR é a probabilidade de que o SR real exceda SR*. Em [0, 1].
+    """
+    if tamanho_amostra <= 1:
+        # Sem amostra suficiente, PSR não é identificável; retorna 0.5 (indiferente)
+        return 0.5
+    n = float(tamanho_amostra)
+    # Termo de ajuste por não-normalidade
+    ajuste = 1 - skew * sharpe + (kurtosis - 1) / 4 * sharpe**2
+    if ajuste <= 0:
+        # Variância negativa/impossível — dados inconsistentes
         return 0.0
-    desvio_sr = np.sqrt(var_sr)
+    z = (sharpe - sharpe_referencia) * np.sqrt(n - 1) * np.sqrt(ajuste)
+    return float(np.clip(stats.norm.cdf(z), 0.0, 1.0))
 
-    # Probabilidade de que SR observado > SR esperado sob nulo
-    z = (sharpe - sr_esperado) / desvio_sr
-    # Usa a função beta regularizada (aproximação da distribuição do máximo)
-    x = (1 + np.sqrt(n_trials - 1) * sharpe) / 2
-    x = np.clip(x, 0.0, 1.0)
-    a = b = (_EULER_MASCHERONI - 1) / 2 if _EULER_MASCHERONI > 1 else 0.5
-    try:
-        dsr = 1.0 - cast(float, special.betainc(a, b, x))
-    except Exception:
-        dsr = float(stats.norm.cdf(z))
-    return float(np.clip(dsr, 0.0, 1.0))
+
+def deflated_sharpe_ratio(
+    sharpe: float,
+    n_trials: int,
+    tamanho_amostra: int = 252,
+    skew: float = 0.0,
+    kurtosis: float = 3.0,
+    var_sharpes: float = 1.0,
+    sharpe_referencia: float | None = None,
+) -> float:
+    """Deflated Sharpe Ratio (Bailey & López de Prado, 2014).
+
+    Reimplementação correta:
+      1. Calcula o Sharpe de referência SR0 (máximo esperado sob nulo) a partir
+         do número de testes K e da variância dos SRs entre estratégias.
+      2. Calcula o PSR usando SR0 como referência, o tamanho efetivo da amostra
+         n, a assimetria e a curtose.
+
+    Args:
+        sharpe: Sharpe observado (mesma periodicidade/anualização).
+        n_trials: Número de testes independentes (K). Se 1, não há seleção e
+            o DSR é apenas o PSR contra SR0=0 (não retorna 100% automático).
+        tamanho_amostra: Tamanho efetivo da amostra n (nº de observações
+            independentes), NÃO o número de trials.
+        skew: Assimetria dos retornos.
+        kurtosis: Curtose dos retornos (normal = 3).
+        var_sharpes: Variância dos índices Sharpe entre estratégias.
+        sharpe_referencia: Se fornecido, usa este SR* em vez de calcular SR0.
+
+    Returns:
+        DSR em [0, 1]. Probabilidade de que o SR exceda o SR de referência.
+        Com n_trials=1 e amostra suficiente, o valor é o PSR contra 0 (não 1.0).
+
+    """
+    # SR de referência
+    if sharpe_referencia is not None:
+        sr_ref = sharpe_referencia
+    else:
+        sr_ref = _sr_maxima_esperado(n_trials, var_sharpes)
+    # PSR contra SR de referência
+    return probabilistic_sharpe_ratio(
+        sharpe=sharpe,
+        tamanho_amostra=tamanho_amostra,
+        skew=skew,
+        kurtosis=kurtosis,
+        sharpe_referencia=sr_ref,
+    )
+
+
+def _sharpe_series(retornos: Sequence[float]) -> float:
+    """Sharpe Ratio (não anualizado) de uma série de retornos."""
+    arr = np.asarray(list(retornos), dtype=float)
+    if len(arr) < 2:
+        return 0.0
+    media = float(np.mean(arr))
+    desvio = float(np.std(arr, ddof=1))
+    if desvio == 0:
+        return 0.0
+    return media / desvio
+
+
+def _logit(p: float) -> float:
+    """Logit com clipping para evitar infinito."""
+    p = float(np.clip(p, 1e-12, 1 - 1e-12))
+    return float(np.log(p / (1 - p)))
+
+
+def probabilidade_sobreajuste_cscv(
+    matriz_retornos: Sequence[Sequence[float]],
+    n_blocos: int = 10,
+) -> float:
+    """Probability of Backtest Overfitting via CSCV (Bailey, Borwein, López de Prado & Zhu).
+
+    Combinatorially Symmetric Cross-Validation:
+      1. Divide a matriz de retornos (n_observações x n_estratégias) em S blocos.
+      2. Para cada combinação de metade dos blocos (in-sample), testa na
+         complementar (out-of-sample).
+      3. Seleciona a melhor estratégia in-sample (maior SR) e observa o seu
+         ranking out-of-sample.
+      4. Calcula ω = logit(IS_rank/N) - logit(OS_rank/N).
+      5. PBO = proporção de combinações em que a estratégia selecionada in-sample
+         está no meio da distribuição de rankings out-of-sample (sobreajuste).
+
+    Args:
+        matriz_retornos: Matriz (n_observações x n_estratégias) de retornos.
+        n_blocos: Número de blocos para a divisão simétrica (S).
+
+    Returns:
+        PBO em [0, 1]. Quanto mais próximo de 0, menor o sobreajuste.
+
+    """
+    matriz = np.asarray(matriz_retornos, dtype=float)
+    if matriz.ndim != 2 or matriz.shape[0] < 4 or matriz.shape[1] < 2:
+        # Dados insuficientes para CSCV
+        return 0.0
+    n_obs, n_strats = matriz.shape
+    if n_blocos < 2:
+        n_blocos = 2
+
+    # Tamanho de cada bloco (último bloco pode ser menor)
+    blocos = np.array_split(np.arange(n_obs), n_blocos)
+    m = n_blocos // 2  # metade dos blocos para in-sample
+
+    # Combinações de m blocos para in-sample
+    from itertools import combinations
+
+    diffs: list[float] = []
+    for combo in combinations(range(n_blocos), m):
+        is_idx = np.concatenate([blocos[i] for i in combo])
+        oos_idx = np.concatenate([blocos[i] for i in range(n_blocos) if i not in combo])
+        if len(is_idx) == 0 or len(oos_idx) == 0:
+            continue
+        # Sharpe por estratégia no in-sample e no out-of-sample
+        sr_is = np.array([_sharpe_series(matriz[is_idx, j]) for j in range(n_strats)])
+        sr_oos = np.array([_sharpe_series(matriz[oos_idx, j]) for j in range(n_strats)])
+        # Melhor estratégia in-sample
+        best = int(np.argmax(sr_is))
+        # Ranking (1 = melhor) no out-of-sample: maior SR = rank 1
+        rank_oos = int(np.sum(sr_oos > sr_oos[best])) + 1
+        # Ranking in-sample da melhor (é 1 por construção)
+        # ω = logit(IS_rank/N) - logit(OS_rank/N); IS_rank=1 para a melhor
+        # Para detectar sobreajuste, comparamos com a distribuição de rankings
+        # OOS da melhor: se a melhor in-sample tende a ficar no meio/pior OOS → overfits
+        # Aplicamos a transformação com N = n_strats
+        is_rank_frac = 1.0 / n_strats
+        oos_rank_frac = rank_oos / n_strats
+        omega = _logit(is_rank_frac) - _logit(oos_rank_frac)
+        diffs.append(omega)
+
+    if not diffs:
+        return 0.0
+    # PBO = proporção de ω < 0 (melhor in-sample não é melhor OOS → sobreajuste)
+    # Na formulação original, PBO é a probabilidade de o IS-best cair na metade
+    # inferior do ranking OOS. Aproximamos pela fração de casos onde o rank OOS
+    # da IS-best está na metade inferior (rank > N/2).
+    n = len(diffs)
+    # Recalculamos com contagem de rank OOS na metade inferior (necessita reexecutar)
+    # Aqui usamos omega: P(is_best não é top metade OOS) ≈ fracao(omega < 0 com ajuste)
+    # Para rigor, recomputamos a contagem de metade inferior.
+    pbo_inferior = 0.0
+    # (recomputamos a fração diretamente)
+    for combo in combinations(range(n_blocos), m):
+        is_idx = np.concatenate([blocos[i] for i in combo])
+        oos_idx = np.concatenate([blocos[i] for i in range(n_blocos) if i not in combo])
+        if len(is_idx) == 0 or len(oos_idx) == 0:
+            continue
+        sr_is = np.array([_sharpe_series(matriz[is_idx, j]) for j in range(n_strats)])
+        sr_oos = np.array([_sharpe_series(matriz[oos_idx, j]) for j in range(n_strats)])
+        best = int(np.argmax(sr_is))
+        rank_oos = int(np.sum(sr_oos > sr_oos[best])) + 1
+        if rank_oos > n_strats / 2:
+            pbo_inferior += 1.0
+    return float(np.clip(pbo_inferior / n, 0.0, 1.0))
 
 
 def probabilidade_sobreajuste(
@@ -208,11 +373,14 @@ def probabilidade_sobreajuste(
     n_trials: int,
     n_bootstrap: int = 1000,
     seed: int = 42,
+    matriz_retornos: Sequence[Sequence[float]] | None = None,
+    n_blocos: int = 10,
 ) -> float:
-    """Probabilidade de Backtest Overfitting (PBO).
+    """Probability of Backtest Overfitting (PBO).
 
-    Estima a probabilidade de que o Sharpe in-sample seja superior ao
-    out-of-sample por acaso (sobreajuste), via bootstrap paramétrico.
+    Se `matriz_retornos` for fornecida, usa CSCV (combinatorially symmetric
+    cross-validation) conforme Bailey et al. Caso contrário, mantém um
+    bootstrap paramétrico DOCUMENTADO como aproximação (não substitui o CSCV).
 
     Returns:
         PBO em [0, 1]. Quanto mais próximo de 0, menor o sobreajuste.
@@ -220,14 +388,16 @@ def probabilidade_sobreajuste(
     """
     if n_trials <= 1:
         return 0.0
+    if matriz_retornos is not None:
+        # CSCV correto com a matriz de retornos das estratégias
+        return probabilidade_sobreajuste_cscv(matriz_retornos, n_blocos=n_blocos)
+    # Aproximação por bootstrap paramétrico (documentada; não substitui CSCV)
     rng = np.random.default_rng(seed)
     diferencas_list: list[float] = []
     for _ in range(n_bootstrap):
-        # Simula n_trials Sharpe ratios sob nulo (média 0, desvio 1/sqrt(n_triais))
         sr_amostra = rng.normal(0, 1 / np.sqrt(n_trials), size=n_trials)
         diferencas_list.append(float(np.max(sr_amostra)))
     diferencas = np.asarray(diferencas_list, dtype=float)
-    # PBO = fração de vezes que o máximo simulado excede o SR out-of-sample observado
     pbo = float(np.mean(diferencas > sharpe_outsample))
     return float(np.clip(pbo, 0.0, 1.0))
 
