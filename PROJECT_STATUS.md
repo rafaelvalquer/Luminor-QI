@@ -4,7 +4,7 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** P11 — Portfolio Optimization Engine (implementado/testado); próximas: P12  
+**Fase atual:** P12 — Live Market Data Engine (implementado/testado); próximas: P13  
 **Status:** Em desenvolvimento (fases validadas no código; homologação com dados reais pendente)  
 **Última atualização:** 2026-12-22
 
@@ -28,7 +28,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P10 | Probability Engine | TESTADO | Probabilidades, alvo/stop primeira passagem, logística validada, calibração (Brier/Log Loss/Skill), validação OOS |
 | P11 | Portfolio Optimization Engine | TESTADO | mean-variance (SLSQP, λ, vol_max), risk parity, referências (equal weight, min variance, max retorno), métricas (retorno/vol/Sharpe/MDD/Herfindahl), comparação e melhores por critério |
 | P6-Especialização | Especialização por Ação e Setor | IMPLEMENTADO | Comparação global vs setorial vs específico com walk-forward OOS, regularização (poucas obs → setor), controle Bonferroni e critério de ganho justificável; dados sintéticos, homologação real BLOQUEADO |
-| P12 | Live Market Data Engine | PENDENTE | Não iniciado |
+| P12 | Live Market Data Engine | TESTADO | Fonte plugável (stub sintético marcado), atualização idempotente (dedupe por hash), sem regressão de timestamp, rejeição de futuro/divulgação posterior (PIT), versionamento com hash, gap/outlier, separação real/sintético |
 | P13 | Live Market Intelligence Engine | PENDENTE | Não iniciado |
 | P14 | Stock Intelligence | PENDENTE | Não iniciado |
 | P15 | Paper Trading Engine | PENDENTE | Não iniciado |
@@ -86,11 +86,11 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 285/285 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 296/296 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 0 de 72 (pendente dados reais)
-- Fases TESTADO/VALIDADO: P0–P11 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); P12–P19 PENDENTE
+- Fases TESTADO/VALIDADO: P0–P12 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); P13–P19 PENDENTE
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
@@ -100,5 +100,5 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Próximos Passos Imediatos
 
-1. Fase P12 — Live Market Data Engine (pendente)
-2. Ciclo 3: importar dados reais, primeiro experimento integrado e homologação real da especialização (BLOQUEADO por arquivo COTAHIST legítimo)
+1. Fase P13 — Live Market Intelligence Engine (pendente)
+2. Ciclo 3: importar dados reais, primeiro experimento integrado e homologação real (BLOQUEADO por arquivo COTAHIST legítimo)
