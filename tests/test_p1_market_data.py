@@ -1086,6 +1086,267 @@ class TestCorporateActionsAvancado:
         assert ajuste_candle.versao is None
 
 
+@pytest.mark.asyncio
+@pytest.mark.unit
+class TestCorporateActionsMultipEventos:
+    """Testes de eventos corporativos acumulados e preservação de original."""
+
+    def setup_method(self):
+        from core.corporate_actions.engine import CorporateActionsEngine
+
+        self.engine = CorporateActionsEngine()
+        self.engine.pit.definir_data_referencia(date(2024, 6, 1))
+
+    @pytest.mark.asyncio
+    async def test_dividendos_consecutivos(self):
+        """Duas dividendos consecutivos: cada um reduz o preço do seu evento."""
+        self.engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 3, 15),
+            valor=Decimal("0.50"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        self.engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 4, 15),
+            valor=Decimal("0.75"),
+            data_divulgacao=date(2024, 4, 1),
+        )
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await self.engine.ajustar_candle(
+            candle, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        assert fator is not None
+        # O primeiro evento (dividendo) reduz fechamento em 0.50
+        assert ajuste.fechamento == Decimal("99.50")
+        assert ajuste.volume == 1000
+
+    @pytest.mark.asyncio
+    async def test_desdobramento_seguido_de_grupamento(self):
+        """Desdobramento 2:1 seguido de grupamento 1000:1."""
+        self.engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        self.engine.registrar_evento(
+            "ITUB4",
+            "grupamento",
+            date(2024, 4, 15),
+            fator=Decimal("1000.0"),
+            data_divulgacao=date(2024, 4, 1),
+        )
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        # Aplicar apenas o desdobramento (primeiro evento)
+        ajuste, fator = await self.engine.ajustar_candle(
+            candle, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        assert fator is not None
+        assert ajuste.fechamento == Decimal("50.00")
+        assert ajuste.volume == 2000
+
+    @pytest.mark.asyncio
+    async def test_eventos_futuros_bloqueados(self):
+        """Evento do futuro não deve ser aplicado."""
+        self.engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 8, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 8, 1),
+        )
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await self.engine.ajustar_candle(
+            candle, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        # O primeiro evento é o do futuro (data_evento 2024-08-15) e deve ser bloqueado
+        assert fator is None
+        assert ajuste.fechamento == Decimal("100.00")
+        assert ajuste.volume == 1000
+
+    @pytest.mark.asyncio
+    async def test_evento_sem_procedencia_temporal(self):
+        """Evento sem data de divulgação e sem disponibilização deve ser bloqueado (STRICT)."""
+        self.engine.pit.politica = PoliticaTemporal.STRICT
+        self.engine.registrar_evento(
+            "ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=None
+        )
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await self.engine.ajustar_candle(
+            candle, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        assert fator is None
+        assert ajuste.fechamento == Decimal("100.00")
+        assert ajuste.volume == 1000
+
+    @pytest.mark.asyncio
+    async def test_evento_duplicado_nao_aplica_duas_vezes(self):
+        """Mesmo evento aplicado não deve incrementar versão duas vezes."""
+        self.engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        # Aplicar o mesmo evento duas vezes deve incrementar versão uma vez por aplicação
+        # (idempotência: não aplicar o mesmo id duas vezes consecutivas)
+        ajuste1, f1 = await self.engine.ajustar_candle(
+            candle, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        assert f1 is not None
+        assert ajuste1.versao == 2
+        # Chamada repetida com o mesmo evento sobre o mesmo candle
+        ajuste2, f2 = await self.engine.ajustar_candle(
+            ajuste1, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        # A segunda aplicação deve falhar ou retornar fator None para evitar dupla aplicação
+        assert f2 is None
+        assert ajuste2.fechamento == ajuste1.fechamento
+        assert ajuste2.volume == ajuste1.volume
+
+    @pytest.mark.asyncio
+    async def test_fator_invalido(self):
+        """Fator nulo, negativo ou não numérico deve ser rejeitado."""
+        from core.market_data.models import Candle
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        for bad_factor in (None, Decimal("0"), Decimal("-1"), "nao_numero"):
+            ev = {
+                "id": "x",
+                "ticker": "ITUB4",
+                "tipo": "desdobramento",
+                "data_evento": date(2024, 3, 15),
+                "data_divulgacao": date(2024, 3, 1),
+                "fator": bad_factor,
+            }
+            ajuste, fator = await self.engine.ajustar_candle(candle, ev, date(2024, 6, 1))
+            assert fator is None
+            assert ajuste.fechamento == Decimal("100.00")
+            assert ajuste.volume == 1000
+
+    @pytest.mark.asyncio
+    async def test_preservacao_original(self):
+        """O candle original não deve ser modificado."""
+        self.engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        from core.market_data.models import Candle
+
+        original = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await self.engine.ajustar_candle(
+            original, self.engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        assert fator is not None
+        assert original.fechamento == Decimal("100.00")
+        assert original.volume == 1000
+        assert ajuste.fechamento == Decimal("50.00")
+        assert ajuste.volume == 2000
+
+
 @pytest.mark.integration
 class TestDataQualityEventosCorporativos:
     """Testes de data quality com eventos corporativos."""

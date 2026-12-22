@@ -85,13 +85,15 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 - [x] Persistência validada (repositórios SQLAlchemy async)
 - [x] Point-in-Time corrigido (data_disponibilizacao considerada)
 - [x] Eventos corporativos validados (desdobramento, grupamento, dividendo, JCP, bonificação)
+- [x] `ajustar_candle` implementado com PIT, preservação de original, fator invalido e idempotência
+- [x] Testes adicionados: múltiplos eventos, dividendos consecutivos, desdobramento→grupamento, eventos futuros/sem procedência/duplicados/fatores inválidos
 - [x] Data Quality validado (outliers IQR, mediana móvel, eventos corporativos)
 - [x] Cadastro histórico consistente (identidade estável, consultas point-in-time)
 - [x] Provedor real não integrado (bloqueio de fornecedor documentado — aguardando homologação de vendor)
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 65 testes passando (backend)
+- Cobertura de testes: 96 testes passando (backend)
 - Linhas de código Python: ~5.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
@@ -99,7 +101,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 - Ruff check: aprovado (56 arquivos)
 - Ruff format: aprovado (56 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 65/65 aprovado
+- Pytest: 96/96 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado

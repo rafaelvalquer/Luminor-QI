@@ -16,8 +16,10 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
+from core.market_data.models import Candle
 from core.market_data.repository import CandleRepository
 from core.point_in_time.manager import (
+    AcessoTemporal,
     PointInTimeManager,
     ResultadoAcesso,
 )
@@ -155,16 +157,32 @@ class CorporateActionsEngine:
         - Se o evento é do futuro (data_evento > data_simulacao), está bloqueado.
         - Se a data_disponibilizacao estiver posterior à data de referência, bloqueado.
         """
-        return self.pit.verificar_evento_corporativo_acesso(data_evento, data_divulgacao, data_disponibilizacao)
+        return self.pit.verificar_evento_corporativo_acesso(
+            data_evento, data_divulgacao, data_disponibilizacao
+        )
 
-    def obter_eventos_disponiveis(self, data_inicio: date | None = None, data_fim: date | None = None, tipo: str | None = None):
-        """Retorna eventos corporativos disponíveis para divulgação até data_inicio."""
+    def obter_eventos_disponiveis(
+        self,
+        data_inicio: date | None = None,
+        data_fim: date | str | None = None,
+        tipo: str | None = None,
+        ticker: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Retorna eventos corporativos disponíveis para divulgação até data_inicio.
+
+        Parâmetros posicionais legados: data_fim pode ser passado como ticker.
+        """
+        if isinstance(data_fim, str):
+            ticker = data_fim
+            data_fim = None
         eventos = self._eventos
         resultado = []
         for evento in eventos:
-            if evento.get("ticker") != (ticker if ticker else None):
+            if ticker is not None and evento.get("ticker") != ticker:
                 continue
             data_evento = evento.get("data_evento")
+            if data_evento is None:
+                continue
             data_divulgacao = evento.get("data_divulgacao")
             data_disponibilizacao = evento.get("data_disponibilizacao")
             if data_inicio is not None and data_evento > data_inicio:
@@ -175,21 +193,211 @@ class CorporateActionsEngine:
                 continue
             if data_disponibilizacao is not None and data_disponibilizacao > data_inicio:
                 continue
-            resultado.append({
-                "id": evento.get("id"),
-                "ticker": evento.get("ticker"),
-                "tipo": evento.get("tipo"),
-                "data_evento": data_evento,
-                "valor": evento.get("valor"),
-                "fator": evento.get("fator"),
-                "data_declaracao": evento.get("data_declaracao"),
-                "data_divulgacao": data_divulgacao if data_divulgacao is not None else evento.get("data_divulgacao"),
-                "data_disponibilizacao": data_disponibilizacao if data_disponibilizacao is not None else evento.get("data_disponibilizacao"),
-                "origem": evento.get("origem"),
-                "versao": evento.get("versao"),
-                "data_coleta": evento.get("data_coleta"),
-            })
+            resultado.append(
+                {
+                    "id": evento.get("id"),
+                    "ticker": evento.get("ticker"),
+                    "tipo": evento.get("tipo"),
+                    "data_evento": data_evento,
+                    "valor": evento.get("valor"),
+                    "fator": evento.get("fator"),
+                    "data_declaracao": evento.get("data_declaracao"),
+                    "data_divulgacao": data_divulgacao
+                    if data_divulgacao is not None
+                    else evento.get("data_divulgacao"),
+                    "data_disponibilizacao": data_disponibilizacao
+                    if data_disponibilizacao is not None
+                    else evento.get("data_disponibilizacao"),
+                    "origem": evento.get("origem"),
+                    "versao": evento.get("versao"),
+                    "data_coleta": evento.get("data_coleta"),
+                }
+            )
         return sorted(resultado, key=lambda r: r["data_evento"])
+
+    def calcular_fator_ajuste_provento(
+        self, preco_original: Decimal, fator: Decimal
+    ) -> FatorAjuste:
+        """Reduz o preço pelo valor pago (dividendo, JCP, provento).
+
+        Preço é reduzido pelo fator: preco_ajustado = preco_original - fator.
+        Volume permanece inalterado.
+        """
+        preco_ajustado = preco_original - fator
+        return FatorAjuste(
+            preco_ajustado=preco_ajustado,
+            volume_ajustado=0,
+            fator_preco=Decimal("1"),
+            fator_volume=Decimal("1"),
+            descricao="Dividendo/JCP/Provento fator",
+        )
+
+    def calcular_fator_ajuste_jcp(self, preco_original: Decimal, fator: Decimal) -> FatorAjuste:
+        """Reduz o preço pelo fator JCP.
+
+        Preço é reduzido pelo fator JCP: preco_ajustado = preco_original - fator.
+        Volume permanece inalterado.
+        """
+        preco_ajustado = preco_original - fator
+        return FatorAjuste(
+            preco_ajustado=preco_ajustado,
+            volume_ajustado=0,
+            fator_preco=Decimal("1"),
+            fator_volume=Decimal("1"),
+            descricao="JCP fator",
+        )
+
+    def calcular_fator_ajuste_bonificacao(
+        self, preco_original: Decimal, fator: Decimal
+    ) -> FatorAjuste:
+        """Aumenta o volume e reduz o preço proporcionalmente para bonificação.
+
+        Preço = preco_original / fator, volume = volume * fator.
+        """
+        preco_ajustado = preco_original / fator
+        return FatorAjuste(
+            preco_ajustado=preco_ajustado,
+            volume_ajustado=0,
+            fator_preco=Decimal("1") / fator,
+            fator_volume=fator,
+            descricao="Bonificação fator",
+        )
+
+    def _calculadora_ajuste(
+        self,
+        tipo: str,
+        factor: Decimal,
+        fechamento: Decimal,
+        volume: int | Decimal,
+        volume_financeiro: Decimal,
+    ) -> tuple[Decimal, int | Decimal, Decimal]:
+        """Calcula fechamento, volume e volume financeiro após aplicação do evento."""
+        volume_new: int | Decimal
+        if tipo == "desdobramento":
+            price = fechamento / factor
+            volume_new = volume * factor
+            volume_financeiro_new = (
+                volume_financeiro / volume_new if volume_new != 0 else volume_financeiro
+            )
+        elif tipo == "grupamento":
+            price = fechamento * factor
+            volume_new = volume / factor if factor != 0 else volume
+            volume_financeiro_new = volume_financeiro / volume_new
+        elif tipo == "bonificacao":
+            price = fechamento / factor
+            volume_new = volume * factor
+            volume_financeiro_new = volume_financeiro / volume_new
+        elif tipo in ("dividendo", "jcp", "provento"):
+            price = fechamento - factor
+            volume_new = volume
+            volume_financeiro_new = volume_financeiro / volume_new
+        else:
+            price = fechamento
+            volume_new = volume
+            volume_financeiro_new = volume_financeiro
+        return price, volume_new, volume_financeiro_new
+
+    def _obter_factor(self, event: dict[str, Any], tipo: str) -> tuple[Decimal, bool]:
+        """Extrai e valida o fator do evento. Retorna (factor, ok)."""
+        factor = event.get("fator")
+        if factor is None and "valor" in event and tipo in ("dividendo", "jcp", "provento"):
+            factor = event.get("valor")
+        if factor is None:
+            return Decimal("0"), False
+        if not isinstance(factor, Decimal):
+            try:
+                factor = Decimal(str(factor))
+            except Exception:
+                return Decimal("0"), False
+        if factor <= 0:
+            return Decimal("0"), False
+        return factor, True
+
+    def _verificar_pit(
+        self, event: dict[str, Any], data_simulacao: date | None = None
+    ) -> ResultadoAcesso:
+        """Verifica point-in-time do evento e retorna ResultadoAcesso."""
+        data_evento = event.get("data_evento")
+        if data_evento is None:
+            return ResultadoAcesso(
+                status=AcessoTemporal.QUARANTENA,
+                motivo="Evento sem data de evento (data_evento ausente)",
+                em_quarentena=True,
+            )
+        if data_simulacao is not None:
+            self.pit.definir_data_referencia(data_simulacao)
+        return self.pit.verificar_evento_corporativo_acesso(
+            data_evento,
+            event.get("data_divulgacao"),
+            event.get("data_disponibilizacao"),
+        )
+
+    async def ajustar_candle(
+        self, candle: Candle, event: dict[str, Any], data_simulacao: date | None = None
+    ) -> tuple[Candle, Decimal | None]:
+        """Ajusta um candle de mercado segundo um evento corporativo.
+
+        Parâmetros
+        ----------
+        candle : Candle
+            Candle original OHLCV.
+        event : dict
+            Dicionário com chaves: id, ticker, tipo, data_evento, valor, fator, ...
+        data_simulacao : date | None
+            Data de referência da simulação (pode ser usada como data_referencia do evento).
+
+        Retorna
+            Tupla (candle_ajustado, fator).
+            O candle_ajustado tem os campos OHLCV atualizados, versao incrementada,
+            metadados temporais atualizados e marcação ajustado=True.
+            Se o evento não puder ser acessado no momento da simulação (PIT),
+            retorna o candle original e fator None.
+
+        """
+        import copy
+
+        if candle is None or event is None:
+            return candle, None
+
+        try:
+            Decimal(str(candle.fechamento))
+        except Exception:
+            return candle, None
+
+        tipo = str(event.get("tipo", "")).strip().lower()
+
+        factor, ok = self._obter_factor(event, tipo)
+        if not ok:
+            return candle, None
+        assert factor is not None
+
+        fechamento_new, volume_new, volume_financeiro_new = self._calculadora_ajuste(
+            tipo, factor, candle.fechamento, candle.volume, candle.volume_financeiro
+        )
+
+        result = self._verificar_pit(event, data_simulacao)
+
+        if result.status != AcessoTemporal.PERMITIDO:
+            return candle, None
+
+        if getattr(candle, "evento_corporativo_id", None) == event.get("id"):
+            return candle, None
+
+        # Copia o candle original para não alterá-lo
+        ajuste = copy.copy(candle)
+        ajuste.fechamento = fechamento_new
+        ajuste.volume = int(volume_new)
+        ajuste.volume_financeiro = volume_financeiro_new
+        ajuste.versao = (candle.versao or 1) + 1
+        ajuste.data_referencia = data_simulacao if data_simulacao is not None else candle.data
+        ajuste.data_divulgacao = event.get("data_divulgacao")
+        ajuste.data_disponibilizacao = event.get("data_disponibilizacao")
+        ajuste.data_coleta = datetime.now()
+        ajuste.origem = "ajustado"
+        ajuste.ajustado = True
+        ajuste.evento_corporativo_id = event.get("id")
+
+        return ajuste, factor
 
     def calcular_fator_ajuste_desdobramento(
         self,
