@@ -111,10 +111,10 @@
 - [x] Teste de integração purged CV + backtest
 
 ### P9 — Knowledge Engine
-- [ ] Teste de registro de estratégias (identificação, versão, parâmetros, regras)
-- [ ] Teste de base de conhecimento
-- [ ] Teste de versionamento de estratégias
-- [ ] Teste de rastreabilidade completa
+- [x] Teste de registro de estratégias (identificação, versão, parâmetros, regras)
+- [x] Teste de base de conhecimento
+- [x] Teste de versionamento de estratégias
+- [x] Teste de rastreabilidade completa
 
 ### P10 — Probability Engine
 - [ ] Teste de probabilidade de valorização/desvalorização

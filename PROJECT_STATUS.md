@@ -23,7 +23,7 @@
 | P6 | Especialização por Ação e Setor | Pendente | — | — | Especialização demonstra ganho real sobre modelos globais e setoriais |
 | P7 | Backtesting Engine | Concluída | 2026-12-22 | 2026-12-22 | Resultados consistentes com regras de execução e custos aplicáveis (implementado em P4) |
 | P8 | Validação Estatística | Concluída | 2026-12-22 | 2026-12-22 | Evidências de vantagem estatística persistente, líquida de custos |
-| P9 | Knowledge Engine | Pendente | — | — | Rastreabilidade completa de todo conhecimento utilizado |
+| P9 | Knowledge Engine | Concluída | 2026-12-22 | 2026-12-22 | Registro, versionamento e rastreabilidade completa de estratégias validadas |
 | P10 | Probability Engine | Pendente | — | — | Probabilidades calibradas e testadas fora da amostra |
 | P11 | Portfolio Optimization Engine | Pendente | — | — | Comparação positiva e robusta contra carteiras de referência |
 | P12 | Live Market Data Engine | Pendente | — | — | Recebimento confiável e atualização consistente |
@@ -95,22 +95,21 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 200 testes passando (backend)
+- Cobertura de testes: 213 testes passando (backend)
 - Linhas de código Python: ~6.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 10 de 19 (P0, P1, P2, P3, P4-Backtest, P4-Regime, P5, P6-DataIngestion, P7, P8 concluídas; P6-Especializacao, P9-P19 pendentes)
-- Ruff check: aprovado (56 arquivos)
-- Ruff format: aprovado (56 arquivos)
+- Fases concluídas: 11 de 19 (P0, P1, P2, P3, P4-Backtest, P4-Regime, P5, P6-DataIngestion, P7, P8, P9 concluídas; P6-Especializacao, P10-P19 pendentes)
+- Ruff check: aprovado (59 arquivos)
+- Ruff format: aprovado (59 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 200/200 aprovado
+- Pytest: 213/213 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado
 
 ## Próximos Passos Imediatos
 
-1. Fase P9 — Knowledge Engine (base de conhecimento de estratégias validadas)
-2. Fase P10 — Probability Engine (probabilidades calibradas fora da amostra)
-3. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
-4. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)
+1. Fase P10 — Probability Engine (probabilidades calibradas fora da amostra)
+2. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
+3. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)
