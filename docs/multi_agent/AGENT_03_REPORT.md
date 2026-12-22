@@ -5,8 +5,12 @@
 - CLI de importação, manifests, checksums, incremental, quarentena, Parquet.
 
 ## Estado
-- Aguardando definição de diretórios e contratos de ETL.
-- Nenhum download iniciado (licenciamento/autorização pendente).
+- Implementado: manifestos, SHA-256, CSV sintético determinístico, `importar_candles_sinteticos`, CLI `sintetico`.
+- Testes: 3 passando (determinismo, CSV, manifesto/hash).
+
+## Pendências
+- Download autorizado de COTAHIST/DFP/ITR/FRE/SGS/SIDRA.
+- Adaptadores por provedor, incremental, quarentena, Parquet, PostgreSQL.
 
 ## Pendências
 - Estrutura `integrations/market_data_providers` e `integrations/economic_data`.
