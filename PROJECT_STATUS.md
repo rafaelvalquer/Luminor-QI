@@ -18,7 +18,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P1 | Market Data Engine | TESTADO | Provedores, repositórios, PIT, corporate actions, data quality |
 | P2 | Historical Market Replay Engine | TESTADO | Replay determinístico, checkpoint/retomada, PIT, cenários adversos |
 | P3 | Technical Analysis Engine | TESTADO | 18 indicadores implementados e testados |
-| P4 | Backtesting & Strategy Discovery | TESTADO | BacktestEngine corrigido (contabilidade, defasagem t+1, gap, reconciliação); Discovery com Optuna integrado |
+| P4 | Backtesting & Strategy Discovery | TESTADO | BacktestEngine corrigido (contabilidade sem duplicidade, defasagem t+1, stop com gap, reconciliação, MDD com capital inicial, CAGR real); Discovery com Optuna integrado |
+| P4 (Regime) | Market Regime Engine | TESTADO | Volatilidade em log-retornos (scale-invariant), janela móvel com z-score de janela, confiança ajustada por amostra efetiva, timestamps; invariância por prefixo (futuro não altera passado) |
 | P5 | Strategy Discovery Engine | TESTADO | Descoberta SMA via Optuna + BacktestEngine oficial |
 | P6 | Data Ingestion Engine | TESTADO | Parser COTAHIST (layout oficial corrigido), manifestos/hashes, pipeline RAW→VALIDATED→NORMALIZED→CURATED, CLI |
 | P7 | Backtesting Engine | TESTADO | Implementado/consolidado em P4 (execução, custos, métricas) |
@@ -84,7 +85,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 253/253 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 257/257 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 0 de 72 (pendente dados reais)
@@ -99,4 +100,4 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 ## Próximos Passos Imediatos
 
 1. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
-2. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)
+2. Ciclo 2 adicional: homologação de Corporate Actions (volume financeiro preservado, multiplicativo, OHLC) e Replay com estratégia de estado (equivalência contínua vs retomada)
