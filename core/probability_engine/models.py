@@ -40,18 +40,30 @@ class EstatisticasRetorno:
 
 @dataclass
 class ProbabilidadeAlvoStop:
-    """Probabilidade de atingir alvo ou stop em um horizonte."""
+    """Probabilidade de atingir alvo ou stop em um horizonte (primeira passagem).
+
+    Para operação comprada: se o stop for atingido primeiro, encerra; se o alvo
+    for atingido primeiro, encerra; se nenhum, encerra por horizonte. As três
+    probabilidades são mutuamente exclusivas e somam 1.
+    """
 
     ativo: str
     horizonte_dias: int
     preco_atual: float
     alvo: float | None = None
     stop: float | None = None
-    prob_atingir_alvo: float = 0.0  # P(preço >= alvo no horizonte)
-    prob_atingir_stop: float = 0.0  # P(preço <= stop no horizonte)
-    prob_ninghum: float = 0.0  # P(não atinge nem alvo nem stop)
+    prob_atingir_alvo: float = 0.0  # P(alvo antes do stop e antes do fim) — primeira passagem
+    prob_atingir_stop: float = 0.0  # P(stop antes do alvo e antes do fim)
+    prob_ninghum: float = 0.0  # P(nenhuma barreira no horizonte)
     metodo: str = "monte_carlo"
     n_simulacoes: int = 0
+    # Intervalos de confiança 95% (Wald) para cada probabilidade
+    ic_alvo: tuple[float, float] | None = None
+    ic_stop: tuple[float, float] | None = None
+    ic_ninghum: tuple[float, float] | None = None
+    # Probabilidades de "toque em qualquer momento" (não exclusivas), para referência
+    prob_toque_alvo_qualquer: float | None = None
+    prob_toque_stop_qualquer: float | None = None
 
 
 @dataclass

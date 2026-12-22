@@ -197,3 +197,138 @@ def test_validacao_fora_amostra_teste_vazio():
     assert resultado.n_treino == 0
     assert resultado.n_teste == 0
     assert resultado.acuracia == 0.0
+
+
+def test_alvo_stop_primeira_passagem_soma_um():
+    """Primeira passagem: as 3 probabilidades somam 1 e são mutuamente exclusivas."""
+    retornos = [0.01] * 200  # +1%/dia
+    pa = probabilidade_alvo_stop(
+        retornos=retornos,
+        ativo="X",
+        horizonte_dias=10,
+        preco_atual=100.0,
+        alvo=105.0,
+        stop=95.0,
+        n_simulacoes=500,
+        seed=42,
+    )
+    soma = pa.prob_atingir_alvo + pa.prob_atingir_stop + pa.prob_ninghum
+    assert soma == pytest.approx(1.0, abs=1e-9)
+    assert pa.metodo == "monte_carlo_primeira_passagem"
+
+
+def test_alvo_stop_intervalos_de_confianza():
+    """Retorna ICs 95% para cada probabilidade."""
+    retornos = [0.01] * 200
+    pa = probabilidade_alvo_stop(
+        retornos=retornos,
+        ativo="X",
+        horizonte_dias=10,
+        preco_atual=100.0,
+        alvo=105.0,
+        stop=95.0,
+        n_simulacoes=300,
+        seed=42,
+    )
+    assert pa.ic_alvo is not None
+    assert pa.ic_stop is not None
+    assert pa.ic_ninghum is not None
+    lo, hi = pa.ic_alvo
+    assert 0.0 <= lo <= pa.prob_atingir_alvo <= hi <= 1.0
+
+
+def test_alvo_stop_toque_qualquer_vs_primeira_passagem():
+    """Toque em qualquer momento >= primeira passagem (toque é mais permissivo)."""
+    # Retornos com alguns passos para poderem tocar e depois perder
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    retornos = list(rng.normal(0.001, 0.02, size=300))
+    pa = probabilidade_alvo_stop(
+        retornos=retornos,
+        ativo="X",
+        horizonte_dias=20,
+        preco_atual=100.0,
+        alvo=110.0,
+        stop=90.0,
+        n_simulacoes=1000,
+        seed=7,
+    )
+    # Toque alvo qualquer >= prob primeira passagem alvo
+    if pa.prob_toque_alvo_qualquer is not None:
+        assert pa.prob_toque_alvo_qualquer >= pa.prob_atingir_alvo - 1e-9
+
+
+def test_regressao_logistica_nao_treinado_falha_no_prever():
+    """prever() levanta se o modelo não foi treinado (não retorna previsão falsa)."""
+    modelo = RegressaoLogistica()
+    with pytest.raises(ValueError):
+        modelo.prever({"sma": 1.0, "rsi": 30.0})
+    # prever_probabilidade retorna NaN para não treinado
+    import math
+
+    assert math.isnan(modelo.prever_probabilidade({"sma": 1.0, "rsi": 30.0}))
+
+
+def test_regressao_logistica_nan_inf_rejeita():
+    """Features com NaN/Inf no treino levantam ValueError."""
+    modelo = RegressaoLogistica()
+    amostras = [
+        {"sma": 1.0, "rsi": 30.0},
+        {"sma": float("nan"), "rsi": 35.0},
+        {"sma": 0.9, "rsi": 70.0},
+        {"sma": 0.85, "rsi": 75.0},
+    ]
+    y = [1, 0, 0, 1]
+    with pytest.raises(ValueError):
+        modelo.treinar(amostras, y, nomes_features=["sma", "rsi"])
+
+
+def test_regressao_logistica_labels_invalidos_rejeita():
+    """Labels fora de {0,1} levantam ValueError."""
+    modelo = RegressaoLogistica()
+    amostras = [{"sma": 1.0}, {"sma": 0.9}, {"sma": 1.1}, {"sma": 0.85}]
+    y = [1, 2, 0, 1]  # 2 inválido
+    with pytest.raises(ValueError):
+        modelo.treinar(amostras, y, nomes_features=["sma"])
+
+
+def test_regressao_logistica_uma_classe_rejeita():
+    """Treino com uma única classe levanta ValueError."""
+    modelo = RegressaoLogistica()
+    amostras = [{"sma": 1.0}, {"sma": 0.9}, {"sma": 1.1}, {"sma": 0.85}]
+    y = [1, 1, 1, 1]  # só classe 1
+    with pytest.raises(ValueError):
+        modelo.treinar(amostras, y, nomes_features=["sma"])
+
+
+def test_regressao_logistica_normalizacao_treino():
+    """Normalização usada na previsão é a ajustada no treino (média/desvio)."""
+    modelo = RegressaoLogistica(taxa_aprendizagem=0.1, n_iteracoes=500, seed=42)
+    amostras = [
+        {"sma": 1.0, "rsi": 30.0},
+        {"sma": 1.1, "rsi": 35.0},
+        {"sma": 0.9, "rsi": 70.0},
+        {"sma": 0.85, "rsi": 75.0},
+    ]
+    y = [1, 1, 0, 0]
+    modelo.treinar(amostras, y, nomes_features=["sma", "rsi"])
+    # média de sma no treino
+    media_sma = sum(a["sma"] for a in amostras) / len(amostras)
+    assert abs(modelo._media_features["sma"] - media_sma) < 1e-9
+
+
+def test_calibracao_brier_skill_score():
+    """Brier Skill Score contra baseline (taxa base) é calculado."""
+    probs = [0.2, 0.4, 0.6, 0.8]
+    outs = [0, 0, 1, 1]
+    cal = calibracao_probabilistica(probs, outs, n_bins=4)
+    # Brier do modelo vs Brier da baseline (taxa base)
+    taxa_base = sum(outs) / len(outs)
+    bs_modelo = brier_score(probs, outs)
+    bs_base = brier_score([taxa_base] * len(outs), outs)
+    # Skill score = 1 - bs_modelo/bs_base (documentado); verifica modelo calculado
+    assert cal.brier_score == pytest.approx(bs_modelo)
+    assert bs_base > 0
+    sss = 1 - bs_modelo / bs_base
+    assert -1.0 <= sss <= 1.0

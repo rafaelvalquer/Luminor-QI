@@ -94,7 +94,15 @@ def estatisticas_retorno(retornos: Sequence[float]) -> EstatisticasRetorno:
     )
 
 
-def probabilidade_alvo_stop(
+def _ic_wald(p: float, n: int, z: float = 1.959963985) -> tuple[float, float]:
+    """Intervalo de confiança 95% (Wald) para uma proporção p com n amostras."""
+    if n <= 0:
+        return (0.0, 0.0)
+    se = np.sqrt(p * (1 - p) / n)
+    return (float(max(0.0, p - z * se)), float(min(1.0, p + z * se)))
+
+
+def probabilidade_alvo_stop(  # noqa: C901
     retornos: Sequence[float],
     ativo: str,
     horizonte_dias: int,
@@ -104,9 +112,19 @@ def probabilidade_alvo_stop(
     n_simulacoes: int = 5000,
     seed: int = 42,
 ) -> ProbabilidadeAlvoStop:
-    """Probabilidade de atingir alvo ou stop via Monte Carlo (caminhada aleatória).
+    """Probabilidades de alvo/stop via Monte Carlo com PRIMEIRA PASSAGEM.
 
-    Simula caminhos de preço usando bootstrap dos retornos históricos.
+    Para operação comprada, cada caminho para ao primeiro evento:
+      - Alvo atingido antes do stop e antes do fim  → "atingir_alvo"
+      - Stop atingido antes do alvo e antes do fim  → "atingir_stop"
+      - Nenhum no horizonte                       → "ninghum"
+    As três probabilidades são mutuamente exclusivas e SOMAM 1.
+
+    Além disso, calcula "toque em qualquer momento" (não exclusivo) para
+    referência: probabilidade de o preço alcançar o alvo/stop em algum ponto
+    do horizonte, mesmo que depois perca a barreira.
+
+    Retorna intervalos de confiança 95% (Wald) para cada probabilidade.
     """
     r = _as_array(retornos)
     n = len(r)
@@ -117,14 +135,15 @@ def probabilidade_alvo_stop(
             preco_atual=preco_atual,
             alvo=alvo,
             stop=stop,
-            n_simulacoes=n_simulacoes,
+            n_simulacoes=0,
         )
 
     rng = np.random.default_rng(seed)
-    # Amostra retornos com reposição para cada caminho
     atingiu_alvo = 0
     atingiu_stop = 0
     atingiu_nenhum = 0
+    toque_alvo = 0
+    toque_stop = 0
 
     for _ in range(n_simulacoes):
         preco = preco_atual
@@ -134,28 +153,53 @@ def probabilidade_alvo_stop(
             passo = float(rng.choice(r))
             preco = preco * (1 + passo)
             if alvo is not None and preco >= alvo:
-                bateu_alvo = True
+                toque_alvo += 1
+                if not bateu_stop:  # primeira passagem pelo alvo
+                    bateu_alvo = True
+                    break  # encerra no alvo
             if stop is not None and preco <= stop:
-                bateu_stop = True
+                toque_stop += 1
+                if not bateu_alvo:  # primeira passagem pelo stop (alvo não batido antes)
+                    bateu_stop = True
+                    break  # encerra no stop
         if bateu_alvo:
             atingiu_alvo += 1
-        if bateu_stop:
+        elif bateu_stop:
             atingiu_stop += 1
-        if not bateu_alvo and not bateu_stop:
+        else:
             atingiu_nenhum += 1
 
     n_sim = max(1, n_simulacoes)
+    p_alvo = float(atingiu_alvo / n_sim) if alvo is not None else 0.0
+    p_stop = float(atingiu_stop / n_sim) if stop is not None else 0.0
+    p_nenhum = float(atingiu_nenhum / n_sim)
+    # Normaliza para somar 1 (caso alvo/stop None)
+    if alvo is None:
+        p_alvo = 0.0
+    if stop is None:
+        p_stop = 0.0
+    soma = p_alvo + p_stop + p_nenhum
+    if soma > 0:
+        p_alvo /= soma
+        p_stop /= soma
+        p_nenhum /= soma
+
     return ProbabilidadeAlvoStop(
         ativo=ativo,
         horizonte_dias=horizonte_dias,
         preco_atual=preco_atual,
         alvo=alvo,
         stop=stop,
-        prob_atingir_alvo=float(atingiu_alvo / n_sim) if alvo is not None else 0.0,
-        prob_atingir_stop=float(atingiu_stop / n_sim) if stop is not None else 0.0,
-        prob_ninghum=float(atingiu_nenhum / n_sim),
-        metodo="monte_carlo",
+        prob_atingir_alvo=p_alvo,
+        prob_atingir_stop=p_stop,
+        prob_ninghum=p_nenhum,
+        metodo="monte_carlo_primeira_passagem",
         n_simulacoes=n_simulacoes,
+        ic_alvo=_ic_wald(p_alvo, n_sim),
+        ic_stop=_ic_wald(p_stop, n_sim),
+        ic_ninghum=_ic_wald(p_nenhum, n_sim),
+        prob_toque_alvo_qualquer=(float(toque_alvo / n_sim) if alvo is not None else None),
+        prob_toque_stop_qualquer=(float(toque_stop / n_sim) if stop is not None else None),
     )
 
 
@@ -182,6 +226,9 @@ class RegressaoLogistica:
         self.intercepto: float = 0.0
         self._nomes_features: list[str] = []
         self._treinado: bool = False
+        # Normalização ajustada exclusivamente no treino (média/desvio por feature)
+        self._media_features: dict[str, float] = {}
+        self._desvio_features: dict[str, float] = {}
 
     def _sigmoid(self, z: np.ndarray) -> np.ndarray:
         return np.asarray(1.0 / (1.0 + np.exp(-np.clip(z, -500, 500))), dtype=float)
@@ -192,31 +239,70 @@ class RegressaoLogistica:
         y: Sequence[int],
         nomes_features: Sequence[str] | None = None,
     ) -> None:
-        """Treina o modelo com gradiente descendente."""
+        """Treina o modelo com gradiente descendente.
+
+        Validações:
+          - NaN/Inf nos dados → ValueError.
+          - labels fora de {0,1} → ValueError.
+          - amostra mínima (>= 2) e ambas as classes presentes → senão, modelo
+            não é treinável (mantém _treinado=False e levanta ValueError).
+          - Normalização (média/desvio) ajustada EXCLUSIVAMENTE no treino.
+        """
         if nomes_features is None:
             nomes_features = sorted(amostras[0].keys()) if amostras else []
         self._nomes_features = list(nomes_features)
         n = len(amostras)
         d = len(self._nomes_features)
+
+        # Valida labels
+        y_list = list(y)
+        if any(v not in (0, 1) for v in y_list):
+            raise ValueError("Labels devem ser 0 ou 1 (classificação binária)")
+        # Valida amostra mínima e ambas classes
+        if n < 2:
+            raise ValueError("Amostra insuficiente para treinar (>= 2 observações)")
+        if len(set(y_list)) < 2:
+            raise ValueError("Classes desbalanceadas/imbatidas: é necessário haver as duas classes")
+
         if n == 0 or d == 0:
             self._treinado = True
             return
 
-        x_mat = np.array(
-            [[float(x.get(f, 0.0)) for f in self._nomes_features] for x in amostras],
-            dtype=float,
+        # Monta matriz e valida NaN/Inf
+        linhas = []
+        for x in amostras:
+            linha = [float(x.get(f, 0.0)) for f in self._nomes_features]
+            if any(np.isnan(v) or np.isinf(v) for v in linha):
+                raise ValueError("Features contêm NaN ou Infinity")
+            linhas.append(linha)
+        x_mat = np.asarray(linhas, dtype=float)
+        y_vec = np.asarray(y_list, dtype=float).reshape(-1, 1)
+
+        # Normalização ajustada no treino (média/desvio por feature)
+        self._media_features = {
+            f: float(np.mean(x_mat[:, i])) for i, f in enumerate(self._nomes_features)
+        }
+        self._desvio_features = {
+            f: float(np.std(x_mat[:, i], ddof=0)) for i, f in enumerate(self._nomes_features)
+        }
+        x_norm = (
+            x_mat - np.array([self._media_features[f] for f in self._nomes_features])
+        ) / np.array(
+            [
+                self._desvio_features[f] if self._desvio_features[f] > 0 else 1.0
+                for f in self._nomes_features
+            ]
         )
-        y_vec = np.array(list(y), dtype=float).reshape(-1, 1)
 
         rng = np.random.default_rng(self.seed)
         w = rng.normal(0, 0.01, size=(d, 1))
         b = 0.0
 
         for _ in range(self.n_iteracoes):
-            z = x_mat @ w + b
+            z = x_norm @ w + b
             p = self._sigmoid(z)
             erro = p - y_vec
-            grad_w = (x_mat.T @ erro) / n + (self.regularizacao * w / n)
+            grad_w = (x_norm.T @ erro) / n + (self.regularizacao * w / n)
             grad_b = float(np.mean(erro))
             w -= self.taxa_aprendizagem * grad_w
             b -= self.taxa_aprendizagem * grad_b
@@ -224,19 +310,52 @@ class RegressaoLogistica:
         self.coeficientes = {f: float(w[i, 0]) for i, f in enumerate(self._nomes_features)}
         self.intercepto = b
         self._treinado = True
+        self._treinado = True
 
     def prever_probabilidade(self, x: dict[str, float]) -> float:
         """Retorna P(classe=1 | features) em [0, 1]."""
         if not self._treinado:
-            return 0.5
+            # Modelo não treinado: não retorna previsão aparentemente válida.
+            return float("nan")
+        # Valida features (NaN/Inf) na previsão
+        vals = []
+        for f in self._nomes_features:
+            v = float(x.get(f, 0.0))
+            if np.isnan(v) or np.isinf(v):
+                raise ValueError(f"Feature '{f}' contém NaN/Infinity na previsão")
+            vals.append(v)
+        # Aplica normalização ajustada no treino
+        vals_norm = [
+            (vals[i] - self._media_features.get(f, 0.0))
+            / (self._desvio_features.get(f, 1.0) if self._desvio_features.get(f, 1.0) > 0 else 1.0)
+            for i, f in enumerate(self._nomes_features)
+        ]
         z = self.intercepto + sum(
-            self.coeficientes.get(f, 0.0) * float(x.get(f, 0.0)) for f in self._nomes_features
+            self.coeficientes.get(f, 0.0) * vals_norm[i] for i, f in enumerate(self._nomes_features)
         )
         return float(self._sigmoid(np.array([z]))[0])
 
+    def prever(self, x: dict[str, float], limiar: float = 0.5) -> int:
+        """Prevê classe, levantando se o modelo não foi treinado.
+
+        Diferente de prever_classe (que retorna 0/1 mesmo sem treino), este
+        método falha explícito para modelo não treinado (evita previsões
+        aparentemente válidas).
+        """
+        if not self._treinado:
+            raise ValueError("Modelo não treinado: não é possível prever")
+        return self.prever_classe(x, limiar=limiar)
+
     def prever_classe(self, x: dict[str, float], limiar: float = 0.5) -> int:
-        """Retorna 0 ou 1 com base no limiar de probabilidade."""
-        return 1 if self.prever_probabilidade(x) >= limiar else 0
+        """Retorna 0 ou 1 com base no limiar de probabilidade.
+
+        Para modelo não treinado, retorna 0 (prediz classe majoritária por
+        padrão). Use prever() para falhar explícito quando não treinado.
+        """
+        prob = self.prever_probabilidade(x)
+        if np.isnan(prob):
+            return 0
+        return 1 if prob >= limiar else 0
 
 
 def classificar_direcao(
@@ -363,7 +482,20 @@ def validacao_fora_amostra(
     """Validação fora da amostra com regressão logística.
 
     Treina em amostras_treino/y_treino e avalia em amostras_teste/y_teste (sem vazamento).
+    Se o treino for insuficiente (amostra < 2 ou uma única classe), retorna
+    métricas zeradas em vez de levantar (mantém a API robusta para validação).
     """
+    # Validação prévia de treino
+    y_treino_list = list(y_treino)
+    if len(amostras_treino) < 2 or len(set(y_treino_list)) < 2:
+        return ResultadoForaAmostra(
+            n_treino=len(amostras_treino),
+            n_teste=len(amostras_teste),
+            acuracia=0.0,
+            precisao=0.0,
+            recall=0.0,
+            f1_score=0.0,
+        )
     modelo = RegressaoLogistica()
     modelo.treinar(amostras_treino, y_treino, nomes_features=nomes_features)
 

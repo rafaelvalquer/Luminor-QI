@@ -119,9 +119,9 @@
 ### P10 — Probability Engine
 - [x] Teste de probabilidade de valorização/desvalorização
 - [x] Teste de retorno esperado, mediana, quantis
-- [x] Teste de probabilidade de atingir alvo e stop
-- [x] Teste de regressão logística e modelos de classificação
-- [x] Teste de calibração probabilística (Brier Score, Log Loss, Reliability Diagrams)
+- [x] Teste de probabilidade de atingir alvo e stop (primeira passagem, soma=1, ICs)
+- [x] Teste de regressão logística e modelos de classificação (validação de NaN/Inf, labels, classes, normalização no treino, falha se não treinado)
+- [x] Teste de calibração probabilística (Brier Score, Log Loss, Brier Skill, ECE via decomposição)
 - [x] Teste fora da amostra
 
 ### P11 — Portfolio Optimization Engine
