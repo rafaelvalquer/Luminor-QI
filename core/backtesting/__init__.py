@@ -1,3 +1,5 @@
-"""Módulo Backtesting Engine."""
+"""Módulo Backtesting (P7)."""
 
-__all__ = []
+from core.backtesting.engine import BacktestEngine, BacktestResult, Trade
+
+__all__ = ["BacktestEngine", "BacktestResult", "Trade"]
