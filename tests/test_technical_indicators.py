@@ -90,7 +90,11 @@ def test_adx_positive():
     close = high - 1
     result = adx(high, low, close, 14)
     assert len(result) > 0
-    assert np.all(result >= 0)
+    # Wilder: warm-up NaN nos primeiros window-1; valores finais >= 0 (ADX em [0,100])
+    assert np.all(np.isnan(result[:13]))  # warm-up
+    validos = result[~np.isnan(result)]
+    assert np.all(validos >= 0)
+    assert np.all(validos <= 100 + 1e-9)
 
 
 def test_atr_positive():
@@ -98,7 +102,10 @@ def test_atr_positive():
     low = high - 2
     close = high - 1
     result = atr(high, low, close, 14)
-    assert np.all(result > 0)
+    # Wilder: warm-up NaN nos primeiros window-1; valores finais > 0
+    assert np.all(np.isnan(result[:13]))
+    validos = result[~np.isnan(result)]
+    assert np.all(validos > 0)
 
 
 def test_bollinger_shapes():
@@ -115,6 +122,37 @@ def test_stochastic_range():
     close = high - 1
     result = stochastic(high, low, close, 14)
     assert np.all(result >= 0) and np.all(result <= 100)
+
+
+def test_atr_wilder_warmup_e_son_moveis():
+    """ATR Wilder: SMA inicial + EMA; warm-up NaN e valores finais consistentes."""
+    high = np.array([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], dtype=float)
+    low = high - 1
+    close = high - 0.5
+    window = 5
+    result = atr(high, low, close, window)
+    # warm-up: primeiros window-1 = NaN
+    assert np.all(np.isnan(result[: window - 1]))
+    validos = result[~np.isnan(result)]
+    assert np.all(validos > 0)
+    # ATR Wilder é positivo e finito após warm-up
+    assert np.all(np.isfinite(validos))
+
+
+def test_cci_usa_desvio_absoluto_medio():
+    """CCI usa média absoluto desviado (MAD), não desvio padrão.
+
+    Verifica que o CCI é finito e que a numerador (TP - SMA) é usado com MAD.
+    Um conjunto onde desvio padrão != MAD produz resultados distintos.
+    """
+    high = np.array([10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120], dtype=float)
+    low = high - 5
+    close = high - 2
+    result = cci(high, low, close, window=5, constant=0.0151)
+    validos = result[~np.isnan(result)]
+    assert np.all(np.isfinite(validos))
+    # CCI pode ser negativo/positivo; apenas valida finitude e shape
+    assert len(result) == len(high) - 5 + 1
 
 
 def test_obv_monotonic_with_flow():

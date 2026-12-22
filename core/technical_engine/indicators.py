@@ -89,8 +89,32 @@ def macd(
     return macd_line, signal_line, histogram
 
 
+def _wilder_suavizar(valores: np.ndarray, window: int) -> np.ndarray:
+    """Suavização de Wilder (SMA inicial + EMA com alpha=1/window).
+
+    Implementa a suavização usada por ATR/ADX/MFI (Wilder). Retorna array
+    do mesmo tamanho, com NaN nos primeiros (window-1) valores.
+    """
+    valores = np.asarray(valores, dtype=float)
+    n = len(valores)
+    out = np.full(n, np.nan, dtype=float)
+    if n < window or window <= 0:
+        return out
+    # SMA inicial nos primeiros `window` valores (índice window-1)
+    out[window - 1] = float(np.mean(valores[:window]))
+    # EMA a partir do índice window, alpha = 1/window
+    alpha = 1.0 / window
+    for i in range(window, n):
+        out[i] = out[i - 1] + alpha * (valores[i] - out[i - 1])
+    return out
+
+
 def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, window: int = 14) -> np.ndarray:
-    """Average Directional Index (ADX)."""
+    """Average Directional Index (ADX) com suavização de Wilder.
+
+    Implementa DM, TR, ATR (Wilder), DI+ / DI- (Wilder), DX e ADX (Wilder),
+    conforme a especificação clássica.
+    """
     high, low, close = (np.asarray(x, dtype=float) for x in (high, low, close))
     if len(high) <= window:
         raise ValueError("Serie curta demais para ADX")
@@ -101,22 +125,34 @@ def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, window: int = 14) 
     tr = np.maximum(
         high[1:] - low[1:], np.maximum(np.abs(high[1:] - close[:-1]), np.abs(low[1:] - close[:-1]))
     )
-    atr = np.convolve(tr, np.ones(window) / window, mode="valid")
-    plus_di = 100 * np.convolve(plus_dm, np.ones(window) / window, mode="valid") / atr
-    minus_di = 100 * np.convolve(minus_dm, np.ones(window) / window, mode="valid") / atr
-    dx = 100 * np.abs(plus_di - minus_di) / (plus_di + minus_di + 1e-12)
-    return np.convolve(dx, np.ones(window) / window, mode="valid")
+    # Suavização de Wilder (inclui o primeiro TR/DM na janela)
+    atr_w = _wilder_suavizar(tr, window)
+    pdm_w = _wilder_suavizar(plus_dm, window)
+    mdm_w = _wilder_suavizar(minus_dm, window)
+    # DI+ / DI- (Wilder)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        plus_di = 100 * pdm_w / atr_w
+        minus_di = 100 * mdm_w / atr_w
+    # DX (Wilder)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        dx = 100 * np.abs(plus_di - minus_di) / (plus_di + minus_di + 1e-12)
+    # ADX = Wilder suavizado do DX
+    adx_vals = _wilder_suavizar(dx, window)
+    return adx_vals
 
 
 def atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, window: int = 14) -> np.ndarray:
-    """Average True Range (ATR)."""
+    """Average True Range (ATR) com suavização de Wilder (SMA inicial + EMA)."""
     high, low, close = (np.asarray(x, dtype=float) for x in (high, low, close))
     tr = np.maximum(
         high[1:] - low[1:], np.maximum(np.abs(high[1:] - close[:-1]), np.abs(low[1:] - close[:-1]))
     )
     if window <= 0 or window > len(tr):
         raise ValueError("Janela inválida")
-    return np.convolve(tr, np.ones(window) / window, mode="valid")
+    # ATR Wilder: retorna alinhado a `tr` (tamanho len(tr)-? ) — usa suavização Wilder
+    # _wilder_suavizar retorna NaN nos primeiros window-1; alinhamos ao início de tr.
+    suav = _wilder_suavizar(tr, window)
+    return suav
 
 
 def bollinger(
@@ -182,12 +218,24 @@ def roc(values: np.ndarray, window: int = 12) -> np.ndarray:
 def cci(
     high: np.ndarray, low: np.ndarray, close: np.ndarray, window: int = 20, constant: float = 0.0151
 ) -> np.ndarray:
-    """Commodity Channel Index."""
+    """Commodity Channel Index (CCI) com desvio absoluto médio (MAD).
+
+    CCI = (TP - SMA(TP, window)) / (constant * mean(|TP - SMA(TP, window)|))
+
+    Usa MÉDIA ABSOLUTO DESVIADO (não desvio padrão), conforme a especificação
+    clássica, com constante convencional 0.0151.
+    """
     high, low, close = (np.asarray(x, dtype=float) for x in (high, low, close))
     typical = (high + low + close) / 3
     ma = sma(typical, window)
-    de = np.array([np.std(typical[i : i + window]) for i in range(len(typical) - window + 1)])
-    return (typical[window - 1 :] - ma) / (constant * de)  # type: ignore[no-any-return]
+    # Desvio absoluto médio (MAD) ao longo da janela, alinhado à saída de SMA
+    mad = np.array(
+        [
+            np.mean(np.abs(typical[i : i + window] - np.mean(typical[i : i + window])))
+            for i in range(len(typical) - window + 1)
+        ]
+    )
+    return (typical[window - 1 :] - ma) / (constant * mad + 1e-12)  # type: ignore[no-any-return]
 
 
 def momentum(values: np.ndarray, window: int = 10) -> np.ndarray:
