@@ -44,14 +44,14 @@
 - [x] **Backtesting/Strategy Discovery**: Optuna integrado ao BacktestEngine oficial (lucro líquido com custos/slippage)
 
 ### P2 — Historical Market Replay Engine
-- [ ] Teste de relógio simulado
-- [ ] Teste de controle de acesso temporal (bloqueio de dados futuros)
-- [ ] Teste de snapshots
-- [ ] Teste de reprodução determinística (mesma seed = mesmo resultado)
-- [ ] Teste de execução incremental
-- [ ] Teste de retomada de simulações
-- [ ] Teste de detecção de look-ahead bias
-- [ ] Teste de cenários adversos (tentativa de vazamento de futuro)
+- [x] Teste de relógio simulado
+- [x] Teste de controle de acesso temporal (bloqueio de dados futuros)
+- [x] Teste de snapshots
+- [x] Teste de reprodução determinística (mesma seed = mesmo resultado)
+- [x] Teste de execução incremental
+- [x] Teste de retomada de simulações
+- [x] Teste de detecção de look-ahead bias
+- [x] Teste de cenários adversos (tentativa de vazamento de futuro)
 
 ### P3 — Technical Analysis Engine
 - [ ] Teste de SMA, EMA, WMA, VWAP

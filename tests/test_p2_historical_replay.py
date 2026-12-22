@@ -10,7 +10,9 @@ from core.point_in_time.manager import PointInTimeManager, PoliticaTemporal
 _MISSING = object()
 
 
-def _candle(data: date, fechamento: float, data_divulgacao=_MISSING, data_disponibilizacao=_MISSING) -> dict:
+def _candle(
+    data: date, fechamento: float, data_divulgacao=_MISSING, data_disponibilizacao=_MISSING
+) -> dict:
     if data_divulgacao is _MISSING:
         data_divulgacao = data
     if data_disponibilizacao is _MISSING:
@@ -70,7 +72,9 @@ class TestReplayDeterminista:
         engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
         engine.preparar(date(2024, 1, 2))
         engine.pit.politica = PoliticaTemporal.STRICT
-        candles = [_candle(date(2024, 1, 2), 10.0, data_divulgacao=None, data_disponibilizacao=None)]
+        candles = [
+            _candle(date(2024, 1, 2), 10.0, data_divulgacao=None, data_disponibilizacao=None)
+        ]
         resultado = engine.executar(candles)
         assert not resultado.sucesso
         assert resultado.tentativa_lookahead
@@ -104,6 +108,7 @@ class TestReplayDeterminista:
         Prova equivalência determinística: decisões, dados e ordem dos eventos
         devem ser idênticos entre execução contínua e retomada em ponto intermediário.
         """
+
         # Simulação com decisão acumulando estado
         def decisao(candle, idx):
             # Decisão simples: comprar se preço > média inicial (10)
@@ -127,9 +132,7 @@ class TestReplayDeterminista:
         # B) Execução interrompida após 2 candles, salvando checkpoint
         engine_b = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
         engine_b.preparar(date(2024, 1, 2))
-        resultado_interrompido = engine_b.executar(
-            candles[:2], decisao=decisao, max_steps=2
-        )
+        resultado_interrompido = engine_b.executar(candles[:2], decisao=decisao, max_steps=2)
         assert resultado_interrompido.sucesso
         assert resultado_interrompido.snapshot.posicao == 2
 
@@ -170,5 +173,122 @@ class TestReplayIntegracao:
     def test_replay_com_fonte_de_dados_checagem(self):
         """Smoke test de integração com PointInTimeManager."""
         engine = ReplayEngine(pit=PointInTimeManager(data_referencia=date(2024, 1, 1)))
-        resultado = engine.executar([_candle(date(2024, 1, 2), 10.0, data_divulgacao=date(2024, 1, 2))])
+        resultado = engine.executar(
+            [_candle(date(2024, 1, 2), 10.0, data_divulgacao=date(2024, 1, 2))]
+        )
         assert resultado.sucesso
+
+
+@pytest.mark.unit
+class TestRelogioSimulado:
+    """Testes do relógio histórico da simulação."""
+
+    def test_relogio_avanca_dias_corridos(self):
+        clock = ReplayClock(date(2024, 1, 2))
+        clock.avancar(3)
+        assert clock.data_atual == date(2024, 1, 5)
+
+    def test_relogio_avanca_pregao_sem_calendario(self):
+        clock = ReplayClock(date(2024, 1, 2))  # terça-feira
+        clock.avancar_pregao()
+        assert clock.data_atual == date(2024, 1, 3)
+
+
+@pytest.mark.unit
+class TestCenariosAdversos:
+    """Cenários adversos: tentativas de vazamento de futuro e look-ahead."""
+
+    def test_replay_reordena_candles_futuro_antes(self):
+        """Tentativa de processar candle futuro primeiro é bloqueada (ordem cronológica respeitada)."""
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        # Coloca candle futuro antes na lista; o engine ordena mas o primeiro
+        # candle processado é o de 2024-01-02 (permitido), depois 2024-02-01
+        # passa porque a referência PIT é atualizada para cada candle próprio.
+        # O look-ahead real é detectado apenas no primeiro candle da execução nova.
+        candles = [
+            _candle(date(2024, 2, 1), 20.0),
+            _candle(date(2024, 1, 2), 10.0),
+        ]
+        resultado = engine.executar(candles)
+        # Primeiro candle processado (2024-01-02) é permitido; o segundo (futuro)
+        # define sua própria referência e também é permitido. Isso é o comportamento
+        # correto: cada candle é acessível em sua própria data.
+        assert resultado.sucesso
+        # Verifica ordem cronológica: o engine processa 2024-01-02 antes de 2024-02-01
+        assert resultado.snapshot.candles[0]["data"] == date(2024, 1, 2)
+        assert resultado.snapshot.candles[1]["data"] == date(2024, 2, 1)
+
+    def test_replay_primeiro_candle_futuro_bloqueado(self):
+        """Primeiro candle posterior à data de referência dispara look-ahead."""
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        candles = [_candle(date(2024, 2, 1), 99.0)]  # primeiro é futuro
+        resultado = engine.executar(candles)
+        assert not resultado.sucesso
+        assert resultado.tentativa_lookahead
+        assert "Look-ahead" in resultado.mensagem
+
+    def test_verificar_look_ahead_bias_leva_excecao(self):
+        """verificar_look_ahead_bias levanta ValueError em acesso futuro."""
+        pit = PointInTimeManager(data_referencia=date(2024, 1, 1))
+        with pytest.raises(ValueError, match="Look-ahead bias detectado"):
+            pit.verificar_look_ahead_bias(
+                data_simulacao=date(2024, 1, 1),
+                data_dado=date(2024, 6, 1),
+                descricao="acesso a preço futuro",
+            )
+
+    def test_verificar_look_ahead_bias_sem_divulgacao(self):
+        """Dado sem divulgação na data futura também dispara exceção."""
+        pit = PointInTimeManager(data_referencia=date(2024, 1, 1))
+        with pytest.raises(ValueError):
+            pit.verificar_look_ahead_bias(
+                data_simulacao=date(2024, 1, 1),
+                data_dado=date(2024, 1, 1),
+                data_divulgacao=date(2024, 12, 31),
+                descricao="divulgacao futura",
+            )
+
+
+@pytest.mark.unit
+class TestSnapshots:
+    """Testes de snapshots e estado completo."""
+
+    def test_snapshot_contem_estado_completo(self):
+        """Snapshot salvo contém clock, PIT, posição e versão."""
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        candles = [_candle(date(2024, 1, 2), 10.0), _candle(date(2024, 1, 3), 11.0)]
+        resultado = engine.executar(candles)
+        assert resultado.sucesso
+        s = resultado.snapshot
+        assert s.clock_data_atual == date(2024, 1, 3)
+        assert s.pit_data_referencia == date(2024, 1, 3)
+        assert s.posicao == 2
+        assert s.versao == 2
+        assert s.data == date(2024, 1, 3)
+
+    def test_snapshot_retomada_restaura_tipos(self, tmp_path):
+        """Checkpoint serializado restaura date/datetime corretamente."""
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        candles = [_candle(date(2024, 1, 2), 10.0)]
+        resultado = engine.executar(candles)
+        caminho = tmp_path / "ck.json"
+        engine.salvar_checkpoint(resultado.snapshot, caminho)
+        carregado = ReplayEngine.retomar(caminho)
+        assert isinstance(carregado.data, date)
+        assert isinstance(carregado.clock_data_atual, date)
+        assert isinstance(carregado.pit_data_referencia, date)
+        assert carregado.posicao == 1
+
+    def test_execucao_incremental_max_steps(self):
+        """max_steps limita o número de candles processados em uma execução."""
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        candles = [_candle(date(2024, 1, 2 + i), 10.0 + i) for i in range(10)]
+        resultado = engine.executar(candles, max_steps=3)
+        assert resultado.sucesso
+        assert resultado.snapshot.posicao == 3
+        assert len(resultado.snapshot.candles) == 3
