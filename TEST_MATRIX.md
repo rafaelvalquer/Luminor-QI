@@ -40,6 +40,8 @@
 - [x] Teste de manifesto e exportação CSV
 - [x] Teste de classificação causal de tendência/alta e baixa
 - [x] Teste de volatilidade alta e ausência de look-ahead no primeiro candle
+- [x] **Retomada do Replay Engine**: equivalência execução contínua vs interrompida/persistida/restaurada (decisões, candles, ordem)
+- [x] **Backtesting/Strategy Discovery**: Optuna integrado ao BacktestEngine oficial (lucro líquido com custos/slippage)
 
 ### P2 — Historical Market Replay Engine
 - [ ] Teste de relógio simulado

@@ -16,7 +16,7 @@
 | P1 | Market Data Engine | Concluída | 2026-12-21 | 2026-12-21 | Base confiável, documentada, rastreável e temporalmente correta |
 | P2 | Historical Market Replay Engine | Em desenvolvimento | 2026-12-22 | — | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro; checkpoint/retomada completa (serialize date/datetime) e equivalência contínua vs interrompida |
 | P3 | Technical Analysis Engine | Em desenvolvimento | 2026-12-22 | — | 18 indicadores implementados e testados (SMA/EMA/WMA/VWAP/RSI/MACD/ADX/ATR/Bollinger/Estocástico/OBV/MFI/ROC/CCI/Momentum/Volatilidade/Volume relativo/Force Index) |
-| P4 | Backtesting & Strategy Discovery | Em desenvolvimento | 2026-12-22 | — | Backtest com custos/stops/alvos e descoberta Optuna de SMA cross-over |
+| P4 | Backtesting & Strategy Discovery | Em desenvolvimento | 2026-12-22 | — | Backtest com custos/stops/alvos e Strategy Discovery unificado ao BacktestEngine oficial (lucro líquido) |
 | P6 | Data Ingestion Engine | Em desenvolvimento | 2026-12-22 | — | Manifestos, checksums, importador sintético determinístico e CLI; parser COTAHIST (layout oficial 245 bytes, header/trailer, quarentena, streaming) |
 | P4 (Regime) | Market Regime Engine | Em desenvolvimento | 2026-12-22 | — | Classificação causal de tendência e volatilidade com teste de ausência de look-ahead |
 | P4 (Regime) | Market Regime Engine | Em desenvolvimento | 2026-12-22 | — | Classificação causal de tendência e volatilidade com teste de ausência de look-ahead |
