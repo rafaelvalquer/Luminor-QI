@@ -1087,6 +1087,115 @@ class TestCorporateActionsAvancado:
 
 
 @pytest.mark.asyncio
+class TestCorporateActionsOHLCConsistencia:
+    """Testes de consistência OHLC completo (abertura, máxima, mínima, fechamento)."""
+
+    @pytest.mark.asyncio
+    async def test_desdobramento_ajusta_todos_os_ohlc(self):
+        """Desdobramento 2:1 ajusta todos os preços OHLC coerentemente."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        evento = engine.registrar_evento(
+            "ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1)
+        )
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await engine.ajustar_candle(candle, evento, date(2024, 6, 1))
+        assert fator is not None
+        assert ajuste.abertura == Decimal("50.00")
+        assert ajuste.maxima == Decimal("52.50")
+        assert ajuste.minima == Decimal("49.00")
+        assert ajuste.fechamento == Decimal("50.00")
+        assert ajuste.volume == 2000
+        assert ajuste.volume_financeiro == Decimal("100000.00")
+        assert ajuste.minima <= ajuste.abertura <= ajuste.maxima
+        assert ajuste.minima <= ajuste.fechamento <= ajuste.maxima
+
+    @pytest.mark.asyncio
+    async def test_grupamento_ajusta_todos_os_ohlc(self):
+        """Grupamento 1000:1 ajusta todos os preços OHLC coerentemente."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        evento = engine.registrar_evento(
+            "ITUB4", "grupamento", date(2024, 3, 15), fator=Decimal("1000.0"), data_divulgacao=date(2024, 3, 1)
+        )
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("1.00"),
+            maxima=Decimal("1.05"),
+            minima=Decimal("0.98"),
+            fechamento=Decimal("1.00"),
+            volume=1000000,
+            volume_financeiro=Decimal("1000000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await engine.ajustar_candle(candle, evento, date(2024, 6, 1))
+        assert fator is not None
+        assert ajuste.abertura == Decimal("1000.00")
+        assert ajuste.maxima == Decimal("1050.00")
+        assert ajuste.minima == Decimal("980.00")
+        assert ajuste.fechamento == Decimal("1000.00")
+        assert ajuste.volume == 1000
+        assert ajuste.volume_financeiro == Decimal("1000000.00")
+        assert ajuste.minima <= ajuste.abertura <= ajuste.maxima
+        assert ajuste.minima <= ajuste.fechamento <= ajuste.maxima
+
+    @pytest.mark.asyncio
+    async def test_dividendo_ajusta_todos_os_ohlc(self):
+        """Dividendo reduz todos os preços OHLC pelo mesmo valor."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        evento = engine.registrar_evento(
+            "ITUB4", "dividendo", date(2024, 3, 15), valor=Decimal("1.50"), data_divulgacao=date(2024, 3, 1)
+        )
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await engine.ajustar_candle(candle, evento, date(2024, 6, 1))
+        assert fator is not None
+        assert ajuste.abertura == Decimal("98.50")
+        assert ajuste.maxima == Decimal("103.50")
+        assert ajuste.minima == Decimal("96.50")
+        assert ajuste.fechamento == Decimal("98.50")
+        assert ajuste.volume == 1000
+        assert ajuste.minima <= ajuste.abertura <= ajuste.maxima
+        assert ajuste.minima <= ajuste.fechamento <= ajuste.maxima
+
+
+@pytest.mark.asyncio
 @pytest.mark.unit
 class TestCorporateActionsMultipEventos:
     """Testes de eventos corporativos acumulados e preservação de original."""
