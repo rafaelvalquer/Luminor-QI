@@ -14,7 +14,7 @@
 |------|------|--------|--------|---------|------------------------|
 | P0 | Fundação | Concluída | 2026-12-21 | 2026-12-21 | Instalação completa em ambiente limpo e execução dos testes sem dependências manuais não documentadas |
 | P1 | Market Data Engine | Concluída | 2026-12-21 | 2026-12-21 | Base confiável, documentada, rastreável e temporalmente correta |
-| P2 | Historical Market Replay Engine | Pendente | — | — | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro |
+| P2 | Historical Market Replay Engine | Em desenvolvimento | 2026-12-22 | — | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro |
 | P3 | Technical Analysis Engine | Pendente | — | — | Precisão matemática e equivalência com implementações de referência |
 | P4 | Market Regime Engine | Pendente | — | — | Regimes identificados sem conhecimento do futuro e com utilidade comprovada fora da amostra |
 | P5 | Strategy Discovery Engine | Pendente | — | — | Capacidade de encontrar estratégias consistentes fora da amostra |
@@ -93,7 +93,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 96 testes passando (backend)
+- Cobertura de testes: 103 testes passando (backend)
 - Linhas de código Python: ~5.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
@@ -108,7 +108,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Próximos Passos Imediatos
 
-1. Iniciar Fase P1 — Market Data Engine
-2. Implementar provedores de dados (stub → provedores reais)
+1. Iniciar Fase P2 — Historical Market Replay Engine (clock, snapshots, bloqueio de futuro)
+2. Continuar P1: provedores reais, cadastro e ingestão histórica
 3. Implementar cadastro histórico de ativos da B3
 4. Implementar ingestão de dados de mercado (candles, eventos corporativos)
