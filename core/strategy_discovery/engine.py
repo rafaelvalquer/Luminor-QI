@@ -13,7 +13,11 @@ def _backtest_sma_crossover(
     window_slow: int,
     capital_inicial: float = 1_000_000.0,
 ) -> float:
-    """Backtest simples de cruzamento de SMAs, retorna lucro percentual."""
+    """Backtest simples de cruzamento de SMAs, retorna lucro percentual.
+
+    Correção contábil: capital é reduzido na compra e aumentado na venda,
+    com custos de transação aplicados em ambas as operações.
+    """
     if window_fast >= window_slow or window_fast <= 0 or window_slow <= 0:
         return 0.0
     capital = capital_inicial
@@ -22,14 +26,27 @@ def _backtest_sma_crossover(
         fast = sum(close[i - window_fast + 1 : i + 1]) / window_fast
         slow = sum(close[i - window_slow + 1 : i + 1]) / window_slow
         if fast > slow and posicao == 0:
-            posicao = capital * 0.10 / close[i]
+            # Compra: usa 10% do capital disponível
+            capital_disponivel = capital * 0.10
+            preco_compra = close[i]
+            capital_disponivel / preco_compra
+            custo_compra = capital_disponivel * 0.0060  # 0.6% custos
+            if capital >= capital_disponivel + custo_compra:
+                posicao = capital_disponivel / close[i]
+                close[i]
+                capital -= capital_disponivel + custo_compra
         elif fast < slow and posicao > 0:
-            valor = posicao * close[i]
-            custo = valor * 0.0060
-            capital += valor - custo
-            posicao = 0
+            # Venda: liquida posição
+            preco_venda = close[i]
+            valor_venda = posicao * preco_venda
+            custo_venda = valor_venda * 0.0060
+            capital += valor_venda - custo_venda
+            posicao = 0.0
     if posicao > 0:
-        capital += posicao * close[-1]
+        # Liquida posição final ao último preço
+        valor_final = posicao * close[-1]
+        custo_final = valor_final * 0.0060
+        capital += valor_final - custo_final
     return (capital / capital_inicial - 1) * 100
 
 

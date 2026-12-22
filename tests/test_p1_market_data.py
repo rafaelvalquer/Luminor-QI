@@ -1882,15 +1882,20 @@ class TestPostgreSQLIntegracao:
 class TestCorporateActionsSequencias:
     @pytest.mark.asyncio
     async def test_sequencia_a_b_a(self):
-        """Desdobramento seguido de grupamento e novo desdobramento."""
+        """Testa reaplicação do mesmo evento A após B (A→B→A idempotente).
+
+        Aplica evento A (desdobramento), depois B (grupamento), depois reaplica A.
+        O evento A deve ser idempotente: segunda aplicação não altera o candle.
+        """
         from core.corporate_actions.engine import CorporateActionsEngine
         from core.market_data.models import Candle
 
         engine = CorporateActionsEngine()
         engine.pit.definir_data_referencia(date(2024, 6, 1))
-        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
+        # Evento A: desdobramento 2:1
+        evento_a = engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
+        # Evento B: grupamento 1000:1
         engine.registrar_evento("ITUB4", "grupamento", date(2024, 4, 15), fator=Decimal("1000.0"), data_divulgacao=date(2024, 4, 1))
-        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 5, 15), fator=Decimal("3.0"), data_divulgacao=date(2024, 5, 1))
 
         candle = Candle(
             ativo_id="1",
@@ -1905,25 +1910,31 @@ class TestCorporateActionsSequencias:
             volume_financeiro=Decimal("100000.00"),
             qtd_negocios=500,
         )
-        # Aplicar A
-        a, f1 = await engine.ajustar_candle(candle, engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1))
+        # Aplicar A (desdobramento 2:1)
+        a, f1 = await engine.ajustar_candle(candle, evento_a, date(2024, 6, 1))
         assert f1 is not None
         assert a.fechamento == Decimal("50.00")
-        # Aplicar B sobre o ajustado
-        b, f2 = await engine.ajustar_candle(a, engine.listar_eventos(ticker="ITUB4")[1], date(2024, 6, 1))
+        assert a.volume == 2000
+        # Aplicar B (grupamento 1000:1) sobre o ajustado
+        eventos = engine.listar_eventos(ticker="ITUB4")
+        evento_b = next(e for e in eventos if e["tipo"] == "grupamento")
+        b, f2 = await engine.ajustar_candle(a, evento_b, date(2024, 6, 1))
         assert f2 is not None
         # grupamento multiplica preço por 1000 e divide volume por 1000
         assert b.fechamento == Decimal("50000.00")
         assert b.volume == 2
-        # Aplicar C (desdobramento 3.0) sobre o ajustado
-        c, f3 = await engine.ajustar_candle(b, engine.listar_eventos(ticker="ITUB4")[2], date(2024, 6, 1))
-        assert f3 is not None
-        assert c.fechamento == Decimal("50000.00") / 3
-        assert c.volume == 6
+        # Reaplicar A (deve ser idempotente: já aplicado, não altera)
+        c, f3 = await engine.ajustar_candle(b, evento_a, date(2024, 6, 1))
+        assert f3 is None  # idempotente: já aplicado
+        assert c.fechamento == b.fechamento
+        assert c.volume == b.volume
 
     @pytest.mark.asyncio
     async def test_eventos_de_ativos_diferentes(self):
-        """Eventos de ativos diferentes não devem contaminar o candle de outro ativo."""
+        """Eventos de ativos diferentes não devem contaminar o candle de outro ativo.
+
+        Tenta aplicar evento de PETR4 a um candle de ITUB4 e verifica que é bloqueado.
+        """
         from core.corporate_actions.engine import CorporateActionsEngine
         from core.market_data.models import Candle
 
@@ -1931,6 +1942,28 @@ class TestCorporateActionsSequencias:
         engine.pit.definir_data_referencia(date(2024, 6, 1))
         engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
         engine.registrar_evento("PETR4", "desdobramento", date(2024, 3, 15), fator=Decimal("3.0"), data_divulgacao=date(2024, 3, 1))
+
+        candle_itub = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        # Tenta aplicar evento de PETR4 ao candle de ITUB4
+        evento_petr4 = next(e for e in engine.listar_eventos(ticker="PETR4") if e["tipo"] == "desdobramento")
+        ajuste, fator = await engine.ajustar_candle(
+            candle_itub, evento_petr4, date(2024, 6, 1)
+        )
+        # Deve ser bloqueado: evento de ativo diferente
+        assert fator is None
+        assert ajuste is candle_itub  # candle original não modificado
 
         candle_itub = Candle(
             ativo_id="1",

@@ -271,26 +271,36 @@ class CorporateActionsEngine:
         volume: int | Decimal,
         volume_financeiro: Decimal,
     ) -> tuple[Decimal, int | Decimal, Decimal]:
-        """Calcula fechamento, volume e volume financeiro após aplicação do evento."""
+        """Calcula fechamento, volume e volume financeiro após aplicação do evento.
+
+        Regra fundamental: volume_financeiro = preco * volume (valor financeiro total).
+        Em eventos que alteram preço e quantidade, o volume financeiro deve ser recalculado
+        como preco_ajustado * volume_ajustado para manter consistência.
+        """
         volume_new: int | Decimal
         if tipo == "desdobramento":
+            # Desdobramento: preço divide, volume multiplica
+            # Ex: split 2:1 -> preço / 2, volume * 2
             price = fechamento / factor
             volume_new = volume * factor
-            volume_financeiro_new = (
-                volume_financeiro / volume_new if volume_new != 0 else volume_financeiro
-            )
+            volume_financeiro_new = price * volume_new
         elif tipo == "grupamento":
+            # Grupamento: preço multiplica, volume divide
+            # Ex: grupamento 10:1 -> preço * 10, volume / 10
             price = fechamento * factor
             volume_new = volume / factor if factor != 0 else volume
-            volume_financeiro_new = volume_financeiro / volume_new
+            volume_financeiro_new = price * volume_new
         elif tipo == "bonificacao":
+            # Bonificação: similar a desdobramento (ação gratuita)
+            # Ex: bonificação 10% -> fator 1.1, preço / 1.1, volume * 1.1
             price = fechamento / factor
             volume_new = volume * factor
-            volume_financeiro_new = volume_financeiro / volume_new
+            volume_financeiro_new = price * volume_new
         elif tipo in ("dividendo", "jcp", "provento"):
+            # Proventos em dinheiro: apenas redução de preço, volume inalterado
             price = fechamento - factor
             volume_new = volume
-            volume_financeiro_new = volume_financeiro / volume_new
+            volume_financeiro_new = price * volume_new
         else:
             price = fechamento
             volume_new = volume
@@ -380,7 +390,13 @@ class CorporateActionsEngine:
         if result.status != AcessoTemporal.PERMITIDO:
             return candle, None
 
-        if getattr(candle, "evento_corporativo_id", None) == event.get("id"):
+        # Verifica se o evento já foi aplicado a este candle (idempotência)
+        eventos_aplicados = getattr(candle, "eventos_aplicados_ids", None)
+        if eventos_aplicados and event.get("id") in eventos_aplicados:
+            return candle, None
+
+        # Verifica se o ticker do evento corresponde ao ticker do candle
+        if candle.ticker and event.get("ticker") and candle.ticker != event.get("ticker"):
             return candle, None
 
         # Copia o candle original para não alterá-lo
@@ -396,6 +412,11 @@ class CorporateActionsEngine:
         ajuste.origem = "ajustado"
         ajuste.ajustado = True
         ajuste.evento_corporativo_id = event.get("id")
+        # Atualiza lista de eventos aplicados para idempotência
+        eventos_aplicados = list(getattr(ajuste, "eventos_aplicados_ids", []) or [])
+        if event.get("id") not in eventos_aplicados:
+            eventos_aplicados.append(event.get("id"))
+        ajuste.eventos_aplicados_ids = eventos_aplicados
 
         return ajuste, factor
 

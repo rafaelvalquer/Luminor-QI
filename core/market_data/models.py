@@ -14,6 +14,7 @@ from enum import Enum as PyEnum
 from uuid import uuid4
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Date,
     DateTime,
@@ -143,6 +144,9 @@ class Candle(Base):
         ForeignKey("eventos_corporativos.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
+    )
+    eventos_aplicados_ids: Mapped[list[str] | None] = mapped_column(
+        JSON, nullable=True, default=list
     )
     ajustado: Mapped[bool] = mapped_column(default=False, nullable=False)
     data_referencia: Mapped[date] = mapped_column(Date, nullable=False)

@@ -50,8 +50,9 @@ def classificar_regime(
 ) -> list[Regime]:
     """Classifica cada candle de forma causal.
 
-    - Tendência: SMA de `tendencia_window` e retorno do último preço.
+    - Tendência: compara preço atual com SMA de `tendencia_window`.
     - Volatilidade: z-score da volatilidade realizada na janela.
+    Sem look-ahead bias: usa apenas dados até o índice atual.
     """
     precos = np.asarray(fechamentos, dtype=float)
     if len(precos) == 0:
@@ -67,14 +68,14 @@ def classificar_regime(
     ]
     z = _zscore(vol)
     sma = _sma(precos, tendencia_window)
-    ultimo = precos[-1]
     resultados: list[Regime] = []
     for i in range(len(precos)):
+        preco_atual = precos[i]
         if np.isnan(sma[i]):
             tendencia = "indeterminado"
-        elif ultimo > sma[i]:
+        elif preco_atual > sma[i]:
             tendencia = "alta"
-        elif ultimo < sma[i]:
+        elif preco_atual < sma[i]:
             tendencia = "baixa"
         else:
             tendencia = "lateral"
