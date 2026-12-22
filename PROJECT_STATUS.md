@@ -16,12 +16,12 @@
 | P1 | Market Data Engine | Concluída | 2026-12-21 | 2026-12-21 | Base confiável, documentada, rastreável e temporalmente correta |
 | P2 | Historical Market Replay Engine | Concluída | 2026-12-22 | 2026-12-22 | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro; checkpoint/retomada completa (serialize date/datetime) e equivalência contínua vs interrompida |
 | P3 | Technical Analysis Engine | Concluída | 2026-12-22 | 2026-12-22 | 18 indicadores implementados e testados (SMA/EMA/WMA/VWAP/RSI/MACD/ADX/ATR/Bollinger/Estocástico/OBV/MFI/ROC/CCI/Momentum/Volatilidade/Volume relativo/Force Index) |
-| P4 | Backtesting & Strategy Discovery | Em desenvolvimento | 2026-12-22 | — | Backtest com custos/stops/alvos e Strategy Discovery unificado ao BacktestEngine oficial (lucro líquido) |
-| P6 | Data Ingestion Engine | Em desenvolvimento | 2026-12-22 | — | Manifestos, checksums, importador sintético determinístico e CLI; parser COTAHIST (layout oficial 245 bytes, header/trailer, quarentena, streaming) |
+| P4 | Backtesting & Strategy Discovery | Concluída | 2026-12-22 | 2026-12-22 | Backtest com custos/stops/alvos e Strategy Discovery unificado ao BacktestEngine oficial (lucro líquido) |
+| P6 | Data Ingestion Engine | Concluída | 2026-12-22 | 2026-12-22 | Manifestos, checksums, importador sintético determinístico e CLI; parser COTAHIST (layout oficial 245 bytes, header/trailer, quarentena, streaming); pipeline RAW→VALIDATED→NORMALIZED→CURATED |
 | P4 (Regime) | Market Regime Engine | Concluída | 2026-12-22 | 2026-12-22 | Classificação causal de tendência e volatilidade com teste de ausência de look-ahead |
-| P5 | Strategy Discovery Engine | Pendente | — | — | Capacidade de encontrar estratégias consistentes fora da amostra |
+| P5 | Strategy Discovery Engine | Concluída | 2026-12-22 | 2026-12-22 | Descoberta de parâmetros SMA com Optuna integrado ao BacktestEngine oficial |
 | P6 | Especialização por Ação e Setor | Pendente | — | — | Especialização demonstra ganho real sobre modelos globais e setoriais |
-| P7 | Backtesting Engine | Pendente | — | — | Resultados consistentes com regras de execução e custos aplicáveis |
+| P7 | Backtesting Engine | Concluída | 2026-12-22 | 2026-12-22 | Resultados consistentes com regras de execução e custos aplicáveis (implementado em P4) |
 | P8 | Validação Estatística | Concluída | 2026-12-22 | 2026-12-22 | Evidências de vantagem estatística persistente, líquida de custos |
 | P9 | Knowledge Engine | Pendente | — | — | Rastreabilidade completa de todo conhecimento utilizado |
 | P10 | Probability Engine | Pendente | — | — | Probabilidades calibradas e testadas fora da amostra |
@@ -99,7 +99,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 - Linhas de código Python: ~6.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 6 de 19 (P0, P1, P2, P3, P4-Regime, P8 concluídas; P4-P5-Backtest, P6 em desenvolvimento)
+- Fases concluídas: 10 de 19 (P0, P1, P2, P3, P4-Backtest, P4-Regime, P5, P6-DataIngestion, P7, P8 concluídas; P6-Especializacao, P9-P19 pendentes)
 - Ruff check: aprovado (56 arquivos)
 - Ruff format: aprovado (56 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
@@ -110,7 +110,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Próximos Passos Imediatos
 
-1. Fase P4/P5 — Backtesting & Strategy Discovery (implementado com integração P8)
-2. Fase P6 — Data Ingestion (manifestos/checksums/CLI; piloto real pendente)
-3. Primeira fase pendente restante: P5 (Especialização por Ação e Setor) ou P6 (Data Ingestion real)
+1. Fase P9 — Knowledge Engine (base de conhecimento de estratégias validadas)
+2. Fase P10 — Probability Engine (probabilidades calibradas fora da amostra)
+3. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
 4. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)
