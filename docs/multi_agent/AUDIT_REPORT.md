@@ -14,6 +14,7 @@
 
 ## Riscos
 - Persistência de checkpoints/replay e candles ajustados não implementada.
-- Data Ingestion não iniciada.
-- Market Regime não iniciada.
+- Data Ingestion real (COTAHIST/DFP/etc.) não iniciada; apenas sintético.
+- Market Regime avançado (CUSUM/HMM) pendente.
 - Falta de testes A→B→A e ativos diferentes no P1.
+- CLI de importação real ainda sem manifestos de fontes oficiais.
