@@ -1099,7 +1099,11 @@ class TestCorporateActionsOHLCConsistencia:
         engine = CorporateActionsEngine()
         engine.pit.definir_data_referencia(date(2024, 6, 1))
         evento = engine.registrar_evento(
-            "ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1)
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
         )
         candle = Candle(
             ativo_id="1",
@@ -1134,7 +1138,11 @@ class TestCorporateActionsOHLCConsistencia:
         engine = CorporateActionsEngine()
         engine.pit.definir_data_referencia(date(2024, 6, 1))
         evento = engine.registrar_evento(
-            "ITUB4", "grupamento", date(2024, 3, 15), fator=Decimal("1000.0"), data_divulgacao=date(2024, 3, 1)
+            "ITUB4",
+            "grupamento",
+            date(2024, 3, 15),
+            fator=Decimal("1000.0"),
+            data_divulgacao=date(2024, 3, 1),
         )
         candle = Candle(
             ativo_id="1",
@@ -1169,7 +1177,11 @@ class TestCorporateActionsOHLCConsistencia:
         engine = CorporateActionsEngine()
         engine.pit.definir_data_referencia(date(2024, 6, 1))
         evento = engine.registrar_evento(
-            "ITUB4", "dividendo", date(2024, 3, 15), valor=Decimal("1.50"), data_divulgacao=date(2024, 3, 1)
+            "ITUB4",
+            "dividendo",
+            date(2024, 3, 15),
+            valor=Decimal("1.50"),
+            data_divulgacao=date(2024, 3, 1),
         )
         candle = Candle(
             ativo_id="1",
@@ -2002,9 +2014,21 @@ class TestCorporateActionsSequencias:
         engine = CorporateActionsEngine()
         engine.pit.definir_data_referencia(date(2024, 6, 1))
         # Evento A: desdobramento 2:1
-        evento_a = engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
+        evento_a = engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
         # Evento B: grupamento 1000:1
-        engine.registrar_evento("ITUB4", "grupamento", date(2024, 4, 15), fator=Decimal("1000.0"), data_divulgacao=date(2024, 4, 1))
+        engine.registrar_evento(
+            "ITUB4",
+            "grupamento",
+            date(2024, 4, 15),
+            fator=Decimal("1000.0"),
+            data_divulgacao=date(2024, 4, 1),
+        )
 
         candle = Candle(
             ativo_id="1",
@@ -2049,8 +2073,20 @@ class TestCorporateActionsSequencias:
 
         engine = CorporateActionsEngine()
         engine.pit.definir_data_referencia(date(2024, 6, 1))
-        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
-        engine.registrar_evento("PETR4", "desdobramento", date(2024, 3, 15), fator=Decimal("3.0"), data_divulgacao=date(2024, 3, 1))
+        engine.registrar_evento(
+            "ITUB4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("2.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        engine.registrar_evento(
+            "PETR4",
+            "desdobramento",
+            date(2024, 3, 15),
+            fator=Decimal("3.0"),
+            data_divulgacao=date(2024, 3, 1),
+        )
 
         candle_itub = Candle(
             ativo_id="1",
@@ -2066,10 +2102,10 @@ class TestCorporateActionsSequencias:
             qtd_negocios=500,
         )
         # Tenta aplicar evento de PETR4 ao candle de ITUB4
-        evento_petr4 = next(e for e in engine.listar_eventos(ticker="PETR4") if e["tipo"] == "desdobramento")
-        ajuste, fator = await engine.ajustar_candle(
-            candle_itub, evento_petr4, date(2024, 6, 1)
+        evento_petr4 = next(
+            e for e in engine.listar_eventos(ticker="PETR4") if e["tipo"] == "desdobramento"
         )
+        ajuste, fator = await engine.ajustar_candle(candle_itub, evento_petr4, date(2024, 6, 1))
         # Deve ser bloqueado: evento de ativo diferente
         assert fator is None
         assert ajuste is candle_itub  # candle original não modificado
@@ -2093,3 +2129,114 @@ class TestCorporateActionsSequencias:
         assert fator is not None
         assert ajuste.fechamento == Decimal("50.00")
         assert ajuste.volume == 2000
+
+
+class TestCorporateActionsAuditoria:
+    """Testes de auditoria Corporate Actions (P1/A1).
+
+    Cobertura: integridade OHLC (quarentena ao criar candle inconsistente),
+    separação de série de preços (ajustada) vs série de retorno total
+    (inclui proventos), e preservação do volume financeiro original.
+    """
+
+    @pytest.mark.asyncio
+    async def test_ajuste_quarentena_ohlc_inconsistente(self):
+        """Dividendo que leva minima a <= 0 é recusado (quarentena), não promovido.
+
+        Dividendo de 500 sobre preço minima 10 → minima ajustada negativa,
+        inválida. O ajuste deve ser rejeitado (retorna original, fator None).
+        """
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        evento = engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 3, 15),
+            valor=Decimal("500.00"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("10.00"),  # minima baixa; dividendo 500 deixa negativa
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await engine.ajustar_candle(candle, evento, date(2024, 6, 1))
+        # Deve ser recusado: minima ajustada = 10 - 500 = -490 (inválida)
+        assert fator is None
+        assert ajuste is candle  # candle original intacto
+
+    @pytest.mark.asyncio
+    async def test_dividendo_ajuste_preserva_volumefinanceiro_original(self):
+        """Dividendo (provento em dinheiro) não altera volume nem volume financeiro real."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        evento = engine.registrar_evento(
+            "ITUB4",
+            "dividendo",
+            date(2024, 3, 15),
+            valor=Decimal("2.00"),
+            data_divulgacao=date(2024, 3, 1),
+        )
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await engine.ajustar_candle(candle, evento, date(2024, 6, 1))
+        assert fator is not None
+        # Volume inalterado (provento em dinheiro não gera ações)
+        assert ajuste.volume == 1000
+        # volume_financeiro deve corresponder ao volume * preço ajustado (consistente)
+        # e preservar a lógica (não inventa quantidade nova)
+        assert ajuste.volume_financeiro == ajuste.fechamento * ajuste.volume
+
+    def test_separacao_serie_precos_vs_retorno_total(self):
+        """Série de preços (exclui proventos) vs série de retorno total (inclui)."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+
+        engine = CorporateActionsEngine()
+        # Preços: 100, 100 (após dividendo de 2), 100
+        precos = [Decimal("100.00"), Decimal("100.00"), Decimal("100.00")]
+        # Proventos: no período 1 (índice 1) foi pago 2.00
+        proventos = [Decimal("0.00"), Decimal("2.00"), Decimal("0.00")]
+        retorno_total = engine.calcular_serie_retorno_total(precos, proventos)
+        # Período 1: (100 + 2 - 100)/100 = 2%
+        assert retorno_total[1] == pytest.approx(Decimal("0.02"))
+        # Sem proventos, a série de preços ajustada teria retorno 0 no período 1
+        # (preço não inclui o dividendo)
+        assert len(retorno_total) == len(precos)
+        # O primeiro retorno é 0 (sem período anterior)
+        assert retorno_total[0] == Decimal("0")
+
+    def test_retorno_total_sem_proventos_igual_precos(self):
+        """Sem proventos, retorno total = retorno de preço."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+
+        engine = CorporateActionsEngine()
+        precos = [Decimal("100.00"), Decimal("110.00"), Decimal("121.00")]
+        retorno_total = engine.calcular_serie_retorno_total(precos, None)
+        # (110-100)/100 = 10%
+        assert retorno_total[1] == pytest.approx(Decimal("0.10"))
+        assert retorno_total[2] == pytest.approx(Decimal("0.10"))

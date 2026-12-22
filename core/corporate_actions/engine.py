@@ -263,6 +263,79 @@ class CorporateActionsEngine:
             descricao="Bonificação fator",
         )
 
+    def calcular_serie_retorno_total(
+        self,
+        precos: list[Decimal],
+        proventos_por_periodo: list[Decimal] | None = None,
+    ) -> list[Decimal]:
+        """Calcula a série de RETORNO TOTAL a partir de preços e proventos.
+
+        Separação explícita (auditoria):
+        - Série de PREÇOS ajustados (ajustar_candle): exclui proventos (preço
+          é reduzido pelo dividendo/JCP).
+        - Série de RETORNO TOTAL: inclui os proventos no retorno.
+
+        Retorno total em cada período t: (P_t + D_t - P_{t-1}) / P_{t-1},
+        onde D_t é o provento distribuído no período t. A série acumulada de
+        retorno total é construída a partir destes retornos.
+
+        Args:
+            precos: Preços de fechamento por período (ordem cronológica).
+            proventos_por_periodo: Proventos por período (mesmo comprimento),
+                em unidades monetárias por ação. None/[] = sem proventos.
+
+        Returns:
+            Lista de retornos percentuais por período (o primeiro é 0.0,
+            sem período anterior).
+
+        """
+        if not precos:
+            return []
+        if proventos_por_periodo is None:
+            proventos_por_periodo = [Decimal("0")] * len(precos)
+        if len(proventos_por_periodo) != len(precos):
+            # Alinhamento: se menor, preenche com zero no final; se maior, trunca
+            if len(proventos_por_periodo) < len(precos):
+                proventos_por_periodo = list(proventos_por_periodo) + [Decimal("0")] * (
+                    len(precos) - len(proventos_por_periodo)
+                )
+            else:
+                proventos_por_periodo = proventos_por_periodo[: len(precos)]
+        retornos: list[Decimal] = [Decimal("0")]
+        for i in range(1, len(precos)):
+            p_anterior = precos[i - 1]
+            if p_anterior <= 0:
+                retornos.append(Decimal("0"))
+                continue
+            retorno = (precos[i] + proventos_por_periodo[i] - p_anterior) / p_anterior
+            retornos.append(retorno)
+        return retornos
+
+    def _validar_integridade_ohlc(
+        self,
+        abertura: Decimal,
+        maxima: Decimal,
+        minima: Decimal,
+        fechamento: Decimal,
+    ) -> list[str]:
+        """Valida integridade OHLC de um candle ajustado.
+
+        Regras: max >= max(abertura, fechamento), min <= min(abertura, fechamento),
+        max >= min, e valores finitos/positivos onde aplicável.
+        Retorna lista de problemas (vazia = OK).
+        """
+        problemas: list[str] = []
+        if maxima < minima:
+            problemas.append("maxima < minima")
+        if maxima < max(abertura, fechamento):
+            problemas.append("maxima < max(abertura, fechamento)")
+        if minima > min(abertura, fechamento):
+            problemas.append("minima > min(abertura, fechamento)")
+        if minima <= 0 or maxima <= 0 or fechamento <= 0 or abertura <= 0:
+            problemas.append("preços não positivos")
+        # Ajuste multiplicativo não deve criar OHLC inconsistente
+        return problemas
+
     def _calculadora_ajuste(
         self,
         tipo: str,
@@ -318,7 +391,14 @@ class CorporateActionsEngine:
             fechamento_new = candle.fechamento
             volume_new = candle.volume
             volume_financeiro_new = candle.volume_financeiro
-        return abertura_new, maxima_new, minima_new, fechamento_new, volume_new, volume_financeiro_new
+        return (
+            abertura_new,
+            maxima_new,
+            minima_new,
+            fechamento_new,
+            volume_new,
+            volume_financeiro_new,
+        )
 
     def _obter_factor(self, event: dict[str, Any], tipo: str) -> tuple[Decimal, bool]:
         """Extrai e valida o fator do evento. Retorna (factor, ok)."""
@@ -397,6 +477,14 @@ class CorporateActionsEngine:
         abertura_new, maxima_new, minima_new, fechamento_new, volume_new, volume_financeiro_new = (
             self._calculadora_ajuste(tipo, factor, candle)
         )
+
+        # Valida integridade OHLC do ajuste (evita criar candle inconsistente)
+        problemas_ohlc = self._validar_integridade_ohlc(
+            abertura_new, maxima_new, minima_new, fechamento_new
+        )
+        if problemas_ohlc:
+            # Quarentena: não promove candle inconsistente
+            return candle, None
 
         result = self._verificar_pit(event, data_simulacao)
 
