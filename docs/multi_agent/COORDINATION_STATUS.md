@@ -19,13 +19,13 @@
 
 ## Estado Atual (baseline)
 
-- P1: `ajustar_candle` finalizado; 54 testes unitários P1; suíte total 130.
+- P1: `ajustar_candle` finalizado; sequências A→B→A, ativos diferentes e persistência de candle ajustado; 133 testes totais.
 - P2: ReplayEngine com clock/snapshots/bloqueio; 7 testes.
 - P3: 18 indicadores; 18 testes.
 - P4/P5: BacktestEngine + Strategy Discovery Optuna; 3 testes.
 - P6: Data Ingestion (manifestos/SHA-256/CLI sintético); 3 testes.
 - P4 (Regime): classificação causal; 5 testes.
-- Total: 130 testes passando; mypy 14 arquivos OK; ruff OK.
+- Total: 133 testes passando; mypy core/integrations 46 arquivos OK; ruff OK.
 
 ## Dependências
 
