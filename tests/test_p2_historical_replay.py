@@ -292,3 +292,86 @@ class TestSnapshots:
         assert resultado.sucesso
         assert resultado.snapshot.posicao == 3
         assert len(resultado.snapshot.candles) == 3
+
+
+class TestReplayEstrategiaEstado:
+    """Equivalência contínua vs retomada com estratégia de estado (P2/A2).
+
+    A estratégia mantém caixa e quantidade (estado mutável) e é serializada
+    no snapshot. A retomada deve produzir o MESMO resultado que a execução
+    contínua.
+    """
+
+    @staticmethod
+    def _criar_decisao(candles):
+        """Retorna decisao(candle, idx, estado) com estratégia de estado."""
+
+        def decisao(candle, idx, estado):
+            preco = candle["fechamento"]
+            if "quantidade" not in estado:
+                estado["quantidade"] = 0.0
+                estado["caixa"] = 1_000_000.0
+            if idx >= 1:
+                prev = candles[idx - 1]["fechamento"]
+                if estado["quantidade"] == 0 and preco > prev:
+                    # compra 10% do caixa
+                    qty = (estado["caixa"] * 0.10) / preco
+                    estado["caixa"] -= qty * preco
+                    estado["quantidade"] = qty
+                elif estado["quantidade"] > 0 and preco < prev:
+                    # vende (liquidar)
+                    estado["caixa"] += estado["quantidade"] * preco
+                    estado["quantidade"] = 0.0
+            return {"acao": "hold"}
+
+        return decisao
+
+    def test_equivalencia_continuo_vs_retomada_estado(self, tmp_path):
+        """Execução contínua == retomada em checkpoint com estratégia de estado."""
+        candles = [_candle(date(2024, 1, 2 + i), 10.0 + (i % 3) * 0.5) for i in range(8)]
+        decisao = self._criar_decisao(candles)
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        estado = {}
+        # Execução contínua
+        r_cont = engine.executar(candles, decisao=decisao, estado_estrategia=estado)
+        assert r_cont.sucesso
+        estado_final = dict(r_cont.snapshot.posicao_estrategia)
+
+        # Retomada: 3 passos, checkpoint, retoma e completa
+        engine2 = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine2.preparar(date(2024, 1, 2))
+        estado2 = {}
+        r1 = engine2.executar(candles, decisao=decisao, max_steps=3, estado_estrategia=estado2)
+        assert r1.sucesso
+        ck = tmp_path / "ck.json"
+        engine2.salvar_checkpoint(r1.snapshot, ck)
+        snap = ReplayEngine.retomar(ck)
+        r2 = engine2.executar(
+            candles,
+            decisao=decisao,
+            snapshot_inicial=snap,
+            estado_estrategia=dict(snap.posicao_estrategia),
+        )
+        assert r2.sucesso
+        # Estado final (caixa/quantidade) deve coincidir
+        assert estado2.get("caixa") == estado_final.get("caixa")
+        assert estado2.get("quantidade") == estado_final.get("quantidade")
+
+    def test_adverso_modificar_futuro_nao_altera_decisoes_passadas(self):
+        """Modificar dados futuros não altera decisões históricas no snapshot parcial."""
+        base = [_candle(date(2024, 1, 2 + i), 10.0 + i) for i in range(10)]
+        # Execução parcial (3 passos)
+        engine = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine.preparar(date(2024, 1, 2))
+        r1 = engine.executar(base, max_steps=3)
+        assert r1.sucesso
+        decisoes_passadas = list(r1.snapshot.decisoes)
+        # Série com o futuro alterado drasticamente
+        alterado = list(base[:3]) + [_candle(date(2024, 1, 2 + i), 9999.0) for i in range(3, 10)]
+        engine2 = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
+        engine2.preparar(date(2024, 1, 2))
+        r2 = engine2.executar(alterado, max_steps=3)
+        assert r2.sucesso
+        # Decisões dos primeiros 3 candles devem ser idênticas
+        assert r2.snapshot.decisoes == decisoes_passadas

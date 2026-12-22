@@ -96,23 +96,26 @@ class ReplayEngine:
             self.pit.definir_data_referencia(data_referencia)
             self.clock.data_atual = data_referencia
 
-    def executar(
+    def executar(  # noqa: C901
         self,
         candles: Iterable[dict[str, Any]],
         decisao: Callable[..., Any] | None = None,
         max_steps: int = 10_000,
         snapshot_inicial: Snapshot | None = None,
+        estado_estrategia: dict[str, Any] | None = None,
     ) -> ReplayResultado:
         """Executa o replay cronológico e interrompe em look-ahead bias.
 
         Args:
             candles: Velas a processar em ordem cronológica.
-            decisao: Função de decisão opcional (candle, idx) -> decisao.
+            decisao: Função de decisão opcional (candle, idx[, estado]) -> decisao.
             max_steps: Máximo de passos a processar.
             snapshot_inicial: Snapshot para retomar execução interrompida.
-
-        Returns:
-            ReplayResultado com snapshot final e status.
+            estado_estrategia: Estado mutável da estratégia (carteira, caixa,
+                indicadores, etc.). A `decisao` pode modificá-lo; ele é
+                serializado em snapshot.posicao_estrategia e restaurado na
+                retomada, permitindo estratégias de estado com operações
+                financeiras e indicadores incrementais.
 
         """
         ordenados = sorted(candles, key=lambda c: c.get("data", date.min))
@@ -125,9 +128,15 @@ class ReplayEngine:
                 self.pit.definir_data_referencia(snapshot.pit_data_referencia)
             # Pula candles já processados (posição salva no snapshot)
             start_idx = snapshot.posicao
+            # Restaura estado da estratégia (carteira/caixa/indicadores)
+            if estado_estrategia is None:
+                estado_estrategia = dict(snapshot.posicao_estrategia or {})
         else:
             snapshot = Snapshot(data=self.clock.data_atual, posicao=0)
             start_idx = 0
+        # Estado mutável da estratégia (padrão: vazio)
+        if estado_estrategia is None:
+            estado_estrategia = {}
 
         try:
             # Pula candles já processados
@@ -169,8 +178,16 @@ class ReplayEngine:
                 snapshot.candles.append(candle)
                 snapshot.data = data_candle
                 snapshot.posicao = idx
+                # Decisão com estado (carteira/caixa/indicadores)
                 if decisao is not None:
-                    snapshot.decisoes.append({"data": data_candle, "decisao": decisao(candle, idx)})
+                    # Aceita decisao(candle, idx) ou decisao(candle, idx, estado)
+                    try:
+                        dec = decisao(candle, idx, estado_estrategia)
+                    except TypeError:
+                        dec = decisao(candle, idx)
+                    snapshot.decisoes.append({"data": data_candle, "decisao": dec})
+                # Persiste o estado da estratégia para retomada
+                snapshot.posicao_estrategia = dict(estado_estrategia)
                 # Salva estado completo para retomada
                 snapshot.clock_data_atual = self.clock.data_atual
                 snapshot.pit_data_referencia = self.pit.data_referencia
@@ -275,8 +292,12 @@ class ReplayEngine:
             candles=desserializar_candles(data["candles"]),
             decisoes=data["decisoes"],
             versao=int(data["versao"]),
-            clock_data_atual=date.fromisoformat(data["clock_data_atual"]) if data.get("clock_data_atual") else None,
-            pit_data_referencia=date.fromisoformat(data["pit_data_referencia"]) if data.get("pit_data_referencia") else None,
+            clock_data_atual=date.fromisoformat(data["clock_data_atual"])
+            if data.get("clock_data_atual")
+            else None,
+            pit_data_referencia=date.fromisoformat(data["pit_data_referencia"])
+            if data.get("pit_data_referencia")
+            else None,
             posicao_estrategia=data.get("posicao_estrategia", {}),
             estado_original_dados=data.get("estado_original_dados", {}),
         )

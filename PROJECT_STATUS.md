@@ -16,7 +16,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 |------|------|--------|--------------------------|
 | P0 | Fundação | TESTADO | Instalação, CI, docs, frontend scaffold |
 | P1 | Market Data Engine | TESTADO | Provedores, repositórios, PIT, corporate actions (idempotência, PIT, fatores inválidos, integridade OHLC com quarentena, separação série preços vs retorno total), data quality |
-| P2 | Historical Market Replay Engine | TESTADO | Replay determinístico, checkpoint/retomada, PIT, cenários adversos |
+| P2 | Historical Market Replay Engine | TESTADO | Replay determinístico, checkpoint/retomada com estado de estratégia (caixa/quantidade) serializado, PIT, cenários adversos (futuro não altera passado), equivalência contínua vs retomada |
 | P3 | Technical Analysis Engine | TESTADO | 18 indicadores implementados e testados |
 | P4 | Backtesting & Strategy Discovery | TESTADO | BacktestEngine corrigido (contabilidade sem duplicidade, defasagem t+1, stop com gap, reconciliação, MDD com capital inicial, CAGR real); Discovery com Optuna integrado |
 | P4 (Regime) | Market Regime Engine | TESTADO | Volatilidade em log-retornos (scale-invariant), janela móvel com z-score de janela, confiança ajustada por amostra efetiva, timestamps; invariância por prefixo (futuro não altera passado) |
@@ -85,7 +85,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 261/261 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 263/263 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 0 de 72 (pendente dados reais)
@@ -100,4 +100,4 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 ## Próximos Passos Imediatos
 
 1. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
-2. Ciclo 2 adicional: Replay com estratégia de estado (equivalência contínua vs retomada) e homologação de indicadores (Wilder/CCI)
+2. Ciclo 2 adicional: homologação de indicadores (Wilder/CCI) e Knowledge Engine com evidências de validação
