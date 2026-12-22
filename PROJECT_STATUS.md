@@ -48,6 +48,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 > **Knowledge Engine idempotente V5:** `registrar_estrategia` reutiliza a estratégia por (nome,tipo,ativo,setor) e `registrar_versao` não duplica versões idênticas (hash de conteúdo). Corrige risco de registros duplicados. Teste: `test_knowledge_idempotencia.py`.
 
+> **Pesquisa real V5:** `scripts/pesquisa_real.py` executa walk-forward + Optuna (limiares de momentum/reversão) sobre preços reais do Parquet, otimizando no treino, com teste final intocado, e registra no Knowledge Engine de forma idempotente. Resultado ITUB4/2018–2025: 27 janelas, sharpe de teste negativo e overfitting estimado alto → **resultados negativos preservados** (sem promoção). Teste: `test_research_optimizacao.py`.
+
 ## Bloqueios Atuais
 
 - Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário. Sem ele, o primeiro experimento integrado e a especialização por ação/setor (P6-Especialização) permanecem BLOQUEADOS.

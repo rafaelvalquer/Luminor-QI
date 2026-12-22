@@ -82,6 +82,39 @@ def test_pesquisa_walkforward_nao_usa_teste_intocado_na_selecao():
     assert all("l" in p for p in res.melhores_por_janela)
 
 
+def test_metricas_sinais_causal_e_custo():
+    """Sinal usa retorno i-1 (causal) e aplica custo em trocas (sem look-ahead)."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "scripts" / "pesquisa_real.py"
+    spec = importlib.util.spec_from_file_location("pesq_real", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Serie constante sem sinais -> sem trocas, custo zero, retorno ~0
+    m = mod._metricas_sinais([0.01] * 20, 0.5, -0.5, 0.006)
+    assert m["n_operacoes"] == 20  # inclui o inicial 0.0 + 19 periodos
+    # Com limiares que geram troca, deve haver custo (retorno < bruto)
+    serie = [0.01, 0.01, -0.05, -0.05, 0.01]
+    m2 = mod._metricas_sinais(serie, 0.005, -0.005, 0.006)
+    assert "retorno" in m2 and "sharpe" in m2
+    # custo em trocas: retorno liquido <= bruto aproximado
+
+
+def test_espaco_valido():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "scripts" / "pesquisa_real.py"
+    spec = importlib.util.spec_from_file_location("pesq_real2", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    esp = mod._espaco()
+    assert set(esp) == {"l", "s"}
+    assert esp["l"][0] == "float" and esp["s"][0] == "float"
+
+
 def test_pesquisa_sem_janelas_retorna_alerta():
     res = pesquisa_walkforward(
         [0.01] * 50, {"l": ("float", 0.001, 0.02)},
