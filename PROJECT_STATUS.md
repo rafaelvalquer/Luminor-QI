@@ -5,7 +5,7 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** P14 — Stock Intelligence Engine (implementado/testado); próximas: P15  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real iniciado)
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 387 testes)
 **Última atualização:** 2026-12-22 (suíte: 335 testes passando)
 
 ## Progresso por Fase
@@ -112,3 +112,5 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 1. Fase P15 — Paper Trading Engine (pendente)
 2. Ciclo 3: importar dados reais, primeiro experimento integrado e homologação real (BLOQUEADO por arquivo COTAHIST legítimo)
+3. MotorExecucao como único caminho de execução financeira: BacktestEngine/Discovery/Especialização devem delegar ao motor (refactor pendente)
+4. Persistência Knowledge Engine PostgreSQL: conectar URL real quando banco disponível (módulo `core/knowledge_engine/persistence.py` implementado; homologação real pendente)

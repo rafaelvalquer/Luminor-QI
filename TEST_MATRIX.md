@@ -76,6 +76,8 @@
 - [ ] Teste de busca progressiva (eliminação)
 - [ ] Teste de ensemble
 - [ ] Teste de validação estrutural de estratégias
+- [x] Teste de estratégias causais (sma/ema cross, rsi, momentum, reversao, breakout, bollinger, adx, macd, combinada; sem look-ahead)
+- [x] Teste de bateria de estratégias via MotorExecucao (único caminho de execução financeira)
 
 ### P6 — Especialização por Ação e Setor
 - [ ] Teste de estratégias globais

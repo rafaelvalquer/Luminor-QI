@@ -146,3 +146,5 @@ anos: a aguardar (verificar disponibilidade/autorização por ano; não contorna
 | EXP-REAL-VALE3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1001704.92 lucro=1704.92 MDD=3.04% ops=9 rec=True | 2026-12-22 |
 
 | EXP-REAL-WEGE3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=980121.78 lucro=-19878.22 MDD=3.51% ops=7 rec=True | 2026-12-22 |
+
+| EXP-REAL-ITUB4-2018 | sma_cross (MotorExecucao, walk-forward Optuna) | P4/P5 | Executado (real, à vista) | capital_final=973718.52 lucro=-26281.48 MDD=3.86% ops=2 rec=True | 2026-12-22 |
