@@ -24,11 +24,20 @@
 - [x] Teste de data quality (valores nulos, outliers, consistência)
 - [x] Teste de data quality com eventos corporativos (não falso positivo)
 - [x] Teste de persistência de candles ajustados (preservando originais)
+- [x] Teste de persistência de candles ajustados (preservando originais)
 - [x] Teste de integridade do volume financeiro após ajuste
 - [x] Teste de `ajustar_candle` com múltiplos eventos acumulados e preservação do original
 - [x] Teste de dividendos consecutivos e desdobramento seguido de grupamento
 - [x] Teste de eventos futuros bloqueados e eventos sem procedência temporal (STRICT)
 - [x] Teste de idempotência (duplicidade de evento) e fatores inválidos
+
+### P4/P5/P6 — Backtest, Discovery e Ingestion
+- [x] Teste de backtest com compra/venda, stops/alvos e custos
+- [x] Teste de Strategy Discovery com Optuna (SMA cross-over)
+- [x] Teste de importação sintética com determinismo e SHA-256
+- [x] Teste de manifesto e exportação CSV
+- [x] Teste de classificação causal de tendência/alta e baixa
+- [x] Teste de volatilidade alta e ausência de look-ahead no primeiro candle
 
 ### P2 — Historical Market Replay Engine
 - [ ] Teste de relógio simulado
