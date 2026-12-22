@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import settings
 from core.logging import setup_logging
+from apps.api.routes import router
 
 setup_logging()
 
@@ -37,3 +38,9 @@ async def root() -> dict[str, Any]:
         "docs": "/docs",
         "health": "/health",
     }
+
+
+app.include_router(router, prefix="/api")
+
+
+__all__ = ["app"]

@@ -4,8 +4,8 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** P14 — Stock Intelligence Engine (implementado/testado); próximas: P15  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 387 testes)
+**Fase atual:** P17 — Frontend Completo (implementado/testado); próximas: P18  
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 436 testes)
 **Última atualização:** 2026-12-22 (suíte: 436 testes passando)
 
 ## Progresso por Fase
@@ -34,7 +34,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P15 | Paper Trading Engine | TESTADO | Execução paper com custos sem duplicidade, defasagem por série, posições, P&L realizado/não realizado, rejeições explícitas. **V5:** delega execução ao motor compartilhado (`core/execution`), patrimônio corrigido (`caixa + Σ qtd×preço_mercado`), multiativo com preço do próprio ativo. |
 ## Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), deduplicação por chave única (ticker,data,codbdi,especi) inter-lote, `atualizar_ano` preserva outros anos (substitui só o ano), escrita atômica (.tmp+replace), FATCO=lote (não escala), preços /100 (2 casas implícitas), SSL ativo, `data_referencia` para data futura. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
 | P16 | Aprendizado Contínuo | TESTADO | core/strategy_monitor (models, metrics, detection, health, decisions, runner); Knowledge Engine promoção corrigida; TradeLedger para atribuição de performance; 33 testes P16. Champion/challenger paralelo pendente. |
-| P17 | Frontend Completo | PENDENTE | Scaffold existe; app completo não iniciado |
+| P17 | Frontend Completo | TESTADO | API FastAPI (/health, /api/*) + frontend React+TypeScript+Vite com 9 páginas, tipo TypeScript espelhando Pydantic, build Vite aprovado, lint aprovado, typecheck aprovado |
 | P18 | Segurança e Governança | PENDENTE | Não iniciado |
 | P19 | Benchmark e Otimização | PENDENTE | Não iniciado |
 
@@ -100,7 +100,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 1 de 72 (ITUB4 2018–2025, resultados negativos preservados — sem promoção)
-- Fases TESTADO/VALIDADO: P0–P16 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P17–P19 PENDENTE
+- Fases TESTADO/VALIDADO: P0–P17 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P18–P19 PENDENTE
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
@@ -112,5 +112,5 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 1. Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário
 2. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado)
-3. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível
-4. Fase P16+ (Aprendizado Contínuo, Frontend, Segurança, Benchmark)
+3. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível (atualmente SQLite file-based via LUMINOR_DB_URL)
+4. Fase P18+ (Segurança e Governança, Benchmark e Otimização)

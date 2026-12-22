@@ -1,111 +1,168 @@
+// Análise de Ação (P17) — consome API real: /api/stocks/{ticker}.
+
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
+import { getStockAnalysis, StockAnalysisDetail } from '@/services/api'
+import { Link } from 'react-router-dom'
 
 export default function StockAnalysis() {
   const { ticker } = useParams<{ ticker: string }>()
+  const [detail, setDetail] = useState<StockAnalysisDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!ticker) return
+    const tickerAtual = ticker
+    let cancelled = false
+    async function carregar() {
+      try {
+        setLoading(true)
+        const data = await getStockAnalysis(tickerAtual)
+        if (!cancelled) {
+          setDetail(data)
+          setError(null)
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Erro ao carregar análise')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    carregar()
+    return () => {
+      cancelled = true
+    }
+  }, [ticker])
+
+  if (loading) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold">Análise: {ticker ?? '—'}</h1>
+        <p className="text-muted-foreground">Carregando…</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 rounded-xl border border-destructive/50 bg-destructive/10 text-destructive">
+        <h2 className="text-sm font-semibold">Erro ao carregar a análise</h2>
+        <p className="text-sm text-muted-foreground">{error}</p>
+        <p className="text-sm mt-2">
+          Registre estratégias para este ticker no Knowledge Engine para visualizar a análise.
+        </p>
+      </div>
+    )
+  }
+
+  if (!detail || !ticker) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold">Análise: {ticker ?? '—'}</h1>
+        <p className="text-muted-foreground">Nenhum dado disponível.</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Análise: {ticker}</h1>
-          <p className="text-muted-foreground">Análise quantitativa individual</p>
+          <h1 className="text-2xl font-bold">Análise: {detail.ticker}</h1>
+          <p className="text-muted-foreground">
+            Estratégias registradas e versão recomendada no Knowledge Engine
+          </p>
         </div>
         <div className="flex gap-2">
-          <Badge variant="default">Ativo: {ticker}</Badge>
+          <Badge variant="default">Ativo: {detail.ticker}</Badge>
+          <Link to="/" className="px-3 py-1 rounded-md text-sm border border-border bg-secondary text-secondary-foreground hover:bg-accent transition-colors">
+            Voltar
+          </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="col-span-1 lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6 h-96">
-            <h2 className="text-sm font-semibold mb-4">Gráfico de Candles</h2>
-            <div className="h-full flex items-center justify-center text-muted-foreground">
-              Gráfico de candles — {ticker} (dados da engine)
-            </div>
-          </div>
+      {detail.estrategias.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            Nenhuma estratégia registrada para {detail.ticker}.
+          </p>
         </div>
-        <div className="col-span-1 lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="text-sm font-semibold mb-4">Indicadores</h2>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="lg:col-span-1 rounded-xl border border-border bg-card p-6">
+            <h2 className="text-sm font-semibold mb-4">Estratégias</h2>
             <div className="space-y-3">
-              <div className="flex justify-between text-sm">
-                <span>RSI (14)</span>
-                <span className="font-medium">62.4</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span>MACD</span>
-                <span className="font-medium">0.15</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span>BB Superior</span>
-                <span className="font-medium">—</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span>BB Inferior</span>
-                <span className="font-medium">—</span>
-              </div>
+              {detail.estrategias.map((e, i) => (
+                <div key={i} className="p-3 rounded border border-border/50">
+                  <div className="flex justify-between items-start mb-1">
+                    <span className="font-medium text-sm">{e.nome}</span>
+                    <Badge variant="outline" className="text-xs">
+                      {e.estado_homologacao}
+                    </Badge>
+                  </div>
+                  <div className="text-xs text-muted-foreground mb-1">
+                    Tipo: {e.tipo} · v{e.versao_atual} · {e.ativa ? 'Ativa' : 'Inativa'}
+                  </div>
+                  {e.ultima_versao && (
+                    <div className="mt-2 p-2 rounded bg-secondary/50 text-xs text-muted-foreground">
+                      <div className="flex justify-between mb-1">
+                        <span>Última versão:</span>
+                        <span className="font-medium">v{e.ultima_versao.versao}</span>
+                      </div>
+                      <div className="flex justify-between mb-1">
+                        <span>Origem:</span>
+                        <span>{e.ultima_versao.origem}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Data:</span>
+                        <span>{e.ultima_versao.data_criacao}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-1 rounded-xl border border-border bg-card p-6">
+            <h2 className="text-sm font-semibold mb-4">Métricas da Versão Recomendada</h2>
+            <div className="space-y-3">
+              {detail.estrategias
+                .filter((e) => e.ultima_versao)
+                .flatMap((e) =>
+                  Object.entries(e.ultima_versao!.metricas).map(([nome, valor]) => ({
+                    nome,
+                    valor,
+                    estrategia: e.nome,
+                  }))
+                )
+                .slice(0, 8)
+                .map((m) => (
+                  <div key={`${m.estrategia}-${m.nome}`} className="flex justify-between items-center p-2 rounded border border-border/50">
+                    <span className="text-sm text-muted-foreground">{m.nome}</span>
+                    <span className="text-sm font-medium">{m.valor.toFixed(3)}</span>
+                  </div>
+                ))}
+              {detail.estrategias.filter((e) => !e.ultima_versao).length > 0 && (
+                <div className="p-2 rounded border border-border/50 text-xs text-muted-foreground">
+                  Algumas estratégias não possuem versão promovida com métricas.
+                </div>
+              )}
             </div>
           </div>
         </div>
-        <div className="col-span-1 lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="text-sm font-semibold mb-4">Probabilidades</h2>
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Prob. Valorização</span>
-                  <span className="font-medium text-green-600">68%</span>
-                </div>
-                <div className="w-full bg-secondary/50 rounded-full h-2">
-                  <div className="bg-green-600 h-2 rounded-full" style={{ width: '68%' }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Prob. Desvalorização</span>
-                  <span className="font-medium text-red-600">32%</span>
-                </div>
-                <div className="w-full bg-secondary/50 rounded-full h-2">
-                  <div className="bg-red-600 h-2 rounded-full" style={{ width: '32%' }} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="col-span-1 lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="text-sm font-semibold mb-4">Estratégias Compatíveis</h2>
-            <ul className="space-y-2">
-              <li className="p-3 rounded border border-border/50">
-                <span className="font-medium">Momentum de Curto Prazo</span>
-                <p className="text-xs text-muted-foreground">Evidências: 142 operações OOS</p>
-              </li>
-              <li className="p-3 rounded border border-border/50">
-                <span className="font-medium">Reversão à Média</span>
-                <p className="text-xs text-muted-foreground">Evidências: 89 operações OOS</p>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      )}
 
       <div className="rounded-xl border border-border bg-card p-6">
-        <h2 className="text-sm font-semibold mb-4">Explicabilidade</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded border border-border/50">
-            <h3 className="text-xs font-semibold uppercase mb-2">Por que selecionado</h3>
-            <p className="text-sm">Momentum confirmado em múltiplos timeframes com volume acima da média.</p>
-          </div>
-          <div className="p-4 rounded border border-border/50">
-            <h3 className="text-xs font-semibold uppercase mb-2">Estratégia acionada</h3>
-            <p className="text-sm">Momentum de Curto Prazo — entrada em rompimento de resistência.</p>
-          </div>
-          <div className="p-4 rounded border border-border/50">
-            <h3 className="text-xs font-semibold uppercase mb-2">Fatores de risco</h3>
-            <p className="text-sm">Volatilidade acima da média setorial; correlação com Ibovespa 0.78.</p>
-          </div>
-        </div>
+        <h2 className="text-sm font-semibold mb-4">Sobre os Dados</h2>
+        <p className="text-sm text-muted-foreground">
+          Todos os dados exibidos são provenientes do Knowledge Engine (P9) e respeitam o
+          princípio point-in-time. Não há dados fictícios nem look-ahead bias. Preços,
+          indicadores técnicos e sinais históricos são preenchidos apenas quando há
+          versões registradas com métricas de validação.
+        </p>
       </div>
     </div>
   )

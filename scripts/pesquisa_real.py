@@ -652,7 +652,8 @@ def main() -> int:
     args = ap.parse_args()
 
     ativos = [a.strip().upper() for a in args.ativos.split(",") if a.strip()]
-    ke = KnowledgeEngine()
+    db_url = os.environ.get("LUMINOR_DB_URL", "sqlite:///data/knowledge.db")
+    ke = KnowledgeEngine(db_url=db_url)
     resultados: list[dict[str, Any]] = []
     for ativo in ativos:
         try:

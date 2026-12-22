@@ -1,29 +1,98 @@
-import { Suspense, useState } from 'react'
-import { LayoutDashboard, BarChart, TrendingUp, ShieldAlert, Clock, Settings } from 'lucide-react'
-import { Link } from 'react-router-dom'
+// Dashboard principal (P17) — consome API real: health, opportunities, strategies.
+
+import { useEffect, useState } from 'react'
+import { LayoutDashboard, BarChart, TrendingUp, ShieldAlert, Clock, Settings, Activity, Zap } from 'lucide-react'
+import { useLocation, NavLink } from 'react-router-dom'
 import { useMarketData } from '@/contexts/MarketDataContext'
+import { getHealth, listOpportunities, listStrategies, HealthDetailed } from '@/services/api'
+import { Badge } from '@/components/ui/badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/market-overview', label: 'Visão do Mercado', icon: BarChart },
   { path: '/opportunity-ranking', label: 'Ranking de Oportunidades', icon: TrendingUp },
+  { path: '/stock-analysis/ITUB4', label: 'Análise ITUB4', icon: Activity },
   { path: '/strategy-explorer', label: 'Explorador de Estratégias', icon: ShieldAlert },
   { path: '/portfolio-manager', label: 'Carteira', icon: Clock },
   { path: '/investment-simulator', label: 'Simulador de Investimentos', icon: Settings },
-  { path: '/alerts', label: 'Alertas', icon: Clock },
+  { path: '/alerts', label: 'Alertas', icon: Zap },
   { path: '/data-status', label: 'Status dos Dados', icon: ShieldAlert },
 ]
 
 export default function Dashboard() {
   const { connected, lastUpdate } = useMarketData()
-  const [activePath, setActivePath] = useState('/')
+  const location = useLocation()
+  const [health, setHealth] = useState<HealthDetailed | null>(null)
+  const [opportunities, setOpportunities] = useState<{ ticker: string; nome: string; score: number; status: string }[]>([])
+  const [strategies, setStrategies] = useState<{ nome: string; tipo: string; ativa: boolean; estado_homologacao: string }[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    async function carregar() {
+      try {
+        setLoading(true)
+        const [h, ops, strats] = await Promise.all([getHealth(), listOpportunities(), listStrategies()])
+        if (!cancelled) {
+          setHealth(h)
+          setOpportunities(
+            ops.map((o) => ({
+              ticker: o.ticker,
+              nome: o.nome,
+              score: o.score,
+              status: o.status,
+            }))
+          )
+          setStrategies(
+            strats.map((s) => ({
+              nome: s.nome,
+              tipo: s.tipo,
+              ativa: s.ativa,
+              estado_homologacao: s.estado_homologacao,
+            }))
+          )
+          setError(null)
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Erro ao carregar dados')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    carregar()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="space-y-6 p-6">
+        <h1 className="text-2xl font-bold">Luminor Quant Intelligence</h1>
+        <p className="text-muted-foreground">Carregando dados…</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 rounded-xl border border-destructive/50 bg-destructive/10 text-destructive">
+        <h2 className="text-sm font-semibold">Erro ao carregar o dashboard</h2>
+        <p className="text-sm text-muted-foreground">{error}</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Luminor Quant Intelligence</h1>
-          <p className="text-muted-foreground">Laboratório de Pesquisa Quantitativo — B3</p>
+          <p className="text-muted-foreground">
+            Laboratório de Pesquisa Quantitativo — B3
+          </p>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <div
@@ -34,73 +103,116 @@ export default function Dashboard() {
             <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
             {connected ? 'Conectado' : 'Desconectado'}
           </div>
+          {health && (
+            <span className="text-muted-foreground">
+              {health.service} v{health.version} · {health.status}
+            </span>
+          )}
           {lastUpdate && (
-            <span>Última atualização: {new Date(lastUpdate).toLocaleString('pt-BR')}</span>
+            <span className="text-muted-foreground">
+              Última atualização: {new Date(lastUpdate).toLocaleString('pt-BR')}
+            </span>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {navItems.map((item) => (
-          <Link
-            key={item.path}
-            to={item.path}
-            onClick={() => setActivePath(item.path)}
-            className={`group relative p-6 rounded-xl border border-border bg-card hover:bg-accent transition-colors cursor-pointer ${
-              activePath === item.path ? 'border-primary bg-primary/5' : ''
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <item.icon className={`w-6 h-6 ${activePath === item.path ? 'text-primary' : 'text-muted-foreground'}`} />
-              <span className={activePath === item.path ? 'font-medium text-primary' : 'font-medium text-foreground'}>
-                {item.label}
-              </span>
-            </div>
-          </Link>
-        ))}
+      {/* KPIs */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground uppercase tracking-wider">Estratégias</div>
+          <div className="text-2xl font-bold">{strategies.length}</div>
+          <div className="text-xs text-muted-foreground mt-1">
+            {strategies.filter((s) => s.ativa).length} ativas
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground uppercase tracking-wider">Oportunidades</div>
+          <div className="text-2xl font-bold">{opportunities.length}</div>
+          <div className="text-xs text-muted-foreground mt-1">
+            {opportunities.filter((o) => o.status === 'buy').length} sinais de compra
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground uppercase tracking-wider">Conexão</div>
+          <div className="text-2xl font-bold">{connected ? 'OK' : 'OFF'}</div>
+          <div className="text-xs text-muted-foreground mt-1">{health?.status}</div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground uppercase tracking-wider">Motores</div>
+          <div className="text-2xl font-bold">{Object.keys(health?.engines ?? {}).length}</div>
+          <div className="text-xs text-muted-foreground mt-1">execution · knowledge · strategies</div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="col-span-1 lg:col-span-2">
-          <Suspense fallback={<div className="h-64 bg-card rounded-xl border border-border animate-pulse" />}>
-            <MarketChart />
-          </Suspense>
-        </div>
-        <div className="col-span-1 lg:col-span-1">
-          <Suspense fallback={<div className="h-64 bg-card rounded-xl border border-border animate-pulse" />}>
-            <TopOpportunities />
-          </Suspense>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function MarketChart() {
-  return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <h2 className="text-sm font-semibold mb-4">Ibovespa — Últimos 30 dias</h2>
-      <div className="h-80 w-full flex items-center justify-center text-muted-foreground">
-        Gráfico de candles (dados da engine)
-      </div>
-    </div>
-  )
-}
-
-function TopOpportunities() {
-  return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <h2 className="text-sm font-semibold mb-4">Melhores Oportunidades</h2>
-      <div className="space-y-3">
-        {['ITUB4', 'WEGE3', 'VALE3', 'PETR4'].map((ticker) => (
-          <div key={ticker} className="flex justify-between items-center py-2 border-b border-border/50 last:border-0">
-            <span className="font-medium">{ticker}</span>
-            <span className="text-right">
-              <span className="text-green-600 font-semibold">+2,3%</span>
-            </span>
+        <div className="lg:col-span-2 rounded-xl border border-border bg-card p-6">
+          <div className="flex justify-between items-end mb-4">
+            <h2 className="text-sm font-semibold">Navegação rápida</h2>
           </div>
-        ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  `p-4 rounded-xl border border-border bg-card hover:bg-accent transition-colors cursor-pointer flex items-center gap-3 ${
+                    isActive ? 'border-primary bg-primary/5' : ''
+                  }`
+                }
+              >
+                <item.icon className={`w-5 h-5 ${item.path === location.pathname ? 'text-primary' : 'text-muted-foreground'}`} />
+                <span className={`text-sm font-medium ${item.path === location.pathname ? 'text-primary' : 'text-foreground'}`}>
+                  {item.label}
+                </span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-1 rounded-xl border border-border bg-card p-6">
+          <h2 className="text-sm font-semibold mb-4">Motores do sistema</h2>
+          <ul className="space-y-2 text-sm">
+            {Object.entries(health?.engines ?? {}).map(([nome, status]) => (
+              <li key={nome} className="flex justify-between items-center p-2 rounded border border-border/50">
+                <span className="text-muted-foreground">{nome}</span>
+                <Badge variant="default" className="text-xs">
+                  {status}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
+
+      {opportunities.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-6">
+          <h2 className="text-sm font-semibold mb-4">Top Oportunidades</h2>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Ativo</TableHead>
+                  <TableHead className="text-right">Nome</TableHead>
+                  <TableHead className="text-center">Score</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {opportunities.map((o) => (
+                  <TableRow key={o.ticker}>
+                    <TableCell className="font-medium">{o.ticker}</TableCell>
+                    <TableCell className="text-right text-sm text-muted-foreground">{o.nome}</TableCell>
+                    <TableCell className="text-center">{o.score}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={o.status === 'buy' ? 'default' : 'secondary'}>{o.status}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -20,6 +20,15 @@ from core.knowledge_engine.models import (
     StrategyRecord,
     StrategyVersion,
 )
+from core.knowledge_engine.persistence import (
+    KnowledgeEntryPersisted,
+    KnowledgeRecordPersisted,
+    StrategyPersisted,
+    StrategyVersionPersisted,
+    init_db,
+    list_records,
+    persist_record,
+)
 
 
 @dataclass
@@ -40,14 +49,152 @@ class KnowledgeEngine:
     completa (origem, versão, data, parâmetros, métricas).
     """
 
-    def __init__(self) -> None:
-        """Inicializa o engine com base de conhecimento vazia."""
+    def __init__(self, db_url: str | None = None) -> None:
+        """Inicializa o engine com base de conhecimento vazia.
+
+        Quando ``db_url`` e informado, usa persistência SQLAlchemy
+        (PostgreSQL/SQLite) e carrega estrategias ja registradas.
+        Quando omitido, opera apenas em memoria (compatível com testes).
+        """
         self._estrategias: dict[str, StrategyRecord] = {}
         self._contador_ids: dict[str, int] = {}
-        # Índice para idempotencia: mesmo nome/tipo/ativo/setor nao duplica estrategia
         self._por_identidade: dict[tuple[Any, ...], str] = {}
-        # Indice de versao por hash de conteudo (parametros/metricas/origem)
         self._versao_por_hash: dict[tuple[str, str], str] = {}
+        self._db_url = db_url
+        self._session_factory = None
+        if db_url is not None:
+            db = init_db(db_url)
+            self._session_factory = db["session_factory"]
+            self._carregar_do_banco()
+
+    def _carregar_do_banco(self) -> None:
+        """Carrega estrategias ja registradas do banco de persistencia."""
+        if self._session_factory is None:
+            return
+
+        with self._session_factory() as session:
+            records = list_records(session)
+            for rec in records:
+                estrategia = rec.strategy
+                versoes: list[StrategyVersion] = []
+                for v in rec.versoes:
+                    versoes.append(
+                        StrategyVersion(
+                            id=v.id,
+                            strategy_id=v.strategy_id,
+                            versao=v.versao,
+                            parametros=v.parametros,
+                            regras=v.regras,
+                            metricas=v.metricas,
+                            data_criacao=datetime.fromisoformat(v.data_criacao_iso).date() if v.data_criacao_iso else date.min,
+                            origem=v.origem,
+                            observacoes=v.observacoes,
+                            dados_referencia=v.dados_referencia,
+                        )
+                    )
+                conhecimento = []
+                for e in rec.conhecimento:
+                    conhecimento.append(
+                        KnowledgeEntry(
+                            id=e.id,
+                            strategy_id=e.strategy_id,
+                            versao_id=e.versao_id,
+                            tipo=e.tipo,
+                    descricao=e.descricao,
+                    data_registro=datetime.fromisoformat(e.data_registro_iso) if e.data_registro_iso else datetime.min,
+                    origem_dados=e.origem_dados,
+                    periodo_inicio=datetime.fromisoformat(e.periodo_inicio_iso).date() if e.periodo_inicio_iso else None,
+                    periodo_fim=datetime.fromisoformat(e.periodo_fim_iso).date() if e.periodo_fim_iso else None,
+                    observacoes=e.observacoes,
+                    tags=e.tags or [],
+                        )
+                    )
+                strategy = Strategy(
+                    id=estrategia.strategy_id,
+                    nome=estrategia.nome,
+                    descricao=estrategia.descricao,
+                    tipo=estrategia.tipo,
+                    ativo=estrategia.ativo,
+                    setor=estrategia.setor,
+                    criado_em=datetime.fromisoformat(estrategia.criacao_iso) if estrategia.criacao_iso else datetime.now(),
+                    atualizado_em=datetime.fromisoformat(estrategia.atualizado_em_iso) if estrategia.atualizado_em_iso else datetime.now(),
+                    versao_atual=estrategia.versao_atual,
+                    ativa=estrategia.ativa,
+                    estado_homologacao=estrategia.estado_homologacao,
+                    criterios_desativacao=[],
+                    desativada_em=None,
+                    historico_alteracoes=[],
+                )
+                record = StrategyRecord(strategy=strategy, versoes=versoes, conhecimento=conhecimento)
+                self._estrategias[estrategia.strategy_id] = record
+                self._por_identidade[(estrategia.nome, estrategia.tipo, estrategia.ativo, estrategia.setor)] = estrategia.strategy_id
+                self._contador_ids["STRAT"] = max(self._contador_ids.get("STRAT", 0), int(estrategia.strategy_id.split("_")[-1]) if "_" in estrategia.strategy_id else 0)
+                for v in versoes:  # type: ignore[assignment]
+                    self._contador_ids[f"VER{v.strategy_id[-4:]}"] = max(self._contador_ids.get(f"VER{v.strategy_id[-4:]}", 0), int(v.id.split("_")[-1]) if "_" in v.id else 0)
+                    h = self._hash_conteudo(v.parametros, v.metricas, v.origem, v.regras)
+                    self._versao_por_hash[(v.strategy_id, h)] = v.id
+
+    def _persist(self) -> None:
+        """Persist todo o estado em memoria para o banco de dados."""
+        if self._session_factory is None:
+            return
+
+        for record in self._estrategias.values():
+            s = record.strategy
+            versoes_persisted = []
+            for v in record.versoes:
+                versoes_persisted.append(
+                    StrategyVersionPersisted(
+                        id=v.id,
+                        strategy_id=v.strategy_id,
+                        versao=v.versao,
+                        parametros=v.parametros,
+                        regras=v.regras,
+                        metricas=v.metricas,
+                        data_criacao_iso=v.data_criacao.isoformat() if hasattr(v.data_criacao, 'isoformat') else str(v.data_criacao),
+                        origem=v.origem,
+                        observacoes=v.observacoes,
+                        dados_referencia=v.dados_referencia,
+                        tags=[],
+                    )
+                )
+            conhecimento_persisted = []
+            for e in record.conhecimento:
+                conhecimento_persisted.append(
+                    KnowledgeEntryPersisted(
+                        id=e.id,
+                        strategy_id=e.strategy_id,
+                        versao_id=e.versao_id,
+                        tipo=e.tipo,
+                        descricao=e.descricao,
+                        data_registro_iso=e.data_registro.isoformat() if hasattr(e.data_registro, 'isoformat') else str(e.data_registro),
+                        origem_dados=e.origem_dados,
+                        periodo_inicio_iso=e.periodo_inicio.isoformat() if e.periodo_inicio and hasattr(e.periodo_inicio, 'isoformat') else None,
+                        periodo_fim_iso=e.periodo_fim.isoformat() if e.periodo_fim and hasattr(e.periodo_fim, 'isoformat') else None,
+                        observacoes=e.observacoes,
+                        tags=e.tags or [],
+                    )
+                )
+            rec = KnowledgeRecordPersisted(
+                strategy=StrategyPersisted(
+                    strategy_id=s.id,
+                    nome=s.nome,
+                    descricao=s.descricao,
+                    tipo=s.tipo,
+                    ativo=s.ativo,
+                    setor=s.setor,
+                    criacao_iso=s.criado_em.isoformat() if s.criado_em else "",
+                    atualizado_em_iso=s.atualizado_em.isoformat() if s.atualizado_em else "",
+                    versao_atual=s.versao_atual,
+                    ativa=s.ativa,
+                    estado_homologacao=s.estado_homologacao,
+                ),
+                versoes=versoes_persisted,
+                conhecimento=conhecimento_persisted,
+            )
+            with self._session_factory() as session:
+                persist_record(session, rec)
+                session.commit()
 
     @staticmethod
     def _hash_conteudo(parametros: dict[str, Any], metricas: dict[str, Any], origem: str, regras: dict[str, Any]) -> str:
@@ -97,6 +244,7 @@ class KnowledgeEngine:
         record = StrategyRecord(strategy=strategy)
         self._estrategias[strategy_id] = record
         self._por_identidade[identidade] = strategy_id
+        self._persist()
         return RegistroResultado(
             sucesso=True,
             strategy_id=strategy_id,
@@ -160,6 +308,7 @@ class KnowledgeEngine:
         record.strategy.versao_atual = versao
         record.strategy.atualizado_em = datetime.now()
         self._versao_por_hash[(strategy_id, h)] = version_id
+        self._persist()
 
         # Registra entrada de conhecimento para a nova versão
         self._adicionar_conhecimento(
@@ -245,6 +394,7 @@ class KnowledgeEngine:
             observacoes=observacoes,
             tags=["validacao"],
         )
+        self._persist()
 
         return RegistroResultado(
             sucesso=True,
@@ -278,6 +428,7 @@ class KnowledgeEngine:
             observacoes=observacoes,
             tags=["rejeitada"],
         )
+        self._persist()
 
         return RegistroResultado(
             sucesso=True,
@@ -347,6 +498,7 @@ class KnowledgeEngine:
             observacoes=observacoes,
             tags=["promovida"],
         )
+        self._persist()
 
         return RegistroResultado(
             sucesso=True,
@@ -446,6 +598,7 @@ class KnowledgeEngine:
                 "evidencias": evidencias or {},
             }
         )
+        self._persist()
         return RegistroResultado(
             sucesso=True,
             strategy_id=strategy_id,
@@ -489,6 +642,7 @@ class KnowledgeEngine:
                 "motivos": list(motivos),
             }
         )
+        self._persist()
         return RegistroResultado(
             sucesso=True,
             strategy_id=strategy_id,

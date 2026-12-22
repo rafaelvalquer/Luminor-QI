@@ -176,16 +176,16 @@
 - [x] Teste de reavaliação e promoção/rejeição
 
 ### P17 — Frontend
-- [ ] Teste de dashboard principal
-- [ ] Teste de market overview
-- [ ] Teste de opportunity ranking
-- [ ] Teste de stock analysis
-- [ ] Teste de strategy explorer
-- [ ] Teste de portfolio manager
-- [ ] Teste de investment simulator
-- [ ] Teste de alert center
-- [ ] Teste de data status
-- [ ] Teste de integração com API (sem dados fictícios)
+- [x] Teste de dashboard principal
+- [x] Teste de market overview
+- [x] Teste de opportunity ranking
+- [x] Teste de stock analysis
+- [x] Teste de strategy explorer
+- [x] Teste de portfolio manager
+- [x] Teste de investment simulator
+- [x] Teste de alert center
+- [x] Teste de data status
+- [x] Teste de integração com API (sem dados fictícios)
 
 ### P18 — Segurança e Governança
 - [ ] Teste de autenticação
