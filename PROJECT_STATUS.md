@@ -24,7 +24,7 @@
 | P7 | Backtesting Engine | Concluída | 2026-12-22 | 2026-12-22 | Resultados consistentes com regras de execução e custos aplicáveis (implementado em P4) |
 | P8 | Validação Estatística | Concluída | 2026-12-22 | 2026-12-22 | Evidências de vantagem estatística persistente, líquida de custos |
 | P9 | Knowledge Engine | Concluída | 2026-12-22 | 2026-12-22 | Registro, versionamento e rastreabilidade completa de estratégias validadas |
-| P10 | Probability Engine | Pendente | — | — | Probabilidades calibradas e testadas fora da amostra |
+| P10 | Probability Engine | Concluída | 2026-12-22 | 2026-12-22 | Probabilidades calibradas e testadas fora da amostra (regressão logística, Brier/Log Loss, calibração, validação OOS) |
 | P11 | Portfolio Optimization Engine | Pendente | — | — | Comparação positiva e robusta contra carteiras de referência |
 | P12 | Live Market Data Engine | Pendente | — | — | Recebimento confiável e atualização consistente |
 | P13 | Live Market Intelligence Engine | Pendente | — | — | Decisões coerentes com engine histórica com dados correntes |
@@ -95,21 +95,20 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 213 testes passando (backend)
+- Cobertura de testes: 226 testes passando (backend)
 - Linhas de código Python: ~6.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 11 de 19 (P0, P1, P2, P3, P4-Backtest, P4-Regime, P5, P6-DataIngestion, P7, P8, P9 concluídas; P6-Especializacao, P10-P19 pendentes)
-- Ruff check: aprovado (59 arquivos)
-- Ruff format: aprovado (59 arquivos)
+- Fases concluídas: 12 de 19 (P0, P1, P2, P3, P4-Backtest, P4-Regime, P5, P6-DataIngestion, P7, P8, P9, P10 concluídas; P6-Especializacao, P11-P19 pendentes)
+- Ruff check: aprovado (62 arquivos)
+- Ruff format: aprovado (62 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 213/213 aprovado
+- Pytest: 226/226 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado
 
 ## Próximos Passos Imediatos
 
-1. Fase P10 — Probability Engine (probabilidades calibradas fora da amostra)
-2. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
-3. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)
+1. Fase P11 — Portfolio Optimization Engine (otimização de carteira)
+2. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)

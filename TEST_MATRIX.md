@@ -117,12 +117,12 @@
 - [x] Teste de rastreabilidade completa
 
 ### P10 — Probability Engine
-- [ ] Teste de probabilidade de valorização/desvalorização
-- [ ] Teste de retorno esperado, mediana, quantis
-- [ ] Teste de probabilidade de atingir alvo e stop
-- [ ] Teste de regressão logística e modelos de classificação
-- [ ] Teste de calibração probabilística (Brier Score, Log Loss, Reliability Diagrams)
-- [ ] Teste fora da amostra
+- [x] Teste de probabilidade de valorização/desvalorização
+- [x] Teste de retorno esperado, mediana, quantis
+- [x] Teste de probabilidade de atingir alvo e stop
+- [x] Teste de regressão logística e modelos de classificação
+- [x] Teste de calibração probabilística (Brier Score, Log Loss, Reliability Diagrams)
+- [x] Teste fora da amostra
 
 ### P11 — Portfolio Optimization Engine
 - [ ] Teste de alocação Equal Weight
