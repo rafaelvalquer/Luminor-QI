@@ -5,8 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from typing import Optional
 
-from core.execution.models import PosicaoPaper
+from core.execution.models import PosicaoPaper, TradeLedger
 
 
 class LadoPaper(str, Enum):
@@ -33,6 +34,8 @@ class OrdemPaper:
     status: StatusOrdemPaper = StatusOrdemPaper.PENDENTE
     custo: float = 0.0  # custo efetivamente debitado (corretagem+emolumentos+slippage)
     observacoes: str = ""
+    strategy_id: Optional[str] = None
+    version_id: Optional[str] = None
 
 
 @dataclass
@@ -46,6 +49,12 @@ class CarteiraPaper:
     # P&L realizado acumulado (soma de realized das vendas/fechamentos)
     pnl_realizado: float = 0.0
     custos_total: float = 0.0
+    # Equity curve (patrimônio por ponto de avaliação, inclui capital_inicial)
+    equity_curve: list[float] = field(default_factory=list)
+    # Ledger de trades fechados (atribuição de performance P16)
+    trade_ledger: list[TradeLedger] = field(default_factory=list)
+    strategy_id: Optional[str] = None
+    version_id: Optional[str] = None
     # P&L não realizado (mark-to-market) é calculado a partir das posições e preços atuais
 
     def pnl_nao_realizado(self, precos_atuais: dict[str, float]) -> float:
@@ -77,4 +86,11 @@ class CarteiraPaper:
         return total
 
 
-__all__ = ["OrdemPaper", "PosicaoPaper", "CarteiraPaper", "LadoPaper", "StatusOrdemPaper"]
+__all__ = [
+    "OrdemPaper",
+    "PosicaoPaper",
+    "CarteiraPaper",
+    "LadoPaper",
+    "StatusOrdemPaper",
+    "TradeLedger",
+]

@@ -29,7 +29,7 @@ histórico, sem look-ahead e sem dados sintéticos na base real.
 | P13 | Live Market Intelligence Engine | TESTADO |
 | P14 | Stock Intelligence Engine | TESTADO |
 | P15 | Paper Trading Engine | TESTADO |
-| P16 | Aprendizado Contínuo | PENDENTE |
+| P16 | Aprendizado Contínuo | TESTADO |
 | P17 | Frontend Completo | PENDENTE |
 | P18 | Segurança e Governança | PENDENTE |
 | P19 | Benchmark e Otimização | PENDENTE |
@@ -51,3 +51,24 @@ Prioridades:
 - Ciclo 3: P11 Portfolio, P6-Especialização, P12 Live Data, P13 Live Intel, P14 Stock Intel, P15 Paper Trading (concluído).
 - Ciclo 4 (atual): coleta e banco histórico reais (esta sessão) — infraestrutura preparada;
   população real BLOQUEADA por ausência de fonte/arquivo legítimo.
+
+## P16 — Aprendizado Contínuo (aceitação)
+
+Objetivo: monitorar desempenho de estratégias/versões ao longo do tempo,
+detectar deterioração com guardrails estatísticos e suportar rollback +
+promoção/rejeição controlada (sem promoção automática).
+
+Critérios:
+- core/strategy_monitor implementado com: models, metrics, detection,
+  health, decisions, runner.
+- Promoção do Knowledge Engine atualiza versao_atual/ativa e registra
+  aprovador/evidências; versao_recomendada não recai sobre versão
+  não promovida.
+- TradeLedger em ResultadoExecucao/CarteiraPaper para atribuição de
+  performance por estratégia/versão.
+- Detecção de deterioração: sharpe baixo, drawdown excedido, amostra
+  insuficiente, PIT violation, stale data; histerese e mínimo de amostra.
+- Avaliação de saúde: NORMAL/ATENCAO/DETERIORADA/INCOMPLETO com ação
+  recomendada (nao_agir/notificar/reavaliar/rollback/prop_campeao).
+- Decisões imutáveis: PromotionDecision e RollbackRecord com aprovador.
+- 33 testes P16 passando; ruff/mypy limpos.

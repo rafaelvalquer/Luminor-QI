@@ -291,8 +291,15 @@ class KnowledgeEngine:
         strategy_id: str,
         versao_id: str,
         observacoes: str = "",
+        aprovador: str | None = None,
+        evidencias: dict[str, Any] | None = None,
     ) -> RegistroResultado:
-        """Promove uma versão da estratégia como a ativa recomendada."""
+        """Promove uma versão da estratégia como a ativa recomendada (champion).
+
+        Define a estratégia como ativa, atualiza ``versao_atual`` para a
+        versão promovida e registra a decisão com evidências e aprovador
+        para trilha de auditoria (P16).
+        """
         if strategy_id not in self._estrategias:
             return RegistroResultado(
                 sucesso=False,
@@ -302,8 +309,12 @@ class KnowledgeEngine:
             )
 
         record = self._estrategias[strategy_id]
-        versao_encontrada = any(v.id == versao_id for v in record.versoes)
-        if not versao_encontrada:
+        versao_obj: StrategyVersion | None = None
+        for v in record.versoes:
+            if v.id == versao_id:
+                versao_obj = v
+                break
+        if versao_obj is None:
             return RegistroResultado(
                 sucesso=False,
                 strategy_id=strategy_id,
@@ -311,11 +322,27 @@ class KnowledgeEngine:
                 mensagem=f"Versão {versao_id} não encontrada na estratégia {strategy_id}",
             )
 
+        # Atualiza a estratégia: versão ativa recomendada (champion)
+        record.strategy.ativa = True
+        record.strategy.versao_atual = versao_obj.versao
+        record.strategy.atualizado_em = datetime.now()
+        record.strategy.historico_alteracoes.append(
+            {
+                "acao": "promocao",
+                "em": datetime.now().isoformat(),
+                "versao_id": versao_id,
+                "versao": versao_obj.versao,
+                "observacoes": observacoes,
+                "aprovador": aprovador,
+                "evidencias": evidencias or {},
+            }
+        )
+
         self._adicionar_conhecimento(
             strategy_id=strategy_id,
             versao_id=versao_id,
             tipo="promocao",
-            descricao=f"Versão {versao_id} promovida como ativa",
+            descricao=f"Versão {versao_obj.versao} promovida como ativa (champion)",
             origem_dados="knowledge_engine",
             observacoes=observacoes,
             tags=["promovida"],
@@ -324,8 +351,8 @@ class KnowledgeEngine:
         return RegistroResultado(
             sucesso=True,
             strategy_id=strategy_id,
-            versao=0,
-            mensagem=f"Versão {versao_id} promovida",
+            versao=versao_obj.versao,
+            mensagem=f"Versão {versao_obj.versao} promovida como ativa para estratégia {strategy_id}",
         )
 
     def listar_estrategias(self, ativa_apenas: bool = False) -> list[StrategyRecord]:
@@ -349,19 +376,24 @@ class KnowledgeEngine:
         return None
 
     def versao_recomendada(self, strategy_id: str) -> StrategyVersion | None:
-        """Retorna a versão mais recente promovida de uma estratégia."""
+        """Retorna a versão mais recente promovida (champion) da estratégia.
+
+        Retorna ``None`` quando não há versão promovida — não recai sobre a
+        versão mais recente não validada, evitando promover automaticamente
+        estratégias sem homologação.
+        """
         record = self._estrategias.get(strategy_id)
         if record is None:
             return None
-        promovidas = [e for e in record.conhecimento if e.tipo == "promovida"]
+        promovidas = [e for e in record.conhecimento if e.tipo == "promocao"]
         if not promovidas:
-            return record.versao_mais_recente()
-        # Pega a última promoção
+            return None
+        # Pega a última promoção por data de registro
         ultima_promocao = max(promovidas, key=lambda e: e.data_registro)
         for v in record.versoes:
             if v.id == ultima_promocao.versao_id:
                 return v
-        return record.versao_mais_recente()
+        return None
 
     def filtrar_por_tipo(self, tipo: str) -> list[StrategyRecord]:
         """Filtra estratégias por tipo (ex: 'sma_crossover')."""
@@ -379,7 +411,7 @@ class KnowledgeEngine:
     ) -> RegistroResultado:
         """Define o estado de homologação de uma estratégia.
 
-        Estados aceitos: PENDENTE, VALIDADO, HOMOLOGADO.
+        Estados aceitos: PENDENTE, VALIDADO, HOMOLOGADO, DESATIVADA.
         Não promove para HOMOLOGADO sem evidências de validação (ex.: métricas
         out-of-sample). Registra alteração em historico_alteracoes.
         """
@@ -390,7 +422,7 @@ class KnowledgeEngine:
                 versao=0,
                 mensagem=f"Estratégia {strategy_id} não encontrada",
             )
-        if estado not in ("PENDENTE", "VALIDADO", "HOMOLOGADO"):
+        if estado not in ("PENDENTE", "VALIDADO", "HOMOLOGADO", "DESATIVADA"):
             return RegistroResultado(
                 sucesso=False,
                 strategy_id=strategy_id,

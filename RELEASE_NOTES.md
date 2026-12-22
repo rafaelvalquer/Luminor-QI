@@ -1,5 +1,17 @@
 # RELEASE_NOTES.md — Notas de Release
 
+## v0.2.1 — 2026-12-22
+
+### Fase P16 — Aprendizado Contínuo (Concluída)
+
+#### Novidades
+- **core/strategy_monitor**: pacote completo com `models` (HealthStatus, MonitorAction, DeterioracaoSignal, MonitoringObservation, StrategyHealthSnapshot, RollbackRecord, PromotionDecision, StrategyMonitorConfig), `metrics` (sharpe_ratio, max_drawdown, profit_factor, hit_rate, expectancy, compute_window_metrics), `detection` (detectar_deterioracao com guardrails estatísticos, histerese e mínimo de amostra), `health` (avaliar_saude com status NORMAL/ATENCAO/DETERIORADA/INCOMPLETO e ação recomendada), `decisions` (DecisoesMonitor com PromotionDecision e RollbackRecord imutáveis), `runner` (StrategyMonitorRunner com ciclo observação → health check → decisão).
+- **Knowledge Engine**: `promover_estrategia` agora atualiza `ativa=True`, `versao_atual` e registra aprovador/evidências; `versao_recomendada` não recai sobre versão não promovida; `definir_homologacao` aceita `DESATIVADA`.
+- **TradeLedger**: novo modelo em `core.execution.models` para atribuição de performance por estratégia/versão (pnl_realizado, motivo_saída, entry/exit preços); populado automaticamente por `MotorExecucao.executar`.
+- **ResultadoExecucao/CarteiraPaper**: campos `strategy_id`, `version_id`, `trade_ledger` e `equity_curve`.
+- **Testes**: 33 novos testes P16 (monitoramento, deterioração, rollback, promoção/rejeição). Suíte total: 436 testes passando.
+- Ruff check e mypy aprovados em todos os arquivos modificados.
+
 ## v0.2.0 — 2026-12-21
 
 ### Fase P1 — Market Data Engine (Concluída)

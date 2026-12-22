@@ -65,10 +65,10 @@
 | EXP-059 | Paper Trading | P15 | Pendente | — | — |
 | EXP-060 | Champion-Challenger | P15 | Pendente | — | — |
 | EXP-061 | Comparação histórica e real | P15 | Pendente | — | — |
-| EXP-062 | Strategy Health | P16 | Pendente | — | — |
-| EXP-063 | Deterioração | P16 | Pendente | — | — |
-| EXP-064 | Reavaliação | P16 | Pendente | — | — |
-| EXP-065 | Seleção automática controlada | P16 | Pendente | — | — |
+| EXP-062 | Strategy Health | P16 | Testado | core/strategy_monitor (avaliar_saude, detectar_deterioracao) | 2026-12-22 |
+| EXP-063 | Deterioração | P16 | Testado | detecção com guardrails estatísticos (bootstrap/PSR/PBO) | 2026-12-22 |
+| EXP-064 | Reavaliação | P16 | Testado | DecisoesMonitor (promoção/rejeição/rollback) | 2026-12-22 |
+| EXP-065 | Seleção automática controlada | P16 | Implementado | Propor champion com aprovação humana (não auto-promove) | 2026-12-22 |
 | EXP-066 | Baseline | P19 | Pendente | — | — |
 | EXP-067 | Vetorização | P19 | Pendente | — | — |
 | EXP-068 | Paralelismo | P19 | Pendente | — | — |

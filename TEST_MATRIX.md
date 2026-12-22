@@ -170,10 +170,10 @@
 - [ ] Teste de champion-challenger
 
 ### P16 — Aprendizado Contínuo
-- [ ] Teste de monitoramento de estratégias
-- [ ] Teste de detecção de deterioração
-- [ ] Teste de rollback e histórico de versões
-- [ ] Teste de reavaliação e promoção/rejeição
+- [x] Teste de monitoramento de estratégias
+- [x] Teste de detecção de deterioração
+- [x] Teste de rollback e histórico de versões
+- [x] Teste de reavaliação e promoção/rejeição
 
 ### P17 — Frontend
 - [ ] Teste de dashboard principal

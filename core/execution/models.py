@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Optional
 
 
 @dataclass
@@ -12,6 +13,32 @@ class PosicaoPaper:
     ticker: str
     quantidade: float
     preco_medio: float
+
+
+@dataclass
+class TradeLedger:
+    """Registro imutável de um ciclo completo compra→venda (ou posição aberta).
+
+    Usado para atribuição de performance por estratégia/versão (P16) e para
+    reconstruir P&L realizado por trade sem dependência de estado mutável.
+    """
+
+    trade_id: str
+    strategy_id: Optional[str] = None
+    version_id: Optional[str] = None
+    ticker: str = ""
+    lado_entrada: str = "compra"  # "compra" | "venda"
+    preco_entrada: float = 0.0
+    preco_saida: Optional[float] = None  # None = posição ainda aberta
+    quantidade: float = 0.0
+    custo_entrada: float = 0.0
+    custo_saida: float = 0.0  # 0.0 se ainda aberta
+    pnl_realizado: Optional[float] = None  # None se ainda aberta
+    timestamp_entrada: object = None
+    timestamp_saida: Optional[object] = None
+    motivo_saida: str = ""  # ex: "alvo", "stop", "liquidacao_final", "sinal", "aberta"
+    stop: Optional[float] = None
+    alvo: Optional[float] = None
 
 
 @dataclass
@@ -26,6 +53,8 @@ class OrdemExecucao:
     custo: float  # corretagem+emolumentos (slippage está no preço)
     timestamp: object
     observacoes: str = ""
+    strategy_id: Optional[str] = None
+    version_id: Optional[str] = None
 
 
 @dataclass
@@ -43,6 +72,14 @@ class ResultadoExecucao:
     alertas: list[str] = field(default_factory=list)
     rejeitadas: list[OrdemExecucao] = field(default_factory=list)
     patrimonio_serie: list[float] = field(default_factory=list)  # equity curve incl. capital_inicial
+    trade_ledger: list[TradeLedger] = field(default_factory=list)  # ledger de trades (P16)
+    strategy_id: Optional[str] = None
+    version_id: Optional[str] = None
 
 
-__all__ = ["PosicaoPaper", "OrdemExecucao", "ResultadoExecucao"]
+__all__ = [
+    "PosicaoPaper",
+    "TradeLedger",
+    "OrdemExecucao",
+    "ResultadoExecucao",
+]

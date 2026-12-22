@@ -17,10 +17,16 @@ e Paper Trading. Principios:
 from __future__ import annotations
 
 import math
+import uuid
 from dataclasses import dataclass
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Optional, Sequence
 
-from core.execution.models import OrdemExecucao, PosicaoPaper, ResultadoExecucao
+from core.execution.models import (
+    OrdemExecucao,
+    PosicaoPaper,
+    ResultadoExecucao,
+    TradeLedger,
+)
 
 
 @dataclass
@@ -56,9 +62,13 @@ class MotorExecucao:
         self,
         series: dict[str, Sequence[tuple[Any, ...]]],
         sinal: Callable[[str, object, float], int],
+        strategy_id: Optional[str] = None,
+        version_id: Optional[str] = None,
     ) -> ResultadoExecucao:
         cfg = self.cfg
         estado = _Estado(cfg)
+        estado._strategy_id = strategy_id
+        estado._version_id = version_id
 
         # Normaliza series: aceita (ts, close) ou (ts, open, high, low, close)
         # Se for 2 elementos, expande para OHLC com todos = close.
@@ -168,6 +178,9 @@ class MotorExecucao:
             patrimonio_serie=patrimonio_serie,
             alertas=estado.alertas,
             rejeitadas=estado.rejeitadas,
+            trade_ledger=list(estado.trade_ledger),
+            strategy_id=strategy_id,
+            version_id=version_id,
         )
         # Drawdown sobre a equity curve completa.
         if len(patrimonio_serie) >= 2:
@@ -196,6 +209,10 @@ class _Estado:
         self.alertas: list[str] = []
         self.rejeitadas: list[OrdemExecucao] = []
         self.estado: dict[str, dict[str, Any]] = {}  # por ticker: qtd, entrada, stop, alvo
+        self.trade_ledger: list[TradeLedger] = []  # ledger de trades fechados
+        self.trade_aberto: dict[str, TradeLedger] = {}  # por ticker: trade aberto
+        self._strategy_id: Optional[str] = None
+        self._version_id: Optional[str] = None
 
     def processar(self, ticker: str, acao: int, preco: float, ts: object) -> None:
         cfg = self._cfg
@@ -222,8 +239,32 @@ class _Estado:
             self.posicoes[ticker] = PosicaoPaper(
                 ticker=ticker, quantidade=qtd, preco_medio=preco_e
             )
-            self.ordens.append(
-                OrdemExecucao(ticker, "compra", qtd, preco, preco_e, custo, ts)
+            ordem = OrdemExecucao(
+                ticker,
+                "compra",
+                qtd,
+                preco,
+                preco_e,
+                custo,
+                ts,
+                strategy_id=getattr(self, "_strategy_id", None),
+                version_id=getattr(self, "_version_id", None),
+            )
+            self.ordens.append(ordem)
+            # Registra trade aberto no ledger
+            self.trade_aberto[ticker] = TradeLedger(
+                trade_id=str(uuid.uuid4()),
+                strategy_id=getattr(self, "_strategy_id", None),
+                version_id=getattr(self, "_version_id", None),
+                ticker=ticker,
+                lado_entrada="compra",
+                preco_entrada=preco_e,
+                quantidade=qtd,
+                custo_entrada=custo,
+                timestamp_entrada=ts,
+                motivo_saida="aberta",
+                stop=st["stop"],
+                alvo=st["alvo"],
             )
         else:
             if st["qtd"] <= 0:
@@ -238,6 +279,8 @@ class _Estado:
                         0.0,
                         ts,
                         observacoes="venda sem posicao",
+                        strategy_id=getattr(self, "_strategy_id", None),
+                        version_id=getattr(self, "_version_id", None),
                     )
                 )
                 return
@@ -251,9 +294,41 @@ class _Estado:
             st["stop"] = None
             st["alvo"] = None
             self.posicoes.pop(ticker, None)
-            self.ordens.append(
-                OrdemExecucao(ticker, "venda", qtd, preco, preco_e, custo, ts)
+            ordem = OrdemExecucao(
+                ticker,
+                "venda",
+                qtd,
+                preco,
+                preco_e,
+                custo,
+                ts,
+                strategy_id=getattr(self, "_strategy_id", None),
+                version_id=getattr(self, "_version_id", None),
             )
+            self.ordens.append(ordem)
+            # Fecha o trade aberto no ledger (se houver)
+            aberto = self.trade_aberto.pop(ticker, None)
+            if aberto is not None:
+                pnl = (preco_e - aberto.preco_entrada) * qtd
+                trade_fechado = TradeLedger(
+                    trade_id=aberto.trade_id,
+                    strategy_id=aberto.strategy_id,
+                    version_id=aberto.version_id,
+                    ticker=ticker,
+                    lado_entrada=aberto.lado_entrada,
+                    preco_entrada=aberto.preco_entrada,
+                    preco_saida=preco_e,
+                    quantidade=qtd,
+                    custo_entrada=aberto.custo_entrada,
+                    custo_saida=custo,
+                    pnl_realizado=pnl,
+                    timestamp_entrada=aberto.timestamp_entrada,
+                    timestamp_saida=ts,
+                    motivo_saida="sinal",
+                    stop=aberto.stop,
+                    alvo=aberto.alvo,
+                )
+                self.trade_ledger.append(trade_fechado)
 
 
 def _reconciliou(
