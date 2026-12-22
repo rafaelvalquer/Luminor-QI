@@ -5,8 +5,11 @@
 - Métodos: z-score, vol realizada, CUSUM, HMM, clustering.
 
 ## Estado
-- Aguardando contrato de classificação e dados sintéticos.
-- Nenhum modelo implementado ainda.
+- Implementado: `classificar_regime` causal com z-score de volatilidade e SMA causal.
+- Testes: 5 passando (alta/baixa, volatilidade, vazio, ausência de look-ahead no primeiro candle).
+
+## Pendências
+- CUSUM/HMM/clustering avançado e comparação com baseline simples.
 
 ## Pendências
 - Engine causal com walk-forward e seeds reproduzíveis.
