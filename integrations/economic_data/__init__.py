@@ -1,3 +1,13 @@
-"""Provedores de dados econômicos."""
+"""Coletores economicos (BCB/SGS, IBGE/SIDRA) a partir de arquivos locais."""
 
-__all__ = []
+from integrations.economic_data.collectors import (
+    ResultadoColetorEconomico,
+    coletar_bcb_sgs,
+    coletar_ibge_sidra,
+)
+
+__all__ = [
+    "ResultadoColetorEconomico",
+    "coletar_bcb_sgs",
+    "coletar_ibge_sidra",
+]

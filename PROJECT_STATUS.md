@@ -44,6 +44,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 > **Correções científicas V5:** ADX/CCI sem NaN/inf (série plana → 0); CSCV simplificado com PBO = fração do IS-best na metade inferior OOS (laço único, determinístico); Risk Parity por covariância (w ∝ Σ⁻¹·1, com ridge e fallback 1/vol); construir_resumo calcula prob. de valorização apenas dos preços até gora (causalidade, sem retornos futuros). PSR/DSR já conforme Bailey–López de Prado. Testes: 	est_technical_indicators.py, 	est_p8_validation.py, 	est_p11_portfolio.py, 	est_p14_stock_intelligence.py.
 
+> **Proventos/economicos V5:** core/corporate_actions/proventos.py constrói séries ajustadas e retorno total com anti-dupla-contabilização (dedup por versão/retificação, provento uma única vez, split ajusta preço, provento é caixa; PIT via data_disponibilizacao). integrations/corporate_events (CSV/JSON legitimo com aliases) e integrations/economic_data (BCB/SGS, IBGE/SIDRA por arquivo local) falham explicitamente sem fonte (não emula/não usa sintético). Testes: 	est_proventos.py, 	est_coletor_eventos_economicos.py.
+
 ## Bloqueios Atuais
 
 - Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário. Sem ele, o primeiro experimento integrado e a especialização por ação/setor (P6-Especialização) permanecem BLOQUEADOS.

@@ -1,16 +1,17 @@
-"""Corporate Actions Engine.
+"""Proventos e preços ajustados (V5)."""
 
-Exporta o engine de eventos corporativos e modelos relacionados.
-"""
-
-from core.corporate_actions.engine import (
-    CorporateActionsEngine,
-    FatorAjuste,
+from core.corporate_actions.proventos import (
+    Evento,
+    aplicar_eventos,
+    detectar_dupla_contabilizacao,
+    retorno_total,
+    serie_ajustada,
 )
-from core.corporate_actions.models import TipoEventoCorporativo
 
 __all__ = [
-    "CorporateActionsEngine",
-    "FatorAjuste",
-    "TipoEventoCorporativo",
+    "Evento",
+    "aplicar_eventos",
+    "detectar_dupla_contabilizacao",
+    "retorno_total",
+    "serie_ajustada",
 ]
