@@ -129,6 +129,7 @@ def otimizar_com_optuna(
     *,
     storage: str | None = None,
     study_name: str | None = None,
+    on_trial: Callable[[dict[str, Any], float], None] | None = None,
 ) -> tuple[dict[str, Any], float]:
     """Otimiza parametros no TREINO (in-sample) usando Optuna (ou grade simples).
 
@@ -136,6 +137,8 @@ def otimizar_com_optuna(
       - categorical: ( "categorical", [opcoes...] )
     `storage`/`study_name`: quando informados e Optuna disponivel, usa RDBStorage
     para retomada/persistencia do estudo.
+    `on_trial`: chamado individualmente para cada trial (params, metrica, melhor),
+    permitindo registro auditavel de cada tentativa.
     Retorna (melhores_parametros, metrica_treino). Nunca usa dados de teste.
     """
     if n_trials <= 0:
@@ -161,7 +164,14 @@ def otimizar_com_optuna(
                 params[nome] = trial.suggest_categorical(nome, list(spec[1]))
             else:
                 raise ValueError(f"Tipo de espaco invalido: {tipo}")
-        return float(avaliar(params))
+        val = float(avaliar(params))
+        # Registro individual de cada trial
+        if on_trial is not None:
+            try:
+                on_trial(dict(params), val)
+            except Exception:  # pragma: no cover
+                pass
+        return val
 
     study = optuna.create_study(
         direction="maximize",

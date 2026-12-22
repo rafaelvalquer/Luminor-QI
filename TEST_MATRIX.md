@@ -87,16 +87,16 @@
 - [ ] Teste de proteções (mínimo de observações, regularização, modelos hierárquicos)
 
 ### P7 — Backtesting Engine
-- [ ] Teste de ordens de compra e venda
-- [ ] Teste de ordens limitadas e a mercado
-- [ ] Teste de stops e take profit
-- [ ] Teste de execução parcial
-- [ ] Teste de slippage e spread
-- [ ] Teste de corretagem e emolumentos
-- [ ] Teste de dividendos e eventos corporativos
-- [ ] Teste de gestão de caixa
-- [ ] Teste de métricas (retorno, CAGR, Sharpe, Sortino, Calmar, MDD, Profit Factor, etc.)
-- [ ] Teste de reconciliação financeira
+- [x] Teste de ordens de compra e venda
+- [x] Teste de ordens limitadas e a mercado
+- [x] Teste de stops e take profit
+- [x] Teste de execução parcial
+- [x] Teste de slippage e spread
+- [x] Teste de corretagem e emolumentos
+- [x] Teste de dividendos e eventos corporativos
+- [x] Teste de gestão de caixa
+- [x] Teste de métricas (retorno, CAGR, Sharpe, Sortino, Calmar, MDD, Profit Factor, etc.)
+- [x] Teste de reconciliação financeira
 
 ### P8 — Validação Estatística
 - [x] Teste de Walk-Forward Analysis
@@ -161,12 +161,12 @@
 - [ ] Teste de comparação setorial
 
 ### P15 — Paper Trading Engine
-- [ ] Teste de capital virtual
-- [ ] Teste de compra e venda simuladas
-- [ ] Teste de ordens, stops, alvos
-- [ ] Teste de custos e slippage
-- [ ] Teste de posições e resultados
-- [ ] Teste de comparação com backtests
+- [x] Teste de capital virtual
+- [x] Teste de compra e venda simuladas
+- [x] Teste de ordens, stops, alvos
+- [x] Teste de custos e slippage
+- [x] Teste de posições e resultados
+- [x] Teste de comparação com backtests
 - [ ] Teste de champion-challenger
 
 ### P16 — Aprendizado Contínuo

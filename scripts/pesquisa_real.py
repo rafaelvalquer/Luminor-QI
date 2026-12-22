@@ -22,7 +22,7 @@ import argparse
 import json
 import os
 from datetime import UTC, date, datetime
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Sequence, cast
 
 import duckdb
 
@@ -173,8 +173,30 @@ def _espaco() -> dict[str, tuple[object, ...]]:
     }
 
 
-def _serie_precos(candles: list[Candle]) -> list[tuple[date, float]]:
-    return [(c.data, c.fechamento) for c in candles]
+def _serie_ohlc(candles: list[Candle]) -> list[tuple[date, float, float, float, float]]:
+    """Retorna serie OHLC: (data, abertura, maxima, minima, fechamento)."""
+    return [(c.data, c.abertura, c.maxima, c.minima, c.fechamento) for c in candles]
+
+
+def _sharpe_serie(patrimonio: Sequence[float]) -> float:
+    """Calcula Sharpe real a partir da serie de patrimonio (retorno diario)."""
+    if len(patrimonio) < 2:
+        return 0.0
+    r: list[float] = []
+    for i in range(1, len(patrimonio)):
+        p_prev = patrimonio[i - 1]
+        p_curr = patrimonio[i]
+        if p_prev > 0 and p_curr > 0:
+            r.append(p_curr / p_prev - 1.0)
+    if len(r) < 2:
+        return 0.0
+    n = len(r)
+    media = sum(r) / n
+    var = sum((x - media) ** 2 for x in r) / n
+    desvio = var**0.5
+    if desvio <= 0:
+        return 0.0
+    return (media / desvio) * (252**0.5)  # type: ignore[no-any-return]
 
 
 def _construir_sinal(
@@ -209,11 +231,16 @@ def _avaliar_motor(
     funcao: Callable[..., int],
     params: dict[str, object],
     cfg: ExecucaoConfig,
+    historico_candles: list[Candle] | None = None,
 ) -> dict[str, float]:
     """Roda a estrategia no motor homologado e devolve metricas liquidas.
 
     Custos/slippage sao aplicados pelo MotorExecucao (retorno liquido do
     periodo). n_operacoes vem do ledger (res.ordens). Sem shorts.
+
+    Se historico_candles for informado, o sinal usa o historico COMPLETO
+    (historico + avaliacao) para preservar o aquecimento dos indicadores,
+    mas o motor executa APENAS sobre as candles de avaliacao.
     """
     if not candles:
         return {
@@ -224,18 +251,21 @@ def _avaliar_motor(
             "reconciliado": 0.0,
             "sharpe": 0.0,
         }
-    sinal = _construir_sinal(funcao, params, candles)
-    serie = _serie_precos(candles)
+
+    all_candles = (historico_candles or []) + candles
+    sinal = _construir_sinal(funcao, params, all_candles)
+    serie = _serie_ohlc(candles)
     motor = MotorExecucao(cfg)
     res = motor.executar({"ativo": serie}, sinal)
     lucro = res.caixa_final / cfg.capital_inicial - 1.0
+    sharpe = _sharpe_serie(res.patrimonio_serie)
     return {
         "retorno_liq": lucro,
         "n_operacoes": float(len(res.ordens)),
         "mdd": res.max_drawdown / 100.0,
         "custos_total": res.custos_total,
         "reconciliado": 1.0 if res.reconciliado else 0.0,
-        "sharpe": 0.0,
+        "sharpe": sharpe,
     }
 
 
@@ -351,7 +381,39 @@ def _registrar_tentativa(resultado: dict[str, Any]) -> None:
         f.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
 
 
-def pesquisar_ativo(
+def _registrar_trial(
+    ativo: str,
+    estrategia: str,
+    janela_idx: int,
+    params: dict[str, Any],
+    metrica: float,
+    dataset_hash: str,
+    commit: str,
+    n_trials: int,
+) -> None:
+    """Registra cada trial individualmente em JSONL (auditavel, on_trial)."""
+    from pathlib import Path as _Path
+
+    out_dir = _Path("data/reports/pesquisa_real")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "trials.jsonl"
+    payload = {
+        "tipo": "trial",
+        "ativo": ativo,
+        "estrategia": estrategia,
+        "janela_idx": janela_idx,
+        "parametros": params,
+        "metrica": metrica,
+        "dataset_hash": dataset_hash,
+        "commit": commit,
+        "n_trials": n_trials,
+        "registrado_em": datetime.now(UTC).isoformat(),
+    }
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+
+
+def pesquisar_ativo(  # noqa: C901 - complex walk-forward driver by design
     ativo: str,
     ano_ini: int,
     ano_fim: int,
@@ -388,6 +450,28 @@ def pesquisar_ativo(
     espaco_motor = _espaco_motor(estrategia)
     params_base = _params_padrao(estrategia)
 
+    # Validacao de parametros vs tamanho da janela de treino.
+    max_param_vs_treino: dict[str, str] = {
+        "sma_cross": "slow",
+        "ema_cross": "slow",
+        "rsi": "window",
+        "momentum": "window",
+        "reversao_media": "window",
+        "breakout": "window",
+        "bollinger": "window",
+        "adx": "window",
+        "macd": "slow",
+    }
+    max_param_name = max_param_vs_treino.get(estrategia)
+    if max_param_name and max_param_name in espaco_motor:
+        max_val_raw = espaco_motor[max_param_name][2]
+        max_val_int = cast(int, max_val_raw)
+        if max_val_int > janela_treino:
+            return {
+                "ativo": ativo,
+                "erro": f"parametro {max_param_name} max={max_val_int} > janela_treino={janela_treino}",
+            }
+
     # Walk-forward por janelas no bloco de treino (teste intocado separado).
     from core.research.optimizacao import gerar_janelas, otimizar_com_optuna
 
@@ -398,7 +482,12 @@ def pesquisar_ativo(
     params_por_janela: list[dict[str, Any]] = []
     diffs: list[float] = []
 
-    for j in janelas:
+    dataset_hash = _hash_dataset(candles)
+    commit = _git_commit()
+    motor_versao = "MotorExecucao.v1"
+    cost_key = f"c{int(cfg.taxa_corretagem*1000)}_e{int(cfg.taxa_emolumentos*1000)}_s{int(cfg.slippage*1000)}"
+
+    for janela_idx, j in enumerate(janelas):
         treino_slice = candles_pesquisa[j.treino]
         teste_slice = candles_pesquisa[j.teste]
 
@@ -412,6 +501,29 @@ def pesquisar_ativo(
             return float(out["retorno_liq"])
 
         if espaco_motor:
+            train_start = treino_slice[0].data.isoformat() if treino_slice else "0"
+            train_end = treino_slice[-1].data.isoformat() if treino_slice else "0"
+            study_name = (
+                f"luminor_{estrategia}_{ativo}_"
+                f"tr{janela_treino}_te{janela_teste}_"
+                f"{train_start}_{train_end}_"
+                f"{dataset_hash[:16]}_"
+                f"{motor_versao}_"
+                f"{cost_key}"
+            ) if rdb_url else None
+
+            def _on_trial(p: dict[str, Any], v: float, _ji: int = janela_idx) -> None:
+                _registrar_trial(
+                    ativo=ativo,
+                    estrategia=estrategia,
+                    janela_idx=_ji,
+                    params=p,
+                    metrica=v,
+                    dataset_hash=dataset_hash,
+                    commit=commit,
+                    n_trials=n_trials,
+                )
+
             params_best_j, metrica_treino_j = otimizar_com_optuna(
                 [c.fechamento for c in treino_slice],
                 espaco_motor,
@@ -419,14 +531,22 @@ def pesquisar_ativo(
                 n_trials=n_trials,
                 semilla=semilla,
                 storage=rdb_url,
-                study_name=f"luminor_{estrategia}_{ativo}" if rdb_url else None,
+                study_name=study_name,
+                on_trial=_on_trial,
             )
         else:
             params_best_j, metrica_treino_j = {}, _avaliar({})
         merged_best = dict(params_base)
         merged_best.update(params_best_j)
         params_por_janela.append(merged_best)
-        out_teste_j = _avaliar_motor(teste_slice, fn, merged_best, cfg)
+        # Avaliacao no teste COM historico de aquecimento (treino completo)
+        out_teste_j = _avaliar_motor(
+            teste_slice, fn, merged_best, cfg, historico_candles=candles_pesquisa[:j.treino.stop]
+        )
+        # Rejeita estrategias sem operacoes no teste (zero-trade nao eh evidencia de eficiencia)
+        if out_teste_j.get("n_operacoes", 0.0) <= 0:
+            out_teste_j["retorno_liq"] = -1e6
+            out_teste_j["sharpe"] = -1e6
         metricas_teste.append(out_teste_j)
         diffs.append(float(metrica_treino_j) - float(out_teste_j["retorno_liq"]))
 
@@ -440,10 +560,6 @@ def pesquisar_ativo(
     desvio_teste = (sum((x - media_teste) ** 2 for x in retornos_j) / len(retornos_j)) ** 0.5 if retornos_j else 0.0
     estabilidade = 1.0 - (desvio_teste / abs(media_teste)) if media_teste != 0 else 0.0
     overfitting = sum(diffs) / len(diffs) if diffs else 0.0
-
-    dataset_hash = _hash_dataset(candles)
-    commit = _git_commit()
-    motor_versao = "MotorExecucao.v1"
 
     reg = ke.registrar_estrategia(
         f"{estrategia}_{ativo}",

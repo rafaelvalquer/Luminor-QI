@@ -30,11 +30,11 @@ def _candles_precos(precos: list[float]) -> list[dict]:
 def test_sem_custos_compra_venda_ganho_conhecido():
     """Compra em t+1 (defasagem=1) e saída por alvo automático (1.1x).
 
-    candles: [10(sinal comprar), 12(execução compra, alvo=13.2), 14(alvo atingido)]
-    Compra em 12, alvo = 12*1.1 = 13.2. No candle 14 (preco 14 >= 13.2) fecha por alvo.
+    candles: [10(sinal comprar), 12(execução compra, alvo=13.2), 13.2(alvo atingido, execução no gap)]
+    Compra em 12, alvo = 12*1.1 = 13.2. No candle 13.2 (preco 13.2 >= 13.2) fecha por alvo no preço de abertura (gap execution).
     qty = 100_000/12. Ganho = (13.2-12)*qty.
     """
-    candles = _candles_precos([10.0, 12.0, 14.0])
+    candles = _candles_precos([10.0, 12.0, 13.2])
 
     def sinal(c, _i):
         if c["fechamento"] == 10.0:

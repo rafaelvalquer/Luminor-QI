@@ -1,4 +1,8 @@
-"""Motor de Backtesting (P4/P7)."""
+"""Motor de Backtesting (P4/P7) — delega ao MotorExecucao (fonte única de verdade).
+
+Mantém BacktestResult e Trade para retrocompatibilidade; a execução/contabilidade
+é feita exclusivamente por core.execution.MotorExecucao.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +10,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
+
+from core.execution import ExecucaoConfig, MotorExecucao, ResultadoExecucao
 
 
 @dataclass
@@ -65,7 +71,11 @@ class BacktestResult:
 
 
 class BacktestEngine:
-    """Simulação realista de posições com stops, alvos, custos e slippage."""
+    """Simulação realista de posições com stops, alvos, custos e slippage.
+
+    V5: toda execução/contabilidade delega a `MotorExecucao` (fonte única de
+    verdade). Mantém a API pública (BacktestResult, Trade) para retrocompatível.
+    """
 
     def __init__(
         self,
@@ -88,12 +98,25 @@ class BacktestEngine:
         self.taxa_emolumentos = taxa_emolumentos
         self.slippage = slippage
 
-    def _preco(self, precao: float, compra: bool) -> float:
-        return precao * (1 + self.slippage if compra else 1 - self.slippage)
-
-    def _custo(self, quantidade: float, preco: float) -> float:
-        bruto = quantidade * preco
-        return bruto * (self.taxa_corretagem + self.taxa_emolumentos)
+    def _sharpe_serie(self, patrimonio: list[float]) -> float:
+        """Sharpe anualizado a partir da série de patrimônio."""
+        if len(patrimonio) < 2:
+            return 0.0
+        rets: list[float] = []
+        for i in range(1, len(patrimonio)):
+            p_prev = patrimonio[i - 1]
+            p_curr = patrimonio[i]
+            if p_prev > 0 and p_curr > 0:
+                rets.append(p_curr / p_prev - 1.0)
+        if len(rets) < 2:
+            return 0.0
+        n = len(rets)
+        media = sum(rets) / n
+        var = sum((x - media) ** 2 for x in rets) / n
+        desvio = var**0.5
+        if desvio <= 0:
+            return 0.0
+        return float(media / desvio) * float(252**0.5)
 
     def executar(  # noqa: C901
         self,
@@ -101,145 +124,94 @@ class BacktestEngine:
         sinal: Callable[[dict[str, Any], int], int],
         desfase_execucao: int = 1,
     ) -> BacktestResult:
-        """Executa o backtest com uma função de sinal (1=compra, -1=venda, 0=neutro).
+        """Executa o backtest delegando a `MotorExecucao`.
 
-        Processa candles em ordem, mantém no máximo uma posição, aplica
-        stops/alvos e realiza vendas ao fim da série.
-
-        Execução temporal: o sinal calculado no candle t é executado no
-        candle t + desfase_execucao (padrão 1), evitando execução otimista
-        no mesmo fechamento usado para calcular o sinal. Se o sinal for
-        executado em t+1, o preço de execução é o fechamento de t+1.
-
-        Contabilidade financeira (sem duplicidade):
-        - Custo de entrada é debitado do caixa na compra e contado UMA vez
-          em total_custos.
-        - Custo de saída é debitado do caixa na venda e contado UMA vez
-          em total_custos.
-        - total_custos = soma de todos os custos efetivamente debitados.
-        - Nenhuma operação cria patrimônio artificialmente.
+        Converte `candles` (list[dict]) para série OHLC do motor e adapta o
+        callback de sinal de `(candle, idx) -> int` para
+        `(ticker, ts, close) -> int`. Todo o ledger (caixa, posições, custos,
+        stops/alvos, drawdown) é calculado pelo `MotorExecucao`.
         """
         resultado = BacktestResult(capital_inicial=self.capital_inicial)
-        caixa = self.capital_inicial
-        quantidade = 0.0
-        preco_entrada = 0.0
-        stop: float | None = None
-        alvo: float | None = None
-        trades: list[Trade] = []
-        capital_serie: list[float] = []
-        custos_total = 0.0
-        # Datas dos candles (para duração real / CAGR)
+        if not candles:
+            return resultado
+
+        ticker = "ATIVO"
         datas: list[Any] = [c.get("data") for c in candles]
+        precos = [float(c["fechamento"]) for c in candles]
+        idx_por_ts: dict[Any, int] = {
+            d: i for i, d in enumerate(datas) if d is not None
+        }
 
-        def _custo_de_entrada(q: float, p: float) -> float:
-            return self._custo(q, p)
+        def sinal_motor(_tk: str, ts: Any, _close: float) -> int:
+            i = idx_por_ts.get(ts, -1)
+            if i < 0:
+                return 0
+            return int(sinal({"fechamento": precos[i], "data": datas[i]}, i))
 
-        def fechar(preco_saida_bruto: float) -> None:
-            """Fecha posição atual, atualizando caixa e custos (sem duplicidade)."""
-            nonlocal caixa, quantidade, preco_entrada, stop, alvo, custos_total
-            preco_saida = self._preco(preco_saida_bruto, compra=False)
-            custo_saida = self._custo(quantidade, preco_saida)
-            # Custo de entrada já foi debitado e contado na entrada; aqui apenas
-            # adicionamos o custo de SAIDA a total_custos e ao caixa.
-            custos_total += custo_saida
-            # Recebe a venda (já líquido do custo de saída)
-            caixa += quantidade * preco_saida - custo_saida
-            trades.append(
-                Trade(
-                    entrada=preco_entrada,
-                    saida=preco_saida,
-                    quantidade=quantidade,
-                    custo=custo_saida,  # custo efetivamente debitado NESTE fechamento
-                    stop=stop,
-                    alvo=alvo,
-                )
-            )
-            quantidade = 0.0
-            preco_entrada = 0.0
-            stop = None
-            alvo = None
+        cfg = ExecucaoConfig(
+            capital_inicial=self.capital_inicial,
+            taxa_corretagem=self.taxa_corretagem,
+            taxa_emolumentos=self.taxa_emolumentos,
+            slippage=self.slippage,
+            desfase_execucao=desfase_execucao,
+            stop_pct=0.05,
+            alvo_pct=0.10,
+            fator_alocacao=0.10,
+        )
+        motor = MotorExecucao(cfg)
+        series: list[tuple[Any, float]] = list(zip(datas, precos, strict=False))
+        res: ResultadoExecucao = motor.executar({ticker: series}, sinal_motor)
 
-        for i, candle in enumerate(candles):
-            preco = float(candle["fechamento"])
-
-            # Sinal do candle i será executado em i + desfase_execucao
-            sinal_atual = int(sinal(candle, i))
-
-            # Se há posição, verifica stop/alvo usando o preço atual (t)
-            if quantidade > 0:
-                # Política conservadora: se stop e alvo ambos alcançados no mesmo
-                # candle diário (sem intradiário), assume STOP primeiro.
-                # Gap: se o preço ATRAVESSA o stop (preco < stop), vende no
-                # preço do candle (gap), não no stop — execução realista.
-                if stop is not None and preco <= stop:
-                    preco_saida_execucao = preco if preco < stop else stop
-                    fechar(preco_saida_execucao)
-                elif alvo is not None and preco >= alvo:
-                    fechar(alvo)
-
-            # Execução do sinal do candle i - i + desfase_execucao (se >= 1)
-            if desfase_execucao > 0:
-                idx_execucao = i - desfase_execucao + 1
-                if idx_execucao < 0:
-                    idx_execucao = 0
-                # Sinal a executar no candle atual = sinal calculado em (i - desfase)
-                if i - desfase_execucao >= 0:
-                    sinal_a_executar = int(
-                        sinal(candles[i - desfase_execucao], i - desfase_execucao)
+        # Reconstrói trades a partir das ordens do motor (compra → venda pareadas)
+        ordens = res.ordens
+        compras_pendentes: list[Any] = []
+        trades: list[Trade] = []
+        for o in ordens:
+            if o.lado == "compra":
+                compras_pendentes.append(o)
+            elif o.lado == "venda" and compras_pendentes:
+                c = compras_pendentes.pop(0)
+                trades.append(
+                    Trade(
+                        entrada=c.preco_execucao,
+                        saida=o.preco_execucao,
+                        quantidade=o.quantidade,
+                        custo=o.custo,
                     )
-                else:
-                    sinal_a_executar = 0
-            else:
-                sinal_a_executar = sinal_atual
-
-            # Se acabamos de fechar por stop/alvo, fecha e não reabre neste mesmo candle
-            if quantidade == 0:
-                # Apenas reabre se houver sinal comprador e ainda não executado neste candle
-                # (evita reabrir logo após stop/alvo no mesmo candle)
-                pass
-
-            # Lógica de entrada: verifica sinal a executar e posição
-            if quantidade == 0 and sinal_a_executar > 0:
-                preco_entrada = self._preco(preco, compra=True)
-                capital_disponivel = caixa * 0.10
-                quantidade = capital_disponivel / preco_entrada
-                custo_entrada = self._custo(quantidade, preco_entrada)
-                caixa -= quantidade * preco_entrada + custo_entrada
-                custos_total += custo_entrada  # contado UMA vez
-                stop = preco_entrada * 0.95
-                alvo = preco_entrada * 1.10
-
-            # Marcação a mercado para cálculo de drawdown (capital = caixa + posição*)
-            capital_serie.append(caixa + quantidade * preco)
-
-        # Liquidação final ao fim da série
-        if quantidade > 0:
-            fechar(float(candles[-1]["fechamento"]))
+                )
 
         resultado.trades = trades
-        resultado.capital_final = caixa
-        resultado.lucro_total = caixa - self.capital_inicial
-        resultado.lucro_pct = (resultado.lucro_total / self.capital_inicial) * 100
-        resultado.total_custos = custos_total
+        resultado.capital_final = res.caixa_final
+        resultado.lucro_total = res.caixa_final - self.capital_inicial
+        resultado.lucro_pct = (
+            (resultado.lucro_total / self.capital_inicial) * 100
+            if self.capital_inicial > 0
+            else 0.0
+        )
+        resultado.total_custos = res.custos_total
         resultado.num_operacoes = len(trades)
+        resultado.max_drawdown = res.max_drawdown
 
-        # Reconciliação contábil:
-        # lucro_bruto_total = soma de (saida-entrada)*qtd sobre trades fechados
-        # Reconciliação: capital_final = capital_inicial + lucro_bruto_total - total_custos
-        lucro_bruto_grosso = sum(t.saida * t.quantidade - t.entrada * t.quantidade for t in trades)
+        # Lucro bruto (soma de (saida - entrada) * qtd sobre trades fechados)
+        lucro_bruto_grosso = sum(
+            (t.saida - t.entrada) * t.quantidade for t in trades
+        )
         resultado.lucro_bruto_total = lucro_bruto_grosso
-        resultado.retorno_bruto_pct = (lucro_bruto_grosso / self.capital_inicial) * 100
-
-        # Exposição e Turnover (base = capital_inicial * periodo)
-        periodo = max(len(candles), 1)
-        resultado.exposicao = sum(t.quantidade * t.saida for t in trades) / (
-            self.capital_inicial * periodo
-        )
-        resultado.turnover = sum(t.quantidade * t.entrada for t in trades) / (
-            self.capital_inicial * periodo
+        resultado.retorno_bruto_pct = (
+            (lucro_bruto_grosso / self.capital_inicial) * 100
+            if self.capital_inicial > 0
+            else 0.0
         )
 
-        # Duração real (dias corridos) quando datas disponíveis; senão n-1
+        # Sharpe a partir da equity curve do motor
+        resultado.sharpe = self._sharpe_serie(res.patrimonio_serie)
+
+        # Drawdown já vem do motor (em %)
+        # Calmar
+        if resultado.max_drawdown > 0 and resultado.cagr != 0:
+            resultado.calmar = resultado.cagr / resultado.max_drawdown
+
+        # Duração real / CAGR
         datas_validas = [d for d in datas if d is not None]
         if (
             len(datas_validas) >= 2
@@ -250,64 +222,6 @@ class BacktestEngine:
         else:
             resultado.periodo_dias = max(len(candles) - 1, 0)
 
-        # Métricas de operação (base = trades fechados)
-        if trades:
-            # Resultado por trade após custos: ganho = (saida - entrada)*qtd - custo_total_trade
-            # O custo de cada trade no Trade é o custo de saída; o custo de entrada foi
-            # debitado na entrada. Para métricas líquidas, usamos lucro líquido por trade:
-            # entrada_bruto = entrada*qtd; saida_bruta = saida*qtd; custo_total_trade =
-            # custo_entrada + custo_saida. Reconstruímos o custo de entrada via total_custos
-            # proporcional? Simplificamos: ganho líquido por trade = (saida-entrada)*qtd -
-            # custo_saida - custo_entrada_implied. Como não guardamos custo_entrada no Trade,
-            # usamos a receita bruta e deduzimos custos proporcionalmente ao volume para
-            # não duplicar. Para precisão, calculamos lucro líquido global via caixa e
-            # métricas por trade via resultado bruto (bruto).
-            ganhos = [t for t in trades if (t.saida - t.entrada) * t.quantidade > 0]
-            perdas = [t for t in trades if (t.saida - t.entrada) * t.quantidade <= 0]
-            resultado.win_rate = (len(ganhos) / len(trades)) * 100
-            # Taxa de acertos líquida: proporção de operações com resultado positivo
-            # após custos. Como o Trade guarda custo (saida) e não entrada, usamos
-            # lucro bruto por trade e deduzimos custos totais de forma proporcional.
-            soma_bruto_ganhos = sum((t.saida - t.entrada) * t.quantidade for t in ganhos)
-            soma_bruto_perdas = abs(sum((t.saida - t.entrada) * t.quantidade for t in perdas))
-            # Profit Factor: ganhos totais / perdas totais absolutas (bruto, por definição)
-            resultado.profit_factor = (
-                soma_bruto_ganhos / soma_bruto_perdas if soma_bruto_perdas > 0 else float("inf")
-            )
-            # Payoff: ganho médio / perda média absoluta (por trade, bruto)
-            ganho_medio = soma_bruto_ganhos / len(ganhos) if ganhos else 0.0
-            perda_media_abs = soma_bruto_perdas / len(perdas) if perdas else 0.0
-            resultado.payoff = ganho_medio / perda_media_abs if perda_media_abs > 0 else 0.0
-            # Expectância: lucro líquido médio por operação (lucro_total / num)
-            resultado.expectancia = resultado.lucro_total / len(trades)
-            # Taxa de acertos líquida aproximada: proporção de ganhos brutos após
-            # dedução de custos totais — usamos (lucro_total > 0 por trade) proxy.
-            # Para rigor, lucro líquido por trade = bruto - custo_atribuido; atribuímos
-            # custos totais proporcionalmente ao volume de cada trade.
-            vol_total = sum(t.quantidade * t.entrada for t in trades) if trades else 0.0
-            acertos_liquidos = 0
-            for t in trades:
-                bruto = (t.saida - t.entrada) * t.quantidade
-                custo_atribuido = (
-                    (custos_total * (t.quantidade * t.entrada / vol_total)) if vol_total else 0.0
-                )
-                if bruto - custo_atribuido > 0:
-                    acertos_liquidos += 1
-            resultado.taxa_acertos_liquida = (acertos_liquidos / len(trades)) * 100
-
-        # Drawdown máximo sobre a série COMPLETA de patrimônio (inclui capital inicial)
-        if capital_serie:
-            # inclui capital_inicial como primeiro ponto para capturar drawdown inicial
-            serie_completa = [self.capital_inicial] + capital_serie
-            peak = serie_completa[0]
-            max_dd = 0.0
-            for cap in serie_completa:
-                peak = max(peak, cap)
-                if peak > 0:
-                    max_dd = max(max_dd, (peak - cap) / peak)
-            resultado.max_drawdown = max_dd * 100
-
-        # CAGR com duração real (dias corridos)
         if (
             resultado.periodo_dias > 0
             and resultado.capital_inicial > 0
@@ -316,29 +230,59 @@ class BacktestEngine:
             anos = resultado.periodo_dias / 365.0
             if anos > 0:
                 resultado.cagr = (
-                    (resultado.capital_final / resultado.capital_inicial) ** (1 / anos) - 1
+                    (resultado.capital_final / resultado.capital_inicial) ** (1 / anos)
+                    - 1
                 ) * 100
 
-        # Sharpe/Sortino/Calmar a partir da série de retornos diários (capital_serie)
-        if len(capital_serie) >= 2:
-            retornos = [
-                (capital_serie[i] - capital_serie[i - 1]) / capital_serie[i - 1]
-                for i in range(1, len(capital_serie))
-                if capital_serie[i - 1] > 0
-            ]
-            if retornos:
-                media = sum(retornos) / len(retornos)
-                var = sum((r - media) ** 2 for r in retornos) / len(retornos)
-                desvio = var**0.5
-                if desvio > 0:
-                    resultado.sharpe = (media / desvio) * (252**0.5)
-                neg = [r for r in retornos if r < 0]
-                if neg:
-                    dd = (sum(r * r for r in neg) / len(neg)) ** 0.5
-                    if dd > 0:
-                        resultado.sortino = (media / dd) * (252**0.5)
-        if resultado.max_drawdown > 0 and resultado.cagr != 0:
-            resultado.calmar = resultado.cagr / resultado.max_drawdown
+        # Métricas por trade (base = trades fechados)
+        if trades:
+            ganhos = [t for t in trades if (t.saida - t.entrada) * t.quantidade > 0]
+            perdas = [t for t in trades if (t.saida - t.entrada) * t.quantidade <= 0]
+            resultado.win_rate = (len(ganhos) / len(trades)) * 100
+            soma_bruto_ganhos = sum(
+                (t.saida - t.entrada) * t.quantidade for t in ganhos
+            )
+            soma_bruto_perdas = abs(
+                sum((t.saida - t.entrada) * t.quantidade for t in perdas)
+            )
+            resultado.profit_factor = (
+                soma_bruto_ganhos / soma_bruto_perdas
+                if soma_bruto_perdas > 0
+                else float("inf")
+            )
+            ganho_medio = (
+                soma_bruto_ganhos / len(ganhos) if ganhos else 0.0
+            )
+            perda_media_abs = (
+                soma_bruto_perdas / len(perdas) if perdas else 0.0
+            )
+            resultado.payoff = (
+                ganho_medio / perda_media_abs if perda_media_abs > 0 else 0.0
+            )
+            resultado.expectancia = (
+                resultado.lucro_total / len(trades)
+            )
+            vol_total = sum(t.quantidade * t.entrada for t in trades)
+            acertos_liquidos = 0
+            for t in trades:
+                bruto = (t.saida - t.entrada) * t.quantidade
+                custo_atribuido = (
+                    (resultado.total_custos * (t.quantidade * t.entrada / vol_total))
+                    if vol_total
+                    else 0.0
+                )
+                if bruto - custo_atribuido > 0:
+                    acertos_liquidos += 1
+            resultado.taxa_acertos_liquida = (acertos_liquidos / len(trades)) * 100
+
+        # Exposição e Turnover
+        periodo = max(len(candles), 1)
+        resultado.exposicao = sum(t.quantidade * t.saida for t in trades) / (
+            self.capital_inicial * periodo
+        )
+        resultado.turnover = sum(t.quantidade * t.entrada for t in trades) / (
+            self.capital_inicial * periodo
+        )
 
         return resultado
 

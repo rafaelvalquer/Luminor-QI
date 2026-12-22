@@ -1,74 +1,191 @@
-"""Motor de execução e contabilidade compartilhado (V5).
+"""Motor de execucao e contabilidade compartilhada (V5).
 
-Unifica execução e contabilidade para Backtest, Strategy Discovery, Especialização
-e Paper Trading. Princípios:
+Unifica execucao e contabilidade para Backtest, Strategy Discovery, Especializacao
+e Paper Trading. Principios:
 
-- Execução POR ATIVO: o sinal de um ativo usa o preço **do próprio ativo**
-  (nunca preço de outro ativo), com defasagem por série (por evento/índice).
-- Custo/slippage aplicados UMA vez por execução (entrada e saída).
-- Stops/alvos com gap: se o preço atravessa o nível, executa no preço do evento
-  (gap realista), não no nível ideal.
-- Mark-to-market e drawdown sobre a série de patrimônio (inclui capital inicial).
-- Reconciliação: soma dos custos das ordens == custos_total; sem ordens inválidas;
-  patrimônio finito/positivo.
-- Nunca cria patrimônio artificial nem usa preço "fantasma".
+- Execucao POR ATIVO: o sinal de um ativo usa o preco do proprio ativo (nunca
+  preco de outro ativo), com defasagem por serie (por evento/indice).
+- Custo/slippage aplicados UMA vez por execucao (entrada e saida).
+- Stops/alvos com gap: se o preco atravessa o nivel, executa no preco do evento
+  (gap realista), nao no nivel ideal.
+- Mark-to-market e drawdown sobre a serie de patrimonio (inclui capital inicial).
+- Reconciliacao: soma dos custos das ordens == custos_total; sem ordens
+  invalidas; patrimonio finito/positivo.
+- Nunca cria patrimonio artificial nem usa preco "fantasma".
+- Aceita series OHLC completas (abertura/maxima/minima/fechamento) por ativo.
 """
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Sequence
 
-from core.execution.models import PosicaoPaper
+from core.execution.models import OrdemExecucao, PosicaoPaper, ResultadoExecucao
 
 
 @dataclass
 class ExecucaoConfig:
-    """Parâmetros compartilhados de execução/custos."""
+    """Parametros compartilhados de execucao/custos."""
 
     capital_inicial: float = 1_000_000.0
     taxa_corretagem: float = 0.0030  # 0,3%
     taxa_emolumentos: float = 0.0030  # 0,3%
     slippage: float = 0.0010  # 0,1% por lado
-    fator_alocacao: float = 0.10  # fração do caixa por compra
+    fator_alocacao: float = 0.10  # fracao do caixa por compra
     stop_pct: float = 0.05  # stop a 5% abaixo da entrada (0 = desliga)
     alvo_pct: float = 0.10  # alvo a 10% acima da entrada (0 = desliga)
-    limite_liquidez: float | None = None  # max ações por execução; None = sem limite
-    desfase_execucao: int = 1  # sinal no evento i executa no evento i+desfase (por ativo)
+    limite_liquidez: float | None = None  # max acoes por execucao; None = sem limite
+    desfase_execucao: int = 1  # sinal no evento i executa no evento i+desfase
 
 
-@dataclass
-class OrdemExecucao:
-    """Ordem executada pelo motor."""
+class MotorExecucao:
+    """Executa series multiativo com contabilidade compartilhada.
 
-    ticker: str
-    lado: str  # "compra" | "venda"
-    quantidade: float
-    preco_bruto: float
-    preco_execucao: float  # já com slippage
-    custo: float  # corretagem+emolumentos (slippage está no preço)
-    timestamp: object
-    observacoes: str = ""
+    Aceita series completas OHLC: para cada ativo, uma sequencia de tuplos
+    (timestamp, abertura, maxima, minima, fechamento). O sinal tem assinatura
+    (ticker, ts, preco) -> int onde preco eh o fechamento do evento (para
+    compatibilidade); a execucao usa a abertura para entrada, e as maximas/minimas
+    para verificacao de stops/alvos (com gap).
+    """
 
+    def __init__(self, config: ExecucaoConfig | None = None) -> None:
+        """Inicializa o motor com a configuracao de execucao/custos."""
+        self.cfg = config or ExecucaoConfig()
 
-@dataclass
-class ResultadoExecucao:
-    """Resultado de uma execução com reconciliação."""
+    def executar(  # noqa: C901
+        self,
+        series: dict[str, Sequence[tuple[Any, ...]]],
+        sinal: Callable[[str, object, float], int],
+    ) -> ResultadoExecucao:
+        cfg = self.cfg
+        estado = _Estado(cfg)
 
-    capital_inicial: float
-    caixa_final: float
-    posicoes: dict[str, PosicaoPaper]
-    ordens: list[OrdemExecucao] = field(default_factory=list)
-    custos_total: float = 0.0
-    patrimonio_final: float = 0.0
-    max_drawdown: float = 0.0
-    reconciliado: bool = False
-    alertas: list[str] = field(default_factory=list)
-    rejeitadas: list[OrdemExecucao] = field(default_factory=list)
+        # Normaliza series: aceita (ts, close) ou (ts, open, high, low, close)
+        # Se for 2 elementos, expande para OHLC com todos = close.
+        norm_series: dict[str, list[tuple[Any, float, float, float, float]]] = {}
+        for ticker, s in series.items():
+            if not s:
+                norm_series[ticker] = []
+                continue
+            primeiro = s[0]
+            if len(primeiro) == 2:
+                norm_series[ticker] = [
+                    (ts, close, close, close, close) for ts, close in s
+                ]
+            elif len(primeiro) == 5:
+                norm_series[ticker] = list(s)
+            else:
+                raise ValueError(f"Formato de serie invalido para {ticker}: {len(primeiro)} elementos")
+        hist: dict[str, list[tuple[Any, float, float, float, float]]] = {
+            t: sorted(norm_series[t], key=lambda x: x[0])
+            for t in norm_series
+        }
+        todos_ts: list[object] = sorted(
+            {ts for t in hist for ts, _, _, _, _ in hist[t]}
+        )
+        preco_atual: dict[str, float] = {}
+        patrimonio_serie: list[float] = [cfg.capital_inicial]
+
+        def patrimonio(precos: dict[str, float]) -> float:
+            tot = estado.caixa
+            for ticker, pos in estado.posicoes.items():
+                p = precos.get(ticker, pos.preco_medio)
+                tot += pos.quantidade * p
+            return tot
+
+        for ts in todos_ts:
+            precos_ts: dict[str, float] = {}
+            altas_ts: dict[str, float] = {}
+            baixas_ts: dict[str, float] = {}
+            aberturas_ts: dict[str, float] = {}
+            for ticker, serie in hist.items():
+                for dd, ab, ma, mi, fe in serie:
+                    if dd == ts:
+                        precos_ts[ticker] = fe
+                        altas_ts[ticker] = ma
+                        baixas_ts[ticker] = mi
+                        aberturas_ts[ticker] = ab
+                        preco_atual[ticker] = fe
+                        break
+            # Stop/alvo com gap: verifica usando maxima/minima do candle.
+            for ticker in hist:
+                if ticker not in precos_ts:
+                    continue
+                st = estado.estado.get(ticker)
+                if st is None or st["qtd"] <= 0:
+                    continue
+                stop = st["stop"]
+                alvo = st["alvo"]
+                minima = baixas_ts.get(ticker, stop)
+                maxima = altas_ts.get(ticker, alvo)
+                if stop is not None and minima <= stop:
+                    preco_execucao = aberturas_ts.get(ticker, stop)
+                    estado.processar(ticker, -1, preco_execucao, ts)
+                elif alvo is not None and maxima >= alvo:
+                    preco_execucao = aberturas_ts.get(ticker, alvo)
+                    estado.processar(ticker, -1, preco_execucao, ts)
+            # Sinal defasado.
+            for ticker in hist:
+                if ticker not in precos_ts:
+                    continue
+                st = estado.estado.setdefault(
+                    ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None}
+                )
+                serie = hist[ticker]
+                idx_hoje = next(i for i, (dd, _, _, _, _) in enumerate(serie) if dd == ts)
+                idx_sinal_exec = idx_hoje - cfg.desfase_execucao
+                if idx_sinal_exec < 0:
+                    continue
+                d_sig, _, _, _, p_sig = serie[idx_sinal_exec]
+                acao = int(sinal(ticker, d_sig, p_sig))
+                if acao == 0:
+                    continue
+                # Compra apenas se nao tem posicao. Venda sempre processa
+                # (processar rejeita se nao houver posicao).
+                if acao > 0 and st["qtd"] > 0:
+                    continue
+                estado.processar(ticker, acao, precos_ts[ticker], ts)
+            # Marcacao a mercado.
+            patrimonio_serie.append(patrimonio(preco_atual))
+
+        # Liquida posicoes finais no ultimo preco de cada ativo.
+        if todos_ts:
+            ultimo = todos_ts[-1]
+            for ticker in list(estado.posicoes.keys()):
+                ultimo_candle = hist[ticker][-1]
+                preco_liq = ultimo_candle[1]  # abertura
+                estado.processar(ticker, -1, preco_liq, ultimo)
+
+        caixa_final = estado.caixa
+        patrimonio_final = patrimonio(preco_atual)
+        resultado = ResultadoExecucao(
+            capital_inicial=cfg.capital_inicial,
+            caixa_final=caixa_final,
+            posicoes=estado.posicoes,
+            ordens=estado.ordens,
+            custos_total=estado.custos_total,
+            patrimonio_final=patrimonio_final,
+            patrimonio_serie=patrimonio_serie,
+            alertas=estado.alertas,
+            rejeitadas=estado.rejeitadas,
+        )
+        # Drawdown sobre a equity curve completa.
+        if len(patrimonio_serie) >= 2:
+            peak = patrimonio_serie[0]
+            max_dd = 0.0
+            for p in patrimonio_serie:
+                peak = max(peak, p)
+                if peak > 0:
+                    max_dd = max(max_dd, (peak - p) / peak)
+            resultado.max_drawdown = max_dd * 100
+        resultado.reconciliado = _reconciliou(
+            caixa_final, estado.posicoes, preco_atual, estado.custos_total, estado.ordens
+        )
+        return resultado
 
 
 class _Estado:
-    """Estado mutável da execução (caixa, posições, custos, ordens)."""
+    """Estado mutavel da execucao (caixa, posicoes, custos, ordens)."""
 
     def __init__(self, cfg: ExecucaoConfig) -> None:
         self._cfg = cfg
@@ -80,29 +197,22 @@ class _Estado:
         self.rejeitadas: list[OrdemExecucao] = []
         self.estado: dict[str, dict[str, Any]] = {}  # por ticker: qtd, entrada, stop, alvo
 
-    def _preco(self, bruto: float, compra: bool) -> float:
-        return bruto * (1 + self._cfg.slippage if compra else 1 - self._cfg.slippage)
-
-    def _custo(self, quantidade: float, preco: float) -> float:
-        return quantidade * preco * (self._cfg.taxa_corretagem + self._cfg.taxa_emolumentos)
-
     def processar(self, ticker: str, acao: int, preco: float, ts: object) -> None:
-        """Executa uma ação (1 compra, -1 venda) no preço do próprio ativo."""
         cfg = self._cfg
         st = self.estado.setdefault(
             ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None}
         )
         if acao > 0:
             if st["qtd"] > 0:
-                return  # uma posição por ativo
-            preco_e = self._preco(preco, compra=True)
+                return  # uma posicao por ativo
+            preco_e = preco * (1 + cfg.slippage)
             alocado = self.caixa * cfg.fator_alocacao
             qtd = alocado / preco_e
             if cfg.limite_liquidez is not None:
                 qtd = min(qtd, cfg.limite_liquidez)
             if qtd <= 0:
                 return
-            custo = self._custo(qtd, preco_e)
+            custo = qtd * preco_e * (cfg.taxa_corretagem + cfg.taxa_emolumentos)
             self.caixa -= qtd * preco_e + custo
             self.custos_total += custo
             st["qtd"] = qtd
@@ -120,14 +230,20 @@ class _Estado:
                 self.alertas.append(f"venda_sem_posicao:{ticker}:{ts}")
                 self.rejeitadas.append(
                     OrdemExecucao(
-                        ticker, "venda", 0.0, preco, preco, 0.0, ts,
-                        observacoes="venda sem posição",
+                        ticker,
+                        "venda",
+                        0.0,
+                        preco,
+                        preco,
+                        0.0,
+                        ts,
+                        observacoes="venda sem posicao",
                     )
                 )
                 return
-            preco_e = self._preco(preco, compra=False)
+            preco_e = preco * (1 - cfg.slippage)
             qtd = st["qtd"]
-            custo = self._custo(qtd, preco_e)
+            custo = qtd * preco_e * (cfg.taxa_corretagem + cfg.taxa_emolumentos)
             self.caixa += qtd * preco_e - custo
             self.custos_total += custo
             st["qtd"] = 0.0
@@ -139,16 +255,6 @@ class _Estado:
                 OrdemExecucao(ticker, "venda", qtd, preco, preco_e, custo, ts)
             )
 
-    def verificar_stop_alvo(self, ticker: str, preco: float, ts: object) -> None:
-        """Fecha posição se stop/alvo é tocado (gap: executa no preço do evento)."""
-        st = self.estado.get(ticker)
-        if st is None or st["qtd"] <= 0:
-            return
-        if st["stop"] is not None and preco <= st["stop"]:
-            self.processar(ticker, -1, preco, ts)
-        elif st["alvo"] is not None and preco >= st["alvo"]:
-            self.processar(ticker, -1, preco, ts)
-
 
 def _reconciliou(
     caixa_final: float,
@@ -157,7 +263,6 @@ def _reconciliou(
     custos_total: float,
     ordens: list[OrdemExecucao],
 ) -> bool:
-    """Consistência contábil básica (sem patrimônio artificial)."""
     if any(o.quantidade <= 0 for o in ordens):
         return False
     if any(o.custo < -1e-9 for o in ordens):
@@ -172,100 +277,4 @@ def _reconciliou(
     return True
 
 
-class MotorExecucao:
-    """Executa séries multiativo com contabilidade compartilhada."""
-
-    def __init__(self, config: ExecucaoConfig | None = None) -> None:
-        """Inicializa o motor com a configuração de execução/custos."""
-        self.cfg = config or ExecucaoConfig()
-
-    def executar(  # noqa: C901
-        self,
-        series: dict[str, Sequence[tuple[object, float]]],
-        sinal: Callable[[str, object, float], int],
-    ) -> ResultadoExecucao:
-        cfg = self.cfg
-        estado = _Estado(cfg)
-
-        # Histórico por ativo ordenado por timestamp (date ou datetime).
-        # Execução por ativo: sinal do evento i-desfase executa no evento i do
-        # MESMO ativo, com o preço do próprio evento i (nunca outro ativo).
-        hist: dict[str, list[tuple[object, float]]] = {
-            t: sorted(series[t], key=lambda x: x[0])  # type: ignore[arg-type,return-value]
-            for t in series
-        }
-        todos_ts: list[Any] = sorted({ts for t in hist for ts, _ in hist[t]})
-        preco_atual: dict[str, float] = {}
-        patrimonio_serie: list[float] = [cfg.capital_inicial]
-
-        def patrimonio(precos: dict[str, float]) -> float:
-            tot = estado.caixa
-            for ticker, pos in estado.posicoes.items():
-                p = precos.get(ticker, pos.preco_medio)
-                tot += pos.quantidade * p
-            return tot
-
-        for ts in todos_ts:
-            precos_ts: dict[str, float] = {}
-            for ticker, serie in hist.items():
-                for dd, p in serie:
-                    if dd == ts:
-                        precos_ts[ticker] = p
-                        preco_atual[ticker] = p
-                        break
-            # Para cada ativo com evento em ts: stop/alvo (gap) e sinal defasado
-            for ticker in hist:
-                if ticker not in precos_ts:
-                    continue
-                serie = hist[ticker]
-                idx_hoje = next(i for i, (dd, _) in enumerate(serie) if dd == ts)
-                preco = precos_ts[ticker]
-                estado.verificar_stop_alvo(ticker, preco, ts)
-                idx_sinal_exec = idx_hoje - cfg.desfase_execucao
-                if idx_sinal_exec < 0:
-                    continue
-                d_sig, p_sig = serie[idx_sinal_exec]
-                acao = int(sinal(ticker, d_sig, p_sig))
-                if acao == 0:
-                    continue
-                estado.processar(ticker, acao, preco, ts)
-            patrimonio_serie.append(patrimonio(preco_atual))
-
-        # Liquida posições finais no último preço de cada ativo
-        if todos_ts:
-            ultimo = todos_ts[-1]
-            for ticker in list(estado.posicoes.keys()):
-                preco = hist[ticker][-1][1]
-                estado.processar(ticker, -1, preco, ultimo)
-
-        caixa_final = estado.caixa
-        patrimonio_final = patrimonio(preco_atual)
-        resultado = ResultadoExecucao(
-            capital_inicial=cfg.capital_inicial,
-            caixa_final=caixa_final,
-            posicoes=estado.posicoes,
-            ordens=estado.ordens,
-            custos_total=estado.custos_total,
-            patrimonio_final=patrimonio_final,
-            alertas=estado.alertas,
-            rejeitadas=estado.rejeitadas,
-        )
-        if len(patrimonio_serie) >= 2:
-            peak = patrimonio_serie[0]
-            max_dd = 0.0
-            for p in patrimonio_serie:
-                peak = max(peak, p)
-                if peak > 0:
-                    max_dd = max(max_dd, (peak - p) / peak)
-            resultado.max_drawdown = max_dd * 100
-        resultado.reconciliado = _reconciliou(
-            caixa_final,
-            estado.posicoes,
-            preco_atual,
-            estado.custos_total,
-            estado.ordens,
-        )
-        return resultado
-
-
-__all__ = ["ExecucaoConfig", "OrdemExecucao", "ResultadoExecucao", "MotorExecucao"]
+__all__ = ["ExecucaoConfig", "MotorExecucao"]
