@@ -82,8 +82,8 @@ def test_pesquisa_walkforward_nao_usa_teste_intocado_na_selecao():
     assert all("l" in p for p in res.melhores_por_janela)
 
 
-def test_metricas_sinais_causal_e_custo():
-    """Sinal usa retorno i-1 (causal) e aplica custo em trocas (sem look-ahead)."""
+def test_sinal_limiares_causal_e_sem_shorts():
+    """Sinal por limiar usa retorno i-1 (causal), sem short (long-only)."""
     import importlib.util
     from pathlib import Path
 
@@ -92,14 +92,18 @@ def test_metricas_sinais_causal_e_custo():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    # Serie constante sem sinais -> sem trocas, custo zero, retorno ~0
-    m = mod._metricas_sinais([0.01] * 20, 0.5, -0.5, 0.006)
-    assert m["n_operacoes"] == 20  # inclui o inicial 0.0 + 19 periodos
-    # Com limiares que geram troca, deve haver custo (retorno < bruto)
-    serie = [0.01, 0.01, -0.05, -0.05, 0.01]
-    m2 = mod._metricas_sinais(serie, 0.005, -0.005, 0.006)
-    assert "retorno" in m2 and "sharpe" in m2
-    # custo em trocas: retorno liquido <= bruto aproximado
+    # precos: sobe forte depois de t2; sinal em t3 deve olhar retorno de t2/t1 (nao t3)
+    precos = [10.0, 10.0, 10.5, 10.5, 9.5, 9.5]
+    # i=2: retorno anterior = (10.0-10.0)/10.0 = 0 => neutro
+    assert mod._sinal_limiares(precos, 2, 0.01, -0.01) == 0
+    # i=3: retorno anterior = (10.5-10.0)/10.0 = 0.05 > 0.01 => compra (1)
+    assert mod._sinal_limiares(precos, 3, 0.01, -0.01) == 1
+    # i=5: retorno anterior = (9.5-10.5)/10.5 < -0.01 => sem short => 0
+    assert mod._sinal_limiares(precos, 5, 0.01, -0.01) == 0
+
+    # causalidade: alterar futuro nao muda decisao no passado
+    precos_futuro = precos[:4] + [999.0, 999.0]
+    assert mod._sinal_limiares(precos, 3, 0.01, -0.01) == mod._sinal_limiares(precos_futuro, 3, 0.01, -0.01)
 
 
 def test_espaco_valido():

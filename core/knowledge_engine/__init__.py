@@ -11,6 +11,15 @@ from core.knowledge_engine.models import (
     StrategyRecord,
     StrategyVersion,
 )
+from core.knowledge_engine.persistence import (
+    KnowledgeEntryPersisted,
+    KnowledgeRecordPersisted,
+    StrategyPersisted,
+    StrategyVersionPersisted,
+    init_db,
+    list_records,
+    persist_record,
+)
 
 __all__ = [
     "KnowledgeEngine",
@@ -19,4 +28,11 @@ __all__ = [
     "StrategyVersion",
     "KnowledgeEntry",
     "StrategyRecord",
+    "init_db",
+    "persist_record",
+    "list_records",
+    "KnowledgeRecordPersisted",
+    "StrategyPersisted",
+    "StrategyVersionPersisted",
+    "KnowledgeEntryPersisted",
 ]

@@ -126,11 +126,16 @@ def otimizar_com_optuna(
     avaliar: Callable[[dict[str, Any]], float],
     n_trials: int = 100,
     semilla: int = 42,
+    *,
+    storage: str | None = None,
+    study_name: str | None = None,
 ) -> tuple[dict[str, Any], float]:
     """Otimiza parametros no TREINO (in-sample) usando Optuna (ou grade simples).
 
     `espaco`: {nome: (tipo, minimo, maximo)} com tipo em {"int","float","categorical"}.
       - categorical: ( "categorical", [opcoes...] )
+    `storage`/`study_name`: quando informados e Optuna disponivel, usa RDBStorage
+    para retomada/persistencia do estudo.
     Retorna (melhores_parametros, metrica_treino). Nunca usa dados de teste.
     """
     if n_trials <= 0:
@@ -158,7 +163,13 @@ def otimizar_com_optuna(
                 raise ValueError(f"Tipo de espaco invalido: {tipo}")
         return float(avaliar(params))
 
-    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=semilla))
+    study = optuna.create_study(
+        direction="maximize",
+        sampler=optuna.samplers.TPESampler(seed=semilla),
+        storage=storage,
+        study_name=study_name,
+        load_if_exists=bool(storage and study_name),
+    )
     study.optimize(objective, n_trials=n_trials, show_progress_bar=False)
     return dict(study.best_params), float(study.best_value)
 
