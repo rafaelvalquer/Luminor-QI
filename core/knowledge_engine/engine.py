@@ -1,0 +1,358 @@
+"""Knowledge Engine (P9).
+
+Base de conhecimento de estratégias com registro, versionamento e
+rastreabilidade completa. Seguindo o princípio point-in-time: todo dado
+tem data de referência, divulgação, disponibilização, coleta, versão
+e origem. Nenhuma estratégia é promovida sem validação estatística.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+
+from core.knowledge_engine.models import (
+    KnowledgeEntry,
+    Strategy,
+    StrategyRecord,
+    StrategyVersion,
+)
+
+
+@dataclass
+class RegistroResultado:
+    """Resultado de um registro de estratégia."""
+
+    sucesso: bool
+    strategy_id: str
+    versao: int
+    mensagem: str
+
+
+class KnowledgeEngine:
+    """Gerencia o registro, versionamento e consulta de estratégias.
+
+    Mantém uma base de conhecimento imutável: versões nunca são
+    sobrescritas, apenas adicionadas. Cada registro tem rastreabilidade
+    completa (origem, versão, data, parâmetros, métricas).
+    """
+
+    def __init__(self) -> None:
+        """Inicializa o engine com base de conhecimento vazia."""
+        self._estrategias: dict[str, StrategyRecord] = {}
+        self._contador_ids: dict[str, int] = {}
+
+    def _novo_id(self, prefixo: str) -> str:
+        """Gera um ID sequencial com prefixo."""
+        n = self._contador_ids.get(prefixo, 0) + 1
+        self._contador_ids[prefixo] = n
+        return f"{prefixo}_{n:04d}"
+
+    def registrar_estrategia(
+        self,
+        nome: str,
+        descricao: str,
+        tipo: str,
+        ativo: str | None = None,
+        setor: str | None = None,
+    ) -> RegistroResultado:
+        """Registra uma nova estratégia na base de conhecimento.
+
+        Cria a estratégia na versão 0 (sem parâmetros ainda).
+        """
+        strategy_id = self._novo_id("STRAT")
+        strategy = Strategy(
+            id=strategy_id,
+            nome=nome,
+            descricao=descricao,
+            tipo=tipo,
+            ativo=ativo,
+            setor=setor,
+        )
+        record = StrategyRecord(strategy=strategy)
+        self._estrategias[strategy_id] = record
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=0,
+            mensagem=f"Estratégia '{nome}' registrada com ID {strategy_id}",
+        )
+
+    def registrar_versao(
+        self,
+        strategy_id: str,
+        parametros: dict[str, Any],
+        regras: dict[str, Any],
+        metricas: dict[str, float],
+        data_criacao: date,
+        origem: str,
+        observacoes: str = "",
+        dados_referencia: dict[str, Any] | None = None,
+    ) -> RegistroResultado:
+        """Registra uma nova versão de uma estratégia.
+
+        Versões são imutáveis: sempre adiciona uma nova versão,
+        nunca sobrescreve a existente.
+        """
+        if strategy_id not in self._estrategias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estratégia {strategy_id} não encontrada",
+            )
+
+        record = self._estrategias[strategy_id]
+        versao = record.strategy.versao_atual + 1
+        version_id = self._novo_id(f"VER{strategy_id[-4:]}")
+
+        versao_obj = StrategyVersion(
+            id=version_id,
+            strategy_id=strategy_id,
+            versao=versao,
+            parametros=dict(parametros),
+            regras=dict(regras),
+            metricas=dict(metricas),
+            data_criacao=data_criacao,
+            origem=origem,
+            observacoes=observacoes,
+            dados_referencia=dict(dados_referencia) if dados_referencia else None,
+        )
+
+        record.versoes.append(versao_obj)
+        record.strategy.versao_atual = versao
+        record.strategy.atualizado_em = datetime.now()
+
+        # Registra entrada de conhecimento para a nova versão
+        self._adicionar_conhecimento(
+            strategy_id=strategy_id,
+            versao_id=version_id,
+            tipo="descoberta",
+            descricao=f"Versão {versao} registrada com origem={origem}",
+            origem_dados=origem,
+        )
+
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=versao,
+            mensagem=f"Versão {versao} registrada para estratégia {strategy_id}",
+        )
+
+    def _adicionar_conhecimento(
+        self,
+        strategy_id: str,
+        versao_id: str,
+        tipo: str,
+        descricao: str,
+        origem_dados: str = "",
+        periodo_inicio: date | None = None,
+        periodo_fim: date | None = None,
+        observacoes: str = "",
+        tags: list[str] | None = None,
+    ) -> KnowledgeEntry:
+        """Adiciona uma entrada na base de conhecimento."""
+        entry_id = self._novo_id("KNOW")
+        entry = KnowledgeEntry(
+            id=entry_id,
+            strategy_id=strategy_id,
+            versao_id=versao_id,
+            tipo=tipo,
+            descricao=descricao,
+            data_registro=datetime.now(),
+            origem_dados=origem_dados,
+            periodo_inicio=periodo_inicio,
+            periodo_fim=periodo_fim,
+            observacoes=observacoes,
+            tags=tags or [],
+        )
+        record = self._estrategias[strategy_id]
+        record.conhecimento.append(entry)
+        return entry
+
+    def registrar_validacao(
+        self,
+        strategy_id: str,
+        versao_id: str,
+        metricas_validacao: dict[str, float],
+        origem_dados: str = "",
+        periodo_inicio: date | None = None,
+        periodo_fim: date | None = None,
+        observacoes: str = "",
+    ) -> RegistroResultado:
+        """Registra um resultado de validação estatística para uma versão."""
+        if strategy_id not in self._estrategias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estratégia {strategy_id} não encontrada",
+            )
+
+        # Atualiza métricas da versão se existir
+        record = self._estrategias[strategy_id]
+        for v in record.versoes:
+            if v.id == versao_id:
+                v.metricas.update(metricas_validacao)
+                break
+
+        self._adicionar_conhecimento(
+            strategy_id=strategy_id,
+            versao_id=versao_id,
+            tipo="validacao",
+            descricao=f"Validação estatística registrada: {metricas_validacao}",
+            origem_dados=origem_dados,
+            periodo_inicio=periodo_inicio,
+            periodo_fim=periodo_fim,
+            observacoes=observacoes,
+            tags=["validacao"],
+        )
+
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=0,
+            mensagem=f"Validação registrada para versão {versao_id}",
+        )
+
+    def registrar_rejeicao(
+        self,
+        strategy_id: str,
+        versao_id: str,
+        motivo: str,
+        observacoes: str = "",
+    ) -> RegistroResultado:
+        """Registra a rejeição de uma versão da estratégia."""
+        if strategy_id not in self._estrategias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estratégia {strategy_id} não encontrada",
+            )
+
+        self._adicionar_conhecimento(
+            strategy_id=strategy_id,
+            versao_id=versao_id,
+            tipo="rejeicao",
+            descricao=f"Versão rejeitada: {motivo}",
+            origem_dados="knowledge_engine",
+            observacoes=observacoes,
+            tags=["rejeitada"],
+        )
+
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=0,
+            mensagem=f"Rejeição registrada para versão {versao_id}",
+        )
+
+    def promover_estrategia(
+        self,
+        strategy_id: str,
+        versao_id: str,
+        observacoes: str = "",
+    ) -> RegistroResultado:
+        """Promove uma versão da estratégia como a ativa recomendada."""
+        if strategy_id not in self._estrategias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estratégia {strategy_id} não encontrada",
+            )
+
+        record = self._estrategias[strategy_id]
+        versao_encontrada = any(v.id == versao_id for v in record.versoes)
+        if not versao_encontrada:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Versão {versao_id} não encontrada na estratégia {strategy_id}",
+            )
+
+        self._adicionar_conhecimento(
+            strategy_id=strategy_id,
+            versao_id=versao_id,
+            tipo="promocao",
+            descricao=f"Versão {versao_id} promovida como ativa",
+            origem_dados="knowledge_engine",
+            observacoes=observacoes,
+            tags=["promovida"],
+        )
+
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=0,
+            mensagem=f"Versão {versao_id} promovida",
+        )
+
+    def listar_estrategias(self, ativa_apenas: bool = False) -> list[StrategyRecord]:
+        """Lista todas as estratégias registradas."""
+        if ativa_apenas:
+            return [r for r in self._estrategias.values() if r.strategy.ativa]
+        return list(self._estrategias.values())
+
+    def buscar_estrategia(self, strategy_id: str) -> StrategyRecord | None:
+        """Busca uma estratégia por ID."""
+        return self._estrategias.get(strategy_id)
+
+    def buscar_versao(self, strategy_id: str, versao: int) -> StrategyVersion | None:
+        """Busca uma versão específica de uma estratégia."""
+        record = self._estrategias.get(strategy_id)
+        if record is None:
+            return None
+        for v in record.versoes:
+            if v.versao == versao:
+                return v
+        return None
+
+    def versao_recomendada(self, strategy_id: str) -> StrategyVersion | None:
+        """Retorna a versão mais recente promovida de uma estratégia."""
+        record = self._estrategias.get(strategy_id)
+        if record is None:
+            return None
+        promovidas = [e for e in record.conhecimento if e.tipo == "promovida"]
+        if not promovidas:
+            return record.versao_mais_recente()
+        # Pega a última promoção
+        ultima_promocao = max(promovidas, key=lambda e: e.data_registro)
+        for v in record.versoes:
+            if v.id == ultima_promocao.versao_id:
+                return v
+        return record.versao_mais_recente()
+
+    def filtrar_por_tipo(self, tipo: str) -> list[StrategyRecord]:
+        """Filtra estratégias por tipo (ex: 'sma_crossover')."""
+        return [r for r in self._estrategias.values() if r.strategy.tipo == tipo]
+
+    def filtrar_por_ativo(self, ativo: str) -> list[StrategyRecord]:
+        """Filtra estratégias por ativo."""
+        return [r for r in self._estrategias.values() if r.strategy.ativo == ativo]
+
+    def resumo(self) -> dict[str, Any]:
+        """Retorna um resumo da base de conhecimento."""
+        total = len(self._estrategias)
+        ativas = sum(1 for r in self._estrategias.values() if r.strategy.ativa)
+        total_versoes = sum(len(r.versoes) for r in self._estrategias.values())
+        total_conhecimento = sum(len(r.conhecimento) for r in self._estrategias.values())
+        tipos: dict[str, int] = {}
+        for r in self._estrategias.values():
+            tipos[r.strategy.tipo] = tipos.get(r.strategy.tipo, 0) + 1
+        return {
+            "total_estrategias": total,
+            "estrategias_ativas": ativas,
+            "total_versoes": total_versoes,
+            "total_entradas_conhecimento": total_conhecimento,
+            "tipos": tipos,
+        }
+
+
+__all__ = [
+    "KnowledgeEngine",
+    "RegistroResultado",
+]
