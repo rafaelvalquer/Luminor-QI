@@ -334,6 +334,99 @@ class KnowledgeEngine:
         """Filtra estratégias por ativo."""
         return [r for r in self._estrategias.values() if r.strategy.ativo == ativo]
 
+    def definir_homologacao(
+        self,
+        strategy_id: str,
+        estado: str,
+        evidencias: dict[str, Any] | None = None,
+    ) -> RegistroResultado:
+        """Define o estado de homologação de uma estratégia.
+
+        Estados aceitos: PENDENTE, VALIDADO, HOMOLOGADO.
+        Não promove para HOMOLOGADO sem evidências de validação (ex.: métricas
+        out-of-sample). Registra alteração em historico_alteracoes.
+        """
+        if strategy_id not in self._estrategias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estratégia {strategy_id} não encontrada",
+            )
+        if estado not in ("PENDENTE", "VALIDADO", "HOMOLOGADO"):
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estado de homologação inválido: {estado}",
+            )
+        record = self._estrategias[strategy_id]
+        if estado == "HOMOLOGADO" and not evidencias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem="HOMOLOGADO exige evidências de validação (evidencias)",
+            )
+        record.strategy.estado_homologacao = estado
+        record.strategy.atualizado_em = datetime.now()
+        record.strategy.historico_alteracoes.append(
+            {
+                "acao": f"homologacao_{estado}",
+                "em": datetime.now().isoformat(),
+                "evidencias": evidencias or {},
+            }
+        )
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=0,
+            mensagem=f"Homologação definida: {estado}",
+        )
+
+    def desativar_estrategia(
+        self,
+        strategy_id: str,
+        motivos: list[str],
+    ) -> RegistroResultado:
+        """Desativa uma estratégia por critérios de desativação.
+
+        Define estado_homologacao=DESATIVADA, ativa=False e registra motivos
+        em criterios_desativacao e historico_alteracoes.
+        """
+        if strategy_id not in self._estrategias:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem=f"Estratégia {strategy_id} não encontrada",
+            )
+        if not motivos:
+            return RegistroResultado(
+                sucesso=False,
+                strategy_id=strategy_id,
+                versao=0,
+                mensagem="Desativação exige ao menos um motivo/critério",
+            )
+        record = self._estrategias[strategy_id]
+        record.strategy.ativa = False
+        record.strategy.estado_homologacao = "DESATIVADA"
+        record.strategy.desativada_em = datetime.now()
+        record.strategy.criterios_desativacao = list(motivos)
+        record.strategy.historico_alteracoes.append(
+            {
+                "acao": "desativacao",
+                "em": datetime.now().isoformat(),
+                "motivos": list(motivos),
+            }
+        )
+        return RegistroResultado(
+            sucesso=True,
+            strategy_id=strategy_id,
+            versao=0,
+            mensagem=f"Estratégia desativada: {motivos}",
+        )
+
     def resumo(self) -> dict[str, Any]:
         """Retorna um resumo da base de conhecimento."""
         total = len(self._estrategias)

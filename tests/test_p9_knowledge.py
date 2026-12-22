@@ -268,3 +268,52 @@ def test_estrategia_nao_encontrada():
     )
     assert not resultado.sucesso
     assert "não encontrada" in resultado.mensagem
+
+
+def test_definir_homologacao_exige_evidencias_para_homologado():
+    """HOMOLOGADO exige evidências de validação."""
+    engine = KnowledgeEngine()
+    r1 = engine.registrar_estrategia(nome="T", descricao="D", tipo="t")
+    # Sem evidências → falha
+    r2 = engine.definir_homologacao(r1.strategy_id, "HOMOLOGADO", evidencias=None)
+    assert not r2.sucesso
+    # Com evidências → sucesso
+    r3 = engine.definir_homologacao(
+        r1.strategy_id, "HOMOLOGADO", evidencias={"sharpe_oos": 1.5, "periodo": "2024"}
+    )
+    assert r3.sucesso
+    record = engine.buscar_estrategia(r1.strategy_id)
+    assert record.strategy.estado_homologacao == "HOMOLOGADO"
+
+
+def test_desativar_estrategia_com_criterios():
+    """Desativação registra motivos e estado DESATIVADA."""
+    engine = KnowledgeEngine()
+    r1 = engine.registrar_estrategia(nome="T", descricao="D", tipo="t")
+    r2 = engine.desativar_estrategia(r1.strategy_id, ["sharpe_oos < minimo", "overfitting alto"])
+    assert r2.sucesso
+    record = engine.buscar_estrategia(r1.strategy_id)
+    assert record.strategy.ativa is False
+    assert record.strategy.estado_homologacao == "DESATIVADA"
+    assert "sharpe_oos < minimo" in record.strategy.criterios_desativacao
+    assert record.strategy.desativada_em is not None
+
+
+def test_desativar_sem_motivos_falha():
+    """Desativação sem motivos falha."""
+    engine = KnowledgeEngine()
+    r1 = engine.registrar_estrategia(nome="T", descricao="D", tipo="t")
+    r2 = engine.desativar_estrategia(r1.strategy_id, [])
+    assert not r2.sucesso
+
+
+def test_historico_alteracoes_registra_tudo():
+    """Histórico de alterações registra homologação/desativação."""
+    engine = KnowledgeEngine()
+    r1 = engine.registrar_estrategia(nome="T", descricao="D", tipo="t")
+    engine.definir_homologacao(r1.strategy_id, "VALIDADO", evidencias={"sharpe": 1.0})
+    engine.desativar_estrategia(r1.strategy_id, ["piora"])
+    record = engine.buscar_estrategia(r1.strategy_id)
+    acoes = [h["acao"] for h in record.strategy.historico_alteracoes]
+    assert "homologacao_VALIDADO" in acoes
+    assert "desativacao" in acoes

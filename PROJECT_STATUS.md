@@ -24,7 +24,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P6 | Data Ingestion Engine | TESTADO | Parser COTAHIST (layout oficial corrigido), manifestos/hashes, pipeline RAW→VALIDATED→NORMALIZED→CURATED, CLI |
 | P7 | Backtesting Engine | TESTADO | Implementado/consolidado em P4 (execução, custos, métricas) |
 | P8 | Validação Estatística | TESTADO | Walk-forward, purged CV, DSR/PSR corrigidos, PBO via CSCV, bootstrap, MC, correção de testes, sensibilidade |
-| P9 | Knowledge Engine | TESTADO | Registro, versionamento imutável, rastreabilidade, validação/rejeição/promoção |
+| P9 | Knowledge Engine | TESTADO | Registro, versionamento imutável, rastreabilidade, validação/rejeição/promoção, estado de homologação (PENDENTE/VALIDADO/HOMOLOGADO/DESATIVADA com evidências e critérios de desativação), histórico de alterações |
 | P10 | Probability Engine | TESTADO | Probabilidades, alvo/stop primeira passagem, logística validada, calibração (Brier/Log Loss/Skill), validação OOS |
 | P11 | Portfolio Optimization Engine | PENDENTE | Não iniciado |
 | P12 | Live Market Data Engine | PENDENTE | Não iniciado |
@@ -85,7 +85,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 265/265 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 269/269 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 0 de 72 (pendente dados reais)

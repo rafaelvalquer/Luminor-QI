@@ -27,6 +27,12 @@ class Strategy:
     atualizado_em: datetime = field(default_factory=datetime.now)
     versao_atual: int = 0
     ativa: bool = True
+    # Estado de homologação (auditoria P9/A7): PENDENTE | VALIDADO | HOMOLOGADO | DESATIVADA
+    estado_homologacao: str = "PENDENTE"
+    # Critérios de desativação (motivos que geram DESATIVADA)
+    criterios_desativacao: list[str] = field(default_factory=list)
+    desativada_em: datetime | None = None
+    historico_alteracoes: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
