@@ -9,6 +9,8 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from core.market_data.data_quality import auditar_base, relatorio_para_dict
 from core.market_data.historical_database import (
     carregar_parquet,
@@ -289,6 +291,147 @@ def test_carregar_parquet_quarentena_candle_invalido(tmp_path: Path):
     assert res.registros_inseridos == 1
 
 
+def test_candle_cru_escala_faccot_lote(tmp_path: Path):
+    """Registro cru: preços brutos /100 (2 casas implícitas); FATCO é lote, não escala."""
+    from core.market_data.instrumentos import tipo_instrumento, to_candle
+
+    reg = {
+        "codbdi": "12", "codneg": "ITIP11", "especi": "CI",
+        "data_pregao": "2025-01-02",
+        "preabe": "0000000006900", "premax": "0000000006924",
+        "premim": "0000000006808", "preult": "0000000006839",
+        "quatot": "1125", "voltot": "00000007684751", "totneg": "59",
+        "faccot": "1",
+    }
+    c = to_candle(reg)
+    assert c is not None
+    assert c["abertura"] == pytest.approx(69.00)
+    assert c["maxima"] == pytest.approx(69.24)
+    assert c["minima"] == pytest.approx(68.08)
+    assert c["fechamento"] == pytest.approx(68.39)
+    assert c["volume"] == 1125
+    assert c["volume_financeiro"] == pytest.approx(76847.51)
+    assert c["numero_negocios"] == 59
+    assert c["lote"] == 1  # FATCO = lote, não fator de escala
+    assert c["mercado"] == "AVISTA"
+    assert tipo_instrumento("12", "CI") == "ETF"
+
+
+def test_candle_precos_reais_sem_escala(tmp_path: Path):
+    """Base curada já em R$: não divide por 100; usa OHLC real."""
+    from core.market_data.instrumentos import candle_de_precos_reais
+
+    reg = {
+        "codbdi": "78", "codneg": "ITSA3", "especi": "ON",
+        "data_pregao": "2025-01-02",
+        "preabe": "9.20", "premax": "9.34", "premim": "9.14", "preult": "9.31",
+        "quatot": "98000", "voltot": "907978", "totneg": "372",
+    }
+    c = candle_de_precos_reais(reg)
+    assert c is not None
+    assert c["abertura"] == pytest.approx(9.20)
+    assert c["maxima"] == pytest.approx(9.34)
+    assert c["minima"] == pytest.approx(9.14)
+    assert c["fechamento"] == pytest.approx(9.31)
+    assert c["volume"] == 98000
+    assert c["tipo"] == "ACAO"
+    assert c["mercado"] == "AVISTA"
+
+
+def test_deduplicacao_preserva_mercado_diferente():
+    """Mesmo ticker/data em codbdi diferente NÃO é duplicado; mesma chave é."""
+    from core.market_data.data_quality import auditar_base
+
+    def row(codbdi, especi):
+        return {"codbdi": codbdi, "codneg": "X", "especi": especi,
+                "data_pregao": "2025-01-02", "preabe": "10", "premax": "11",
+                "premim": "9", "preult": "10.5", "quatot": "100",
+                "voltot": "1000", "totneg": "1"}
+
+    base = [row("78", "ON"), row("34", "DRN"), row("78", "ON")]  # 3ª é duplicata da 1ª
+    rel = auditar_base(base)
+    d = relatorio_para_dict(rel)
+    assert d["n_erros"] == 1  # só a duplicata exata
+    assert [a["codigo"] for a in d["achados"]].count("DUPLICIDADE") == 1
+
+
+def test_data_futura_referencia():
+    """DATA_FUTURA respeita data_referencia."""
+    from datetime import date
+
+    from core.market_data.data_quality import auditar_base
+
+    regs = [{"codbdi": "78", "codneg": "X", "especi": "ON", "data_pregao": "2026-12-30",
+             "preabe": "10", "premax": "11", "premim": "9", "preult": "10.5",
+             "quatot": "100", "voltot": "1000", "totneg": "1"}]
+    rel1 = auditar_base(regs)
+    d1 = relatorio_para_dict(rel1)
+    assert "DATA_FUTURA" in {a["codigo"] for a in d1["achados"]}
+    rel2 = auditar_base(regs, data_referencia=date(2027, 1, 1))
+    d2 = relatorio_para_dict(rel2)
+    assert "DATA_FUTURA" not in {a["codigo"] for a in d2["achados"]}
+
+
+def test_atualizar_ano_preserva_outros_anos(tmp_path: Path):
+    """atualizar_ano substitui só o ano informado, preservando os demais."""
+    import duckdb
+
+    from core.market_data.historical_database import atualizar_ano, carregar_parquet
+
+    base = tmp_path / "curated"
+    regs_2024 = [
+        {"ticker": "A", "data": "2024-01-02", "abertura": 10.0, "maxima": 11.0,
+         "minima": 9.0, "fechamento": 10.5, "volume": 100, "volume_financeiro": 1000.0},
+    ]
+    regs_2025 = [
+        {"ticker": "A", "data": "2025-01-02", "abertura": 20.0, "maxima": 21.0,
+         "minima": 19.0, "fechamento": 20.5, "volume": 200, "volume_financeiro": 4000.0},
+    ]
+    carregar_parquet(regs_2024, base, fonte="b3", tipo_dado="candles",
+                     chave_deduplicacao="ticker", chave_data="data")
+    carregar_parquet(regs_2025, base, fonte="b3", tipo_dado="candles",
+                     chave_deduplicacao="ticker", chave_data="data")
+
+    regs_2024_novos = regs_2024 + [
+        {"ticker": "B", "data": "2024-01-03", "abertura": 30.0, "maxima": 31.0,
+         "minima": 29.0, "fechamento": 30.5, "volume": 300, "volume_financeiro": 9000.0},
+    ]
+    atualizar_ano(regs_2024_novos, base, fonte="b3", tipo_dado="candles", ano=2024)
+
+    pq_real = str(base / "b3" / "candles" / "ano=*" / "*.parquet")
+    df = duckdb.connect().execute(
+        f"SELECT data, ticker FROM read_parquet('{pq_real}') ORDER BY data"
+    ).fetchdf()
+    assert "2024-01-03" in set(df["data"])
+    assert "2025-01-02" in set(df["data"])
+    assert (df["data"] == "2024-01-02").sum() == 1  # sem duplicata do 2024 antigo
+
+
+def test_tipo_instrumento_especi_sufixada():
+    """`especi` com sufixos ("PN  EJ  N1") classifica como ACAO."""
+    from core.market_data.instrumentos import tipo_instrumento
+
+    assert tipo_instrumento("02", "PN  EJ  N1") == "ACAO"
+    assert tipo_instrumento("78", "ON") == "ACAO"
+    assert tipo_instrumento("12", "CI") == "ETF"
+    assert tipo_instrumento("34", "DRN") == "BDR"
+    assert tipo_instrumento("207", "ON") == "DERIVATIVO"
+
+
+def test_filtro_avista_no_experimento():
+    """O filtro de mercado à vista aceita codbdi normalizado a 3 dígitos."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "scripts" / "experimento_real.py"
+    spec = importlib.util.spec_from_file_location("exp_real", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert "002" in mod._MERCADOS_AVISTA
+    assert "078" in mod._MERCADOS_AVISTA
+    assert "207" not in mod._MERCADOS_AVISTA
+
+
 def test_auditar_base_duplicidade_e_preco_negativo():
     regs = [
         {
@@ -403,38 +546,51 @@ def test_zip_membro_sem_extensao_e_processado(tmp_path: Path):
 
 
 def test_carregar_parquet_idempotente_por_ano(tmp_path: Path):
-    """Reprocessar o mesmo ano não duplica (apaga particao do ano antes de gravar)."""
+    """carregar_parquet é aditivo e não duplica chaves; atualizar_ano substitui o ano."""
+    from core.market_data.historical_database import atualizar_ano, carregar_parquet
+
     base = tmp_path / "curated"
     regs = [
         {"codneg": "A", "data_pregao": "2024-01-02", "preult": 10.0, "voltot": 1000.0},
         {"codneg": "B", "data_pregao": "2024-01-02", "preult": 20.0, "voltot": 2000.0},
     ]
-    r1 = carregar_parquet(
-        regs,
-        base,
-        fonte="b3",
-        tipo_dado="cotahist",
-        chave_deduplicacao="codneg",
-        chave_data="data_pregao",
-    )
+    r1 = carregar_parquet(regs, base, fonte="b3", tipo_dado="cotahist",
+                          chave_deduplicacao="codneg", chave_data="data_pregao")
     assert r1.registros_inseridos == 2
-    # Reprocessa o mesmo ano com um registro a mais -> substitui a particao, sem duplicar
+    # Reprocessa o MESMO lote -> idempotentes por chave, nenhum duplicado novo
+    r2 = carregar_parquet(regs, base, fonte="b3", tipo_dado="cotahist",
+                          chave_deduplicacao="codneg", chave_data="data_pregao")
+    assert r2.registros_inseridos == 0
+    assert r2.duplicados_ignorados == 2
+    # Adiciona uma linha nova em 2024 e recarrega: aditivo (não perde A/B, inclui C)
     regs2 = regs + [{"codneg": "C", "data_pregao": "2024-01-03", "preult": 30.0, "voltot": 3000.0}]
-    r2 = carregar_parquet(
-        regs2,
-        base,
-        fonte="b3",
-        tipo_dado="cotahist",
-        chave_deduplicacao="codneg",
-        chave_data="data_pregao",
-    )
-    assert r2.registros_inseridos == 3
-    # Consulta: deve ter exatamente 3 linhas (sem duplicatas do lote anterior)
+    r3 = carregar_parquet(regs2, base, fonte="b3", tipo_dado="cotahist",
+                          chave_deduplicacao="codneg", chave_data="data_pregao")
+    assert r3.registros_inseridos == 1  # só C
     import duckdb
 
     pq = str(base / "b3" / "cotahist" / "ano=*" / "*.parquet")
-    df = duckdb.connect().execute(f"SELECT COUNT(*) n FROM read_parquet('{pq}')").fetchdf()
-    assert df["n"][0] == 3
+    df = duckdb.connect().execute(
+        f"SELECT COUNT(*) n FROM read_parquet('{pq}')"
+    ).fetchdf()
+    assert df["n"][0] == 3  # A, B, C sem duplicatas
+    # Substituição do ano via atualizar_ano preserva 2025
+    regs_2025 = [{"codneg": "Z", "data_pregao": "2025-01-02", "preult": 50.0, "voltot": 5000.0}]
+    carregar_parquet(regs_2025, base, fonte="b3", tipo_dado="cotahist",
+                     chave_deduplicacao="codneg", chave_data="data_pregao")
+    novos_2024 = regs2 + [{"codneg": "D", "data_pregao": "2024-01-04", "preult": 60.0, "voltot": 6000.0}]
+    atualizar_ano(novos_2024, base, fonte="b3", tipo_dado="cotahist", ano=2024)
+    df2 = duckdb.connect().execute(
+        f"SELECT data_pregao, codneg FROM read_parquet('{pq}') ORDER BY data_pregao"
+    ).fetchdf()
+    assert "2024-01-04" in set(df2["data_pregao"])  # 2024 atualizado
+    assert "2025-01-02" in set(df2["data_pregao"])  # 2025 preservado
+    # 2024 substituído: A,B,C,D (4), sem duplicatas de A/B antigos
+    n2024 = (df2["data_pregao"].astype(str).str.startswith("2024")).sum()
+    assert n2024 == 4
+
+
+def test_schema_postgres_idempotente(tmp_path: Path):
     """Schema SQL é idempotente e contém as tabelas e metadados PIT essenciais."""
     caminho = tmp_path / "schema.sql"
     criar_schema_postgres(caminho)

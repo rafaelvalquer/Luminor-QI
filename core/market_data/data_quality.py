@@ -21,6 +21,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
+from core.market_data.instrumentos import chave_unica as _chave_instrumento
+
 
 @dataclass
 class AchadoDQ:
@@ -52,6 +54,16 @@ class RelatorioDQ:
     @property
     def n_avisos(self) -> int:
         return sum(1 for a in self.achados if a.severidade == "aviso")
+
+
+def _chave_unificada(reg: dict[str, Any], ticker: Any, data: date | None) -> tuple[Any, ...]:
+    """Chave de unicidade com fallback para registros sem codbdi/especi."""
+    if any(k in reg for k in ("codbdi", "codneg", "ticker")):
+        try:
+            return _chave_instrumento(reg)
+        except Exception:  # noqa: BLE001
+            pass
+    return (str(ticker), str(data)[:10] if data else str(reg.get("id", "")))
 
 
 def _num(reg: dict[str, Any], *chaves: str) -> float:
@@ -165,19 +177,23 @@ def auditar_base(  # noqa: C901
     fonte: str = "desconhecida",
     janera_calendario: set[date] | None = None,
     fator_escala_esperado: Decimal | None = None,
+    data_referencia: date | None = None,
 ) -> RelatorioDQ:
     """Audita uma base de candles/registros e retorna um RelatorioDQ.
 
-    - Detecta duplicidade por (ticker, data).
-    - Detecta datas inválidas/futuras.
-    - Aplica checagens por candle.
+    - Detecta duplicidade por chave única (ticker, data, codbdi, especi) para
+      preservar registros legítimos de mercados/tipos diferentes.
+    - Detecta datas inválidas/futuras (a frente de `data_referencia`, default today).
+    - Aplica checagens por candle (inclui OHLC real PREABE/PREMAX/PREMIN/PREULT
+      quando presentes, e volume/quatot).
     - Detecta dados sintéticos misturados com reais (via eh_sintetico/origem).
     - Quando fator de cotação/scale esperado é fornecido, detecta erro de escala.
     - Se houver lacunas no calendário fornecido, reporta (não remove).
     """
     rel = RelatorioDQ(fonte=fonte, n_registros=len(registros))
-    vistos: dict[tuple[str, str], dict[str, Any]] = {}
+    vistos: dict[tuple[Any, ...], dict[str, Any]] = {}
     tickers: set[str] = set()
+    ref = data_referencia if data_referencia is not None else date.today()
 
     for reg in registros:
         # Normaliza nomes de campo do COTAHIST (codneg/data_pregao) para ticker/data
@@ -200,8 +216,8 @@ def auditar_base(  # noqa: C901
                 )
             )
 
-        # Duplicidade
-        chave = (str(ticker), str(data)[:10] if data else str(reg.get("id", "")))
+        # Duplicidade por chave única (inclui mercado/tipo para preservar legítimos)
+        chave = _chave_unificada(reg, ticker, data)
         if chave in vistos:
             rel.achados.append(
                 AchadoDQ(
@@ -216,7 +232,7 @@ def auditar_base(  # noqa: C901
             continue
         vistos[chave] = reg
 
-        # Data inválida/futura
+        # Data inválida/futura (respeitando data_referencia)
         if data is None:
             rel.achados.append(
                 AchadoDQ(
@@ -229,10 +245,15 @@ def auditar_base(  # noqa: C901
                 )
             )
             continue
-        if data > date.today():
+        if data > ref:
             rel.achados.append(
                 AchadoDQ(
-                    "aviso", "DATA_FUTURA", str(ticker), data, f"Data {data} no futuro.", "revisar"
+                    "aviso",
+                    "DATA_FUTURA",
+                    str(ticker),
+                    data,
+                    f"Data {data} posterior ao instante de referência ({ref}).",
+                    "revisar",
                 )
             )
 

@@ -136,3 +136,13 @@ anos: a aguardar (verificar disponibilidade/autorização por ano; não contorna
 | EXP-REAL-PETR4-2025 | SMA 10/30 | P4/P5 | Executado (real) | capital_final=966617.23 lucro=-33382.77 MDD=3.80% ops=6 | 2026-12-22 |
 
 | EXP-REAL-WEGE3-2025 | SMA 10/30 | P4/P5 | Executado (real) | capital_final=980121.78 lucro=-19878.22 MDD=3.51% ops=7 | 2026-12-22 |
+
+| EXP-REAL-ITUB4-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=982129.30 lucro=-17870.70 MDD=2.21% ops=8 rec=True | 2026-12-22 |
+
+| EXP-REAL-BBAS3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=980340.94 lucro=-19659.06 MDD=2.51% ops=8 rec=True | 2026-12-22 |
+
+| EXP-REAL-PETR4-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=966617.23 lucro=-33382.77 MDD=3.80% ops=6 rec=True | 2026-12-22 |
+
+| EXP-REAL-VALE3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1001704.92 lucro=1704.92 MDD=3.04% ops=9 rec=True | 2026-12-22 |
+
+| EXP-REAL-WEGE3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=980121.78 lucro=-19878.22 MDD=3.51% ops=7 rec=True | 2026-12-22 |

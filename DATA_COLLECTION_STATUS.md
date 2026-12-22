@@ -99,6 +99,15 @@ Consolidado (parcial): 1 arquivo obtido, 1 importado, 3,157,935 registros histó
 
 > Nota: 2006 tem 1 registro em quarentena (inválido estrutural, não promovido). Os anos 2015–2017 aparecem como IMPORTADO no primeiro lote e VALIDADO no reprocessamento (idempotente); a tabela reflete o estado consolidado por ano (parquet atualizado).
 
+## Correções críticas de integridade (V5)
+
+- **Data futura**: auditoria confirmou que 30/12/2026 **não existe** na base (máx. 2026-12-21 em `ano=2026`; 2025-12-30 em 2025). A data de 30/12/2026 só aparece como referência textual. `auditar_base` agora recebe `data_referencia` (default hoje) e reporta `DATA_FUTURA` como **aviso** (não remove), permitindo auditoria com instante de referência explícito.
+- **Deduplicação**: chave única agora é (ticker, data, codbdi, especi) via `core/market_data/instrumentos.chave_unica`. Registros legítimos de **mercados/tipos diferentes** com mesmo ticker/data (ex.: ação vs BDR) **não** são colididos. `auditar_base` e `carregar_parquet` usam essa chave; `carregar_parquet` também deduplica **inter-lote** contra o Parquet existente do ano (contando em `duplicados_ignorados`).
+- **Classificação de instrumentos**: `core/market_data/instrumentos.py` mapeia `codbdi`/`especi` (incluindo sufixos como "PN  EJ  N1") para `ACAO/UNIT/ETF/BDR/OUTRO/DERIVATIVO` e `AVISTA/DERIVATIVO`. Filtro do experimento usa à vista (codbdi 02/12/14/34/36/38/42/78/82/96).
+- **Escala de preços e FATCO**: corrigido. Preços COTAHIST são `(11)V99` com **2 casas implícitas → /100**; **FATCO é o lote** (1 = unitário, 1000 = lote de mil), **não** fator de cotação decimal. `to_candle` (cru) aplica /100 em preços/VOLTOT; `candle_de_precos_reais` (base curada) usa preços já em R$ sem reescalar. O experimento usa OHLC real (PREABE/PREMAX/PREMIN/PREULT/QUATOT/VOLTOT), **sem** preencher tudo com PREULT.
+- **Atualização incremental**: `carregar_parquet` é **aditivo** (não apaga outros anos); `atualizar_ano(..., ano=N)` **substitui apenas a partição de N** (remove só `ano=N/*.parquet`), preservando demais. Escrita **atômica** (`.parquet.tmp` + `replace`) e versionamento por hash do lote.
+- **SSL**: verificação de certificado **ativa** em `scripts/verificar_disponibilidade.py` (removeu `CERT_NONE`/`check_hostname=False`). Coleta usa links HTTPS com SSL padrão; falha de TLS é reportada, não contornada.
+
 ### Consolidado (2000–2026)
 
 - Arquivos obtidos/processados: **27** (2000–2026).
