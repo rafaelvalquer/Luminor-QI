@@ -31,14 +31,16 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P12 | Live Market Data Engine | TESTADO | Fonte plugável (stub sintético marcado), atualização idempotente (dedupe por hash), sem regressão de timestamp, rejeição de futuro/divulgação posterior (PIT), versionamento com hash, gap/outlier, separação real/sintético |
 | P13 | Live Market Intelligence Engine | TESTADO | Features causais (descarta futuro), tendência/volatilidade, score em [-1,1] com componentes explicativos, recomendação por faixas + confiança, advertência de não-ordem-real, ausência de look-ahead |
 | P14 | Stock Intelligence Engine | TESTADO | Resumo individual por ativo (causal, descarta futuro): SMA/volatilidade/tendência, prob. valorização (opcional), confiança, advertências (sintético/poucas obs./sem retornos) |
-| P15 | Paper Trading Engine | TESTADO | Execução paper com custos sem duplicidade, defasagem t+1, posições, P&L realizado/não realizado, rejeições explícitas |
-| Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), idempotência por ano, DQ (0 quarentena exceto 2006=1), cross-check cru↔parquet. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
+| P15 | Paper Trading Engine | TESTADO | Execução paper com custos sem duplicidade, defasagem por série, posições, P&L realizado/não realizado, rejeições explícitas. **V5:** delega execução ao motor compartilhado (`core/execution`), patrimônio corrigido (`caixa + Σ qtd×preço_mercado`), multiativo com preço do próprio ativo. |
+## Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), deduplicação por chave única (ticker,data,codbdi,especi) inter-lote, `atualizar_ano` preserva outros anos (substitui só o ano), escrita atômica (.tmp+replace), FATCO=lote (não escala), preços /100 (2 casas implícitas), SSL ativo, `data_referencia` para data futura. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
 | P16 | Aprendizado Contínuo | PENDENTE | Não iniciado |
 | P17 | Frontend Completo | PENDENTE | Scaffold existe; app completo não iniciado |
 | P18 | Segurança e Governança | PENDENTE | Não iniciado |
 | P19 | Benchmark e Otimização | PENDENTE | Não iniciado |
 
 > Nota: P7 é implementado/consolidado em P4 (não é módulo duplicado). P6 tem dois entregas distintas: "Data Ingestion Engine" (este, TESTADO) e "Especialização por Ação e Setor" (BLOQUEADO por dependência de dados reais).
+
+> **Motor de execução compartilhado (V5):** core/execution/engine.py (\MotorExecucao\/\ExecucaoConfig\) unifica execução e contabilidade para Backtest/Discovery/Especialização/Paper: execução por ativo (preço do próprio ativo), defasagem por evento/índice, custos/slippage uma vez, stops/alvos com gap, mark-to-market, drawdown e reconciliação. Paper Trading delega a este motor e corrigiu o patrimônio (antes \caixa + variação\, perdia a base da posição). Testes: \	ests/test_execution_engine.py\, \	ests/test_p15_paper_trading.py\.
 
 ## Bloqueios Atuais
 

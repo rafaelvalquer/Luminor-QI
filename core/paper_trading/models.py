@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 
+from core.execution.models import PosicaoPaper
+
 
 class LadoPaper(str, Enum):
     COMPRA = "compra"
@@ -34,15 +36,6 @@ class OrdemPaper:
 
 
 @dataclass
-class PosicaoPaper:
-    """Posição aberta em paper."""
-
-    ticker: str
-    quantidade: float
-    preco_medio: float
-
-
-@dataclass
 class CarteiraPaper:
     """Carteira paper: caixa, posições e histórico."""
 
@@ -56,6 +49,10 @@ class CarteiraPaper:
     # P&L não realizado (mark-to-market) é calculado a partir das posições e preços atuais
 
     def pnl_nao_realizado(self, precos_atuais: dict[str, float]) -> float:
+        """Variação (mark-to-market) das posições vs preço médio de aquisição.
+
+        NÃO é o patrimônio: use `patrimonio` (caixa + custo de mercado das posições).
+        """
         total = 0.0
         for ticker, pos in self.posicoes.items():
             preco = precos_atuais.get(ticker)
@@ -65,7 +62,19 @@ class CarteiraPaper:
         return total
 
     def patrimonio(self, precos_atuais: dict[str, float]) -> float:
-        return self.caixa + self.pnl_nao_realizado(precos_atuais)
+        """Patrimônio = caixa + Σ(quantidade * preço de mercado).
+
+        O caixa já está líquido das custódias das posições, então a posição entra
+        pelo valor de MERCADO (não pela variação) — sem duplicar/subtrair a base.
+        """
+        total = self.caixa
+        for ticker, pos in self.posicoes.items():
+            preco = precos_atuais.get(ticker)
+            if preco is None:
+                # Sem preço de mercado: usa preço médio (evita zerar posição)
+                preco = pos.preco_medio
+            total += pos.quantidade * preco
+        return total
 
 
 __all__ = ["OrdemPaper", "PosicaoPaper", "CarteiraPaper", "LadoPaper", "StatusOrdemPaper"]

@@ -94,6 +94,26 @@ def test_pnl_nao_realizado_mark_to_market():
         assert st["pnl_nao_realizado"] > 0
 
 
+def test_patrimonio_correto_com_posicao_aberta():
+    """Patrimônio = caixa + Σ(qtd * preço_mercado), sem perder a base da posição.
+
+    Regressão: antes era caixa + variação (perdia o custo de aquisição).
+    """
+    engine = PaperTradingEngine(capital_inicial=1_000_000.0, taxa_corretagem=0, taxa_emolumentos=0, slippage=0)
+    # Compra 10% do caixa a 100 (10.000 ações, caixa cai 1.000.000*... fator 0.10 -> 100.000)
+    serie = _serie(subindo=True, n=5)
+    carteira = engine.processar({"A": serie}, _sinal_simple, desfase=1)
+    if carteira.posicoes:
+        pos = list(carteira.posicoes.values())[0]
+        preco_atual = pos.preco_medio * 1.5
+        st = engine.status({"A": preco_atual})
+        # patrimonio deve ser caixa + qtd*preco_atual (aproximadamente), não caixa+variacao
+        esperado = st["caixa"] + pos.quantidade * preco_atual
+        assert abs(st["patrimonio"] - esperado) < 1e-6
+        # E deve ser maior que caixa + variacao simples (que subestimava)
+        assert st["patrimonio"] > st["caixa"] + (preco_atual - pos.preco_medio) * pos.quantidade + 1
+
+
 def test_reconciliacao_caixa_patrimonio():
     """Patrimonio = caixa + pnl_nao_realizado; patrimonio coerente com caixa e posições."""
     engine = PaperTradingEngine(
