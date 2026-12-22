@@ -7,7 +7,8 @@ respeitando o point-in-time e bloqueando acesso a dados futuros.
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -49,6 +50,11 @@ class Snapshot:
     candles: list[dict[str, Any]] = field(default_factory=list)
     decisoes: list[dict[str, Any]] = field(default_factory=list)
     versao: int = 0
+    # Estado completo para retomada
+    clock_data_atual: date | None = None
+    pit_data_referencia: date | None = None
+    posicao_estrategia: dict[str, Any] = field(default_factory=dict)
+    estado_original_dados: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -95,10 +101,31 @@ class ReplayEngine:
         candles: Iterable[dict[str, Any]],
         decisao: Callable[..., Any] | None = None,
         max_steps: int = 10_000,
+        snapshot_inicial: Snapshot | None = None,
     ) -> ReplayResultado:
-        """Executa o replay cronológico e interrompe em look-ahead bias."""
+        """Executa o replay cronológico e interrompe em look-ahead bias.
+
+        Args:
+            candles: Velas a processar em ordem cronológica.
+            decisao: Função de decisão opcional (candle, idx) -> decisao.
+            max_steps: Máximo de passos a processar.
+            snapshot_inicial: Snapshot para retomar execução interrompida.
+
+        Returns:
+            ReplayResultado com snapshot final e status.
+
+        """
         ordenados = sorted(candles, key=lambda c: c.get("data", date.min))
-        snapshot = Snapshot(data=self.clock.data_atual, posicao=0)
+
+        if snapshot_inicial is not None:
+            # Retomada: restaura estado completo
+            snapshot = snapshot_inicial
+            self.clock.data_atual = snapshot.clock_data_atual or self.clock.data_atual
+            if snapshot.pit_data_referencia is not None:
+                self.pit.definir_data_referencia(snapshot.pit_data_referencia)
+        else:
+            snapshot = Snapshot(data=self.clock.data_atual, posicao=0)
+
         try:
             if ordenados:
                 primeiro_data = ordenados[0].get("data")
@@ -134,7 +161,10 @@ class ReplayEngine:
                 snapshot.posicao = idx
                 if decisao is not None:
                     snapshot.decisoes.append({"data": data_candle, "decisao": decisao(candle)})
-            snapshot.versao = len(snapshot.candles)
+                # Salva estado completo para retomada
+                snapshot.clock_data_atual = self.clock.data_atual
+                snapshot.pit_data_referencia = self.pit.data_referencia
+                snapshot.versao = len(snapshot.candles)
             return ReplayResultado(
                 sucesso=True,
                 mensagem="Replay concluído",
@@ -145,14 +175,16 @@ class ReplayEngine:
             return ReplayResultado(sucesso=False, mensagem=str(exc), snapshot=snapshot)
 
     def salvar_checkpoint(self, snapshot: Snapshot, caminho: str | Path) -> None:
-        """Persistir um checkpoint JSON do snapshot para retomada."""
+        """Persistir um checkpoint JSON do snapshot para retomada completa."""
         import json
         from datetime import date
         from typing import Any
 
         def serializar(obj: Any) -> Any:
-            if isinstance(obj, date):
+            if isinstance(obj, (date, datetime)):
                 return obj.isoformat()
+            if isinstance(obj, Decimal):
+                return str(obj)
             if isinstance(obj, list):
                 return [serializar(item) for item in obj]
             if isinstance(obj, dict):
@@ -170,6 +202,10 @@ class ReplayEngine:
                         "versao": snapshot.versao,
                         "candles": snapshot.candles,
                         "decisoes": snapshot.decisoes,
+                        "clock_data_atual": snapshot.clock_data_atual,
+                        "pit_data_referencia": snapshot.pit_data_referencia,
+                        "posicao_estrategia": snapshot.posicao_estrategia,
+                        "estado_original_dados": snapshot.estado_original_dados,
                     }
                 ),
                 ensure_ascii=False,
@@ -181,6 +217,8 @@ class ReplayEngine:
     @staticmethod
     def retomar(caminho: str | Path) -> Snapshot | None:
         """Carrega um checkpoint salvo."""
+        from datetime import date
+
         caminho = Path(caminho)
         if not caminho.exists():
             return None
@@ -191,6 +229,10 @@ class ReplayEngine:
             candles=data["candles"],
             decisoes=data["decisoes"],
             versao=int(data["versao"]),
+            clock_data_atual=date.fromisoformat(data["clock_data_atual"]) if data.get("clock_data_atual") else None,
+            pit_data_referencia=date.fromisoformat(data["pit_data_referencia"]) if data.get("pit_data_referencia") else None,
+            posicao_estrategia=data.get("posicao_estrategia", {}),
+            estado_original_dados=data.get("estado_original_dados", {}),
         )
 
 
