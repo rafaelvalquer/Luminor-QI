@@ -42,6 +42,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 > **Motor de execução compartilhado (V5):** core/execution/engine.py (\MotorExecucao\/\ExecucaoConfig\) unifica execução e contabilidade para Backtest/Discovery/Especialização/Paper: execução por ativo (preço do próprio ativo), defasagem por evento/índice, custos/slippage uma vez, stops/alvos com gap, mark-to-market, drawdown e reconciliação. Paper Trading delega a este motor e corrigiu o patrimônio (antes \caixa + variação\, perdia a base da posição). Testes: \	ests/test_execution_engine.py\, \	ests/test_p15_paper_trading.py\.
 
+> **Correções científicas V5:** ADX/CCI sem NaN/inf (série plana → 0); CSCV simplificado com PBO = fração do IS-best na metade inferior OOS (laço único, determinístico); Risk Parity por covariância (w ∝ Σ⁻¹·1, com ridge e fallback 1/vol); construir_resumo calcula prob. de valorização apenas dos preços até gora (causalidade, sem retornos futuros). PSR/DSR já conforme Bailey–López de Prado. Testes: 	est_technical_indicators.py, 	est_p8_validation.py, 	est_p11_portfolio.py, 	est_p14_stock_intelligence.py.
+
 ## Bloqueios Atuais
 
 - Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário. Sem ele, o primeiro experimento integrado e a especialização por ação/setor (P6-Especialização) permanecem BLOQUEADOS.

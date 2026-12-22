@@ -136,8 +136,13 @@ def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, window: int = 14) 
     # DX (Wilder)
     with np.errstate(divide="ignore", invalid="ignore"):
         dx = 100 * np.abs(plus_di - minus_di) / (plus_di + minus_di + 1e-12)
+    # Anti-NaN: quando não há variação (ATR=0 ou DI+ = DI- = 0), DX = 0
+    # (não há direção definida); evita propagar NaN no ADX.
+    dx = np.where(np.isfinite(dx), dx, 0.0)
     # ADX = Wilder suavizado do DX
     adx_vals = _wilder_suavizar(dx, window)
+    # Garante saída finita (Wilder pode gerar NaN nas primeiras janelas)
+    adx_vals = np.where(np.isfinite(adx_vals), adx_vals, 0.0)
     return adx_vals
 
 
@@ -235,7 +240,12 @@ def cci(
             for i in range(len(typical) - window + 1)
         ]
     )
-    return (typical[window - 1 :] - ma) / (constant * mad + 1e-12)  # type: ignore[no-any-return]
+    numerador = typical[window - 1 :] - ma
+    # Anti-NaN/infinito: quando MAD=0 (preço constante), CCI é indefinido; usa 0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cci_vals = numerador / (constant * mad + 1e-12)
+    cci_vals = np.where(np.isfinite(cci_vals), cci_vals, 0.0)
+    return cci_vals
 
 
 def momentum(values: np.ndarray, window: int = 10) -> np.ndarray:

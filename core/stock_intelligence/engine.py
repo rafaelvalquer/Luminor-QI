@@ -76,11 +76,23 @@ def construir_resumo(
         return None
     feats.ticker = ticker
 
-    # Probabilidade de valorização (se retornos fornecidos)
+    # Probabilidade de valorização: causalidade — usa preços ATÉ `agora`.
+    # Se `agora` é fornecido, deriva retornos da série filtrada (nunca futuros);
+    # aceita `retornos` externo apenas quando `agora` é None (série já é passada).
     prob = None
-    if retornos is not None and len(retornos) > 0:
-        pv = probabilidade_valorizacao(list(retornos), ativo=ticker)
-        prob = pv.prob_valorizacao
+    precos_ate = [p for _, p in pares]
+    if len(precos_ate) >= 2:
+        if agora is None and retornos is not None and len(retornos) > 0:
+            serie_ret = list(retornos)
+        else:
+            serie_ret = [
+                (precos_ate[i] - precos_ate[i - 1]) / precos_ate[i - 1]
+                for i in range(1, len(precos_ate))
+                if precos_ate[i - 1] > 0
+            ]
+        if serie_ret:
+            pv = probabilidade_valorizacao(serie_ret, ativo=ticker)
+            prob = pv.prob_valorizacao
 
     # Confiança: mais observações e tendência definida → maior
     dados_factor = min(1.0, len(pares) / 20.0)

@@ -318,7 +318,8 @@ def probabilidade_sobreajuste_cscv(
     # Combinações de m blocos para in-sample
     from itertools import combinations
 
-    diffs: list[float] = []
+    pbo_inferior = 0
+    n = 0
     for combo in combinations(range(n_blocos), m):
         is_idx = np.concatenate([blocos[i] for i in combo])
         oos_idx = np.concatenate([blocos[i] for i in range(n_blocos) if i not in combo])
@@ -331,39 +332,14 @@ def probabilidade_sobreajuste_cscv(
         best = int(np.argmax(sr_is))
         # Ranking (1 = melhor) no out-of-sample: maior SR = rank 1
         rank_oos = int(np.sum(sr_oos > sr_oos[best])) + 1
-        # Ranking in-sample da melhor (é 1 por construção)
-        # ω = logit(IS_rank/N) - logit(OS_rank/N); IS_rank=1 para a melhor
-        # Para detectar sobreajuste, comparamos com a distribuição de rankings
-        # OOS da melhor: se a melhor in-sample tende a ficar no meio/pior OOS → overfits
-        # Aplicamos a transformação com N = n_strats
-        is_rank_frac = 1.0 / n_strats
-        oos_rank_frac = rank_oos / n_strats
-        omega = _logit(is_rank_frac) - _logit(oos_rank_frac)
-        diffs.append(omega)
-
-    if not diffs:
-        return 0.0
-    # PBO = proporção de ω < 0 (melhor in-sample não é melhor OOS → sobreajuste)
-    # Na formulação original, PBO é a probabilidade de o IS-best cair na metade
-    # inferior do ranking OOS. Aproximamos pela fração de casos onde o rank OOS
-    # da IS-best está na metade inferior (rank > N/2).
-    n = len(diffs)
-    # Recalculamos com contagem de rank OOS na metade inferior (necessita reexecutar)
-    # Aqui usamos omega: P(is_best não é top metade OOS) ≈ fracao(omega < 0 com ajuste)
-    # Para rigor, recomputamos a contagem de metade inferior.
-    pbo_inferior = 0.0
-    # (recomputamos a fração diretamente)
-    for combo in combinations(range(n_blocos), m):
-        is_idx = np.concatenate([blocos[i] for i in combo])
-        oos_idx = np.concatenate([blocos[i] for i in range(n_blocos) if i not in combo])
-        if len(is_idx) == 0 or len(oos_idx) == 0:
-            continue
-        sr_is = np.array([_sharpe_series(matriz[is_idx, j]) for j in range(n_strats)])
-        sr_oos = np.array([_sharpe_series(matriz[oos_idx, j]) for j in range(n_strats)])
-        best = int(np.argmax(sr_is))
-        rank_oos = int(np.sum(sr_oos > sr_oos[best])) + 1
+        n += 1
+        # PBO: fração de combinações em que o IS-best cai na metade INFERIOR
+        # do ranking OOS (rank > N/2) → sobreajuste
         if rank_oos > n_strats / 2:
-            pbo_inferior += 1.0
+            pbo_inferior += 1
+
+    if n == 0:
+        return 0.0
     return float(np.clip(pbo_inferior / n, 0.0, 1.0))
 
 

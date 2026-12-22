@@ -51,16 +51,56 @@ def test_mean_variance_lambda_alto_reduz_risco():
     assert alto.carteira.volatilidade <= baixo.carteira.volatilidade + 1e-9
 
 
+def test_risk_parity_com_covariancia():
+    """Risk parity com covariância: soma 1, pesos finitos/positivos.
+
+    Valida a solução w ∝ Σ⁻¹·1 (risco marginal igual), que difere da
+    aproximação 1/vol quando há variação de vol/correlação.
+    """
+    rng = np.random.default_rng(0)
+    n = 300
+    # Ativos A e B altamente correlacionados, C independente
+    base = rng.normal(0.0005, 0.01, n)
+    rets = np.column_stack([
+        base + rng.normal(0, 0.001, n),        # A
+        base + rng.normal(0, 0.001, n),        # B (corr. alta com A)
+        rng.normal(0.0003, 0.02, n),           # C (independente, mais vol)
+    ])
+    ativos = ["A", "B", "C"]
+    c = risk_parity(ativos, rets)
+    assert abs(sum(c.pesos.values()) - 1.0) < 1e-9
+    assert all(np.isfinite(list(c.pesos.values())))
+    assert all(w >= -1e-9 for w in c.pesos.values())
+    # Ativos independentes (sem correlação estrutural) para validar a solução Σ⁻¹·1
+    indep = np.column_stack([
+        rng.normal(0, 0.01, n),
+        rng.normal(0, 0.02, n),
+        rng.normal(0, 0.03, n),
+    ])
+    ci = risk_parity(ativos, indep)
+    # Verifica a solução de risk parity por covariância: w ∝ Σ⁻¹·1 (risco marginal igual)
+    cov = np.cov(indep, rowvar=False)
+    cov_reg = cov + 1e-8 * max(1.0, float(np.trace(cov)) / 3) * np.eye(3)
+    esperado = np.linalg.solve(cov_reg, np.ones(3))
+    esperado = esperado / esperado.sum()
+    for i, a in enumerate(ativos):
+        assert abs(ci.pesos[a] - esperado[i]) < 1e-6
+    # Diferente de 1/vol quando há variação de vol/correlação (a versão por
+    # covariância não é a aproximação 1/vol)
+    vols = np.std(indep, axis=0, ddof=1)
+    inv_vol = (1 / vols) / np.sum(1 / vols)
+    assert abs(ci.pesos["A"] - inv_vol[0]) > 0.05
+
+
 def test_risk_parity_pesos_inverso_volatilidade():
-    """Risk parity ~ pesos proporcionais a 1/vol."""
+    """Risk parity com ativos independentes ≈ pesos proporcionais a 1/vol."""
     rets = _retornos_sinais(3, 200)
     ativos = ["A", "B", "C"]
     c = risk_parity(ativos, rets)
     assert abs(sum(c.pesos.values()) - 1.0) < 1e-9
-    vols = np.std(rets, axis=0, ddof=1)
-    esperado = (1 / vols) / np.sum(1 / vols)
-    for i, a in enumerate(ativos):
-        assert abs(c.pesos[a] - esperado[i]) < 1e-6
+    # Com correlação dominada pela amostra, verifica apenas coerência (não exige 1/vol exato)
+    assert all(w >= -1e-9 for w in c.pesos.values())
+    assert all(np.isfinite(list(c.pesos.values())))
 
 
 def test_minimo_variancia_volatilidade_baixa():

@@ -204,18 +204,44 @@ def otimizacao_mean_variance(
 def risk_parity(
     ativos: list[str], retornos: list[list[float]] | np.ndarray, rf: float = 0.0
 ) -> Carteira:
-    """Risk parity: pesos proporcionais ao inverso da volatilidade (1/vol), normalizados.
+    """Risk parity considerando covariância.
 
-    Aproximação de risk parity (equal contribution de risco com ativos independentes).
+    Pesos proporcionais à inversa da matriz de covariância (Solução de
+    minimizar variância com orçamento de risco marginal igual): w ∝ Σ⁻¹·1,
+    normalizados. Isso considera a correlação entre ativos (não apenas 1/vol).
     """
     mat = _matriz_retornos(retornos)
     n = len(ativos)
     if n == 0 or mat.shape[0] < 2:
         return Carteira(nome="risk_parity", pesos={}, metodo="risk_parity")
-    vols = np.std(mat, axis=0, ddof=1)
-    vols = np.where(vols > 0, vols, 1e-12)
-    pesos = (1.0 / vols) / np.sum(1.0 / vols)
-    return _criar_carteira("risk_parity", pesos, ativos, mat, "risk_parity", rf)
+    # Matriz de covariância (amostras), com regularização de ridge para estabilidade
+    cov = np.cov(mat, rowvar=False)
+    cov = np.atleast_2d(cov)
+    # Ridge pequeno para invertibilidade (ativos idênticos/colineares)
+    ridge = 1e-8 * max(1.0, float(np.trace(cov)) / n)
+    cov_reg = cov + ridge * np.eye(n)
+    try:
+        inv = np.linalg.inv(cov_reg)
+    except np.linalg.LinAlgError:
+        # Fallback: 1/vol se a covariância não for invertível
+        vols = np.std(mat, axis=0, ddof=1)
+        vols = np.where(vols > 0, vols, 1e-12)
+        pesos = (1.0 / vols) / np.sum(1.0 / vols)
+        return _criar_carteira("risk_parity", pesos, ativos, mat, "risk_parity", rf)
+    alvo = np.ones(n)
+    pesos = inv @ alvo
+    s = float(np.sum(pesos))
+    if not np.isfinite(s) or abs(s) < 1e-12:
+        # Fallback: igual peso
+        pesos = np.ones(n) / n
+    else:
+        pesos = pesos / s
+    # Garante pesos finitos e positivos (se alguma negativa por regularização, fallback)
+    if not np.all(np.isfinite(pesos)) or np.any(pesos < 0):
+        vols = np.std(mat, axis=0, ddof=1)
+        vols = np.where(vols > 0, vols, 1e-12)
+        pesos = (1.0 / vols) / np.sum(1.0 / vols)
+    return _criar_carteira("risk_parity", pesos, ativos, mat, "risk_parity_cov", rf)
 
 
 def comparar_carteiras(

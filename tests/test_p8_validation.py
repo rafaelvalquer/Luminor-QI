@@ -1,5 +1,6 @@
 """Testes do Validação Estatística (P8)."""
 
+import numpy as np
 import pytest
 
 from core.validation.engine import (
@@ -169,6 +170,19 @@ def test_probabilidade_sobreajuste_usa_cscv_com_matriz():
         sharpe_insample=1.0, sharpe_outsample=0.5, n_trials=4, matriz_retornos=matriz
     )
     assert 0.0 <= pbo <= 1.0
+
+
+def test_cscv_pbo_intervalo_e_deterministico():
+    """PBO via CSCV em [0,1] e determinístico para matriz fixa."""
+    from core.validation.engine import probabilidade_sobreajuste_cscv
+
+    rng = np.random.default_rng(0)
+    # Matriz (obs x estrategias) com ruído: PBO deve ser válido e reutilizável
+    matriz = rng.normal(0, 0.01, size=(200, 5))
+    p1 = probabilidade_sobreajuste_cscv(matriz, n_blocos=10)
+    p2 = probabilidade_sobreajuste_cscv(matriz, n_blocos=10)
+    assert 0.0 <= p1 <= 1.0
+    assert p1 == p2  # determinístico
 
 
 def test_bootstrap_por_blocos():

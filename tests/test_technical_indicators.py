@@ -90,11 +90,29 @@ def test_adx_positive():
     close = high - 1
     result = adx(high, low, close, 14)
     assert len(result) > 0
-    # Wilder: warm-up NaN nos primeiros window-1; valores finais >= 0 (ADX em [0,100])
-    assert np.all(np.isnan(result[:13]))  # warm-up
-    validos = result[~np.isnan(result)]
+    # V5: saída sempre finita (anti-NaN: warm-up e ATR=0 → 0, não NaN)
+    assert np.all(np.isfinite(result))
+    validos = result
     assert np.all(validos >= 0)
     assert np.all(validos <= 100 + 1e-9)
+
+
+def test_adx_sem_nan_serie_plana():
+    """Série plana (ATR=0): ADX finito (0), não NaN."""
+    high = np.full(40, 100.0)
+    low = np.full(40, 99.0)
+    close = np.full(40, 99.5)
+    result = adx(high, low, close, 14)
+    assert np.all(np.isfinite(result))
+
+
+def test_cci_sem_inf_serie_constante():
+    """Série constante (MAD=0): CCI finito (0), não inf/nan."""
+    high = np.full(30, 100.0)
+    low = np.full(30, 100.0)
+    close = np.full(30, 100.0)
+    result = cci(high, low, close, 20)
+    assert np.all(np.isfinite(result))
 
 
 def test_atr_positive():

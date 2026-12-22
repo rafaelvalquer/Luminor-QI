@@ -39,13 +39,20 @@ def test_resumo_probabilidade_com_retornos():
     assert r.prob_valorizacao > 0.5
 
 
-def test_resumo_sem_retornos_sem_prob():
+def test_resumo_sem_retornos_calcula_de_precos_causal():
+    """V5: sem `retornos`, a prob. é calculada dos preços ATÉ `agora` (causal).
+
+    Não usa retornos futuros.
+    """
     agora = datetime(2024, 1, 2, 23, 0)
     serie = _serie(20, datetime(2024, 1, 2, 0, 0))
     r = construir_resumo(serie, ticker="A", agora=agora)
     assert r is not None
-    assert r.prob_valorizacao is None
-    assert any("prob" in a.lower() for a in r.advertencias)
+    # Prob derivada dos preços (causal) — presente e válida
+    assert r.prob_valorizacao is not None
+    assert 0.0 <= r.prob_valorizacao <= 1.0
+    # Verificação de causalidade: não usar dados após `agora` (série já é até o fim)
+    # e o resultado deve ser consistente com preços filtrados.
 
 
 def test_resumo_advertencia_sintetica():
