@@ -118,17 +118,23 @@ class ReplayEngine:
         ordenados = sorted(candles, key=lambda c: c.get("data", date.min))
 
         if snapshot_inicial is not None:
-            # Retomada: restaura estado completo
+            # Retomada: restaura estado completo e pula candles já processados
             snapshot = snapshot_inicial
             self.clock.data_atual = snapshot.clock_data_atual or self.clock.data_atual
             if snapshot.pit_data_referencia is not None:
                 self.pit.definir_data_referencia(snapshot.pit_data_referencia)
+            # Pula candles já processados (posição salva no snapshot)
+            start_idx = snapshot.posicao
         else:
             snapshot = Snapshot(data=self.clock.data_atual, posicao=0)
+            start_idx = 0
 
         try:
-            if ordenados:
-                primeiro_data = ordenados[0].get("data")
+            # Pula candles já processados
+            candles_para_processar = ordenados[start_idx:]
+
+            if candles_para_processar:
+                primeiro_data = candles_para_processar[0].get("data")
                 if primeiro_data is not None and primeiro_data > self.clock.data_atual:
                     return ReplayResultado(
                         sucesso=False,
@@ -136,7 +142,8 @@ class ReplayEngine:
                         snapshot=snapshot,
                         tentativa_lookahead=True,
                     )
-            for idx, candle in enumerate(ordenados[:max_steps], start=1):
+            for idx_rel, candle in enumerate(candles_para_processar[:max_steps], start=1):
+                idx = start_idx + idx_rel
                 data_candle = candle.get("data")
                 if data_candle is None:
                     raise ValueError("Candle sem data")
@@ -160,7 +167,7 @@ class ReplayEngine:
                 snapshot.data = data_candle
                 snapshot.posicao = idx
                 if decisao is not None:
-                    snapshot.decisoes.append({"data": data_candle, "decisao": decisao(candle)})
+                    snapshot.decisoes.append({"data": data_candle, "decisao": decisao(candle, idx)})
                 # Salva estado completo para retomada
                 snapshot.clock_data_atual = self.clock.data_atual
                 snapshot.pit_data_referencia = self.pit.data_referencia
