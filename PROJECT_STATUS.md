@@ -4,62 +4,51 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** P1 — Market Data Engine  
-**Status:** Homologado  
-**Última atualização:** 2026-12-21
+**Fase atual:** P10 — Probability Engine (hardening concluído); próximas: P11  
+**Status:** Em desenvolvimento (fases validadas no código; homologação com dados reais pendente)  
+**Última atualização:** 2026-12-22
 
 ## Progresso por Fase
 
-| Fase | Nome | Status | Início | Término | Critérios de Aprovação |
-|------|------|--------|--------|---------|------------------------|
-| P0 | Fundação | Concluída | 2026-12-21 | 2026-12-21 | Instalação completa em ambiente limpo e execução dos testes sem dependências manuais não documentadas |
-| P1 | Market Data Engine | Concluída | 2026-12-21 | 2026-12-21 | Base confiável, documentada, rastreável e temporalmente correta |
-| P2 | Historical Market Replay Engine | Concluída | 2026-12-22 | 2026-12-22 | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro; checkpoint/retomada completa (serialize date/datetime) e equivalência contínua vs interrompida |
-| P3 | Technical Analysis Engine | Concluída | 2026-12-22 | 2026-12-22 | 18 indicadores implementados e testados (SMA/EMA/WMA/VWAP/RSI/MACD/ADX/ATR/Bollinger/Estocástico/OBV/MFI/ROC/CCI/Momentum/Volatilidade/Volume relativo/Force Index) |
-| P4 | Backtesting & Strategy Discovery | Concluída | 2026-12-22 | 2026-12-22 | Backtest com custos/stops/alvos e Strategy Discovery unificado ao BacktestEngine oficial (lucro líquido) |
-| P6 | Data Ingestion Engine | Concluída | 2026-12-22 | 2026-12-22 | Manifestos, checksums, importador sintético determinístico e CLI; parser COTAHIST (layout oficial 245 bytes, header/trailer, quarentena, streaming); pipeline RAW→VALIDATED→NORMALIZED→CURATED |
-| P4 (Regime) | Market Regime Engine | Concluída | 2026-12-22 | 2026-12-22 | Classificação causal de tendência e volatilidade com teste de ausência de look-ahead |
-| P5 | Strategy Discovery Engine | Concluída | 2026-12-22 | 2026-12-22 | Descoberta de parâmetros SMA com Optuna integrado ao BacktestEngine oficial |
-| P6 | Especialização por Ação e Setor | Pendente | — | — | Especialização demonstra ganho real sobre modelos globais e setoriais |
-| P7 | Backtesting Engine | Concluída | 2026-12-22 | 2026-12-22 | Resultados consistentes com regras de execução e custos aplicáveis (implementado em P4) |
-| P8 | Validação Estatística | Concluída | 2026-12-22 | 2026-12-22 | Evidências de vantagem estatística persistente, líquida de custos |
-| P9 | Knowledge Engine | Concluída | 2026-12-22 | 2026-12-22 | Registro, versionamento e rastreabilidade completa de estratégias validadas |
-| P10 | Probability Engine | Concluída | 2026-12-22 | 2026-12-22 | Probabilidades calibradas e testadas fora da amostra (regressão logística, Brier/Log Loss, calibração, validação OOS) |
-| P11 | Portfolio Optimization Engine | Pendente | — | — | Comparação positiva e robusta contra carteiras de referência |
-| P12 | Live Market Data Engine | Pendente | — | — | Recebimento confiável e atualização consistente |
-| P13 | Live Market Intelligence Engine | Pendente | — | — | Decisões coerentes com engine histórica com dados correntes |
-| P14 | Stock Intelligence | Pendente | — | — | Página de inteligência individual por ativo |
-| P15 | Paper Trading Engine | Pendente | — | — | Coerência no mercado corrente considerando execução e custos |
-| P16 | Aprendizado Contínuo | Pendente | — | — | Monitoramento, detecção de deterioração, reavaliação |
-| P17 | Frontend Completo | Pendente | — | — | Frontend integrado à API sem dados fictícios |
-| P18 | Segurança e Governança | Pendente | — | — | Autenticação, controle de acesso, logs de auditoria |
-| P19 | Benchmark e Otimização | Pendente | — | — | Otimizações preservam resultados matemáticos com ganhos mensuráveis |
+Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | TESTADO | VALIDADO | HOMOLOGADO | BLOQUEADO.
 
-## Dependências entre Fases
+| Fase | Nome | Estado | Observações verificáveis |
+|------|------|--------|--------------------------|
+| P0 | Fundação | TESTADO | Instalação, CI, docs, frontend scaffold |
+| P1 | Market Data Engine | TESTADO | Provedores, repositórios, PIT, corporate actions, data quality |
+| P2 | Historical Market Replay Engine | TESTADO | Replay determinístico, checkpoint/retomada, PIT, cenários adversos |
+| P3 | Technical Analysis Engine | TESTADO | 18 indicadores implementados e testados |
+| P4 | Backtesting & Strategy Discovery | TESTADO | BacktestEngine corrigido (contabilidade, defasagem t+1, gap, reconciliação); Discovery com Optuna integrado |
+| P5 | Strategy Discovery Engine | TESTADO | Descoberta SMA via Optuna + BacktestEngine oficial |
+| P6 | Data Ingestion Engine | TESTADO | Parser COTAHIST (layout oficial corrigido), manifestos/hashes, pipeline RAW→VALIDATED→NORMALIZED→CURATED, CLI |
+| P7 | Backtesting Engine | TESTADO | Implementado/consolidado em P4 (execução, custos, métricas) |
+| P8 | Validação Estatística | TESTADO | Walk-forward, purged CV, DSR/PSR corrigidos, PBO via CSCV, bootstrap, MC, correção de testes, sensibilidade |
+| P9 | Knowledge Engine | TESTADO | Registro, versionamento imutável, rastreabilidade, validação/rejeição/promoção |
+| P10 | Probability Engine | TESTADO | Probabilidades, alvo/stop primeira passagem, logística validada, calibração (Brier/Log Loss/Skill), validação OOS |
+| P11 | Portfolio Optimization Engine | PENDENTE | Não iniciado |
+| P12 | Live Market Data Engine | PENDENTE | Não iniciado |
+| P13 | Live Market Intelligence Engine | PENDENTE | Não iniciado |
+| P14 | Stock Intelligence | PENDENTE | Não iniciado |
+| P15 | Paper Trading Engine | PENDENTE | Não iniciado |
+| P16 | Aprendizado Contínuo | PENDENTE | Não iniciado |
+| P17 | Frontend Completo | PENDENTE | Scaffold existe; app completo não iniciado |
+| P18 | Segurança e Governança | PENDENTE | Não iniciado |
+| P19 | Benchmark e Otimização | PENDENTE | Não iniciado |
+| P6-Especialização | Especialização por Ação e Setor | BLOQUEADO | Requer dados reais + primeiro experimento integrado |
 
-- P0 → P1: Infraestrutura necessária para dados
-- P1 → P2: Dados históricos necessários para replay
-- P2 → P3: Replay necessário para testar indicadores
-- P3 → P4: Indicadores necessários para identificação de regimes
-- P4 → P5: Regimes necessários para descoberta de estratégias
-- P5 → P6: Estratégias descobertas necessárias para especialização
-- P6 → P7: Estratégias especializadas necessárias para backtesting realista
-- P7 → P8: Backtests necessários para validação estatística
-- P8 → P9: Estratégias validadas necessárias para base de conhecimento
-- P9 → P10: Conhecimento necessário para modelos probabilísticos
-- P10 → P11: Probabilidades necessárias para otimização de carteira
-- P11 → P12: Otimização necessária para inteligência operacional
-- P12 → P13: Dados ao vivo necessários para scanner de oportunidades
-- P13 → P14: Scanner necessário para análise individual de ativos
-- P14 → P15: Análise individual necessária para paper trading
-- P15 → P16: Paper trading necessário para monitoramento de desempenho
-- P16 → P17: Aprendizado contínuo necessário para frontend completo
-- P17 → P18: Frontend necessário para segurança e governança
-- P18 → P19: Segurança necessária para benchmark final
+> Nota: P7 é implementado/consolidado em P4 (não é módulo duplicado). P6 tem dois entregas distintas: "Data Ingestion Engine" (este, TESTADO) e "Especialização por Ação e Setor" (BLOQUEADO por dependência de dados reais).
 
 ## Bloqueios Atuais
 
-Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content ParameterBi (fixação)
+- Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário. Sem ele, o primeiro experimento integrado e a especialização por ação/setor (P6-Especialização) permanecem BLOQUEADOS.
+- Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado).
+- Fixação PowerShell `Get-Content ParameterBi` (ambiente Windows, não bloqueia CI).
+
+## Dependências entre Fases
+
+- P0 → P1 → P2 → P3 → P4 (Backtest/Discovery) → P5 (Discovery) → P6 (Data Ingestion) → P7 (Backtest, consolidado em P4)
+- P7 → P8 → P9 → P10 → P11 → P12 → P13 → P14 → P15 → P16 → P17 → P18 → P19
+- P6-Especialização depende de: dados reais + P8/P9 (validação/knowledge) + primeiro experimento integrado.
 
 ## Pendências da P0 — Resolvidas
 
@@ -95,15 +84,14 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 253 testes passando (backend)
-- Linhas de código Python: ~6.500 (backend)
+- Testes aprovados: 253/253 (backend) — indicador de regressão, NÃO de cobertura %
+- Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
-- Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 12 de 19 (P0, P1, P2, P3, P4-Backtest, P4-Regime, P5, P6-DataIngestion, P7, P8, P9, P10 concluídas; P6-Especializacao, P11-P19 pendentes)
-- Ruff check: aprovado (62 arquivos)
-- Ruff format: aprovado (62 arquivos)
-- Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 253/253 aprovado
+- Experimentos registrados e executados: 0 de 72 (pendente dados reais)
+- Fases TESTADO/VALIDADO: P0–P10 (10 fases + P7 consolidado em P4); P6-Especialização BLOQUEADO; P11–P19 PENDENTE
+- Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
+- Ruff check/format: aprovado
+- Mypy: aprovado (core, apps, integrations)
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado
