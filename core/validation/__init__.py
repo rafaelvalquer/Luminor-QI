@@ -1,3 +1,17 @@
-"""Módulo Statistical Validation Engine."""
+"""Módulo Validação Estatística (P8)."""
 
-__all__ = []
+from core.validation.engine import (
+    JanelaValidacao,
+    ResultadoWalkForward,
+    metricas_robustez,
+    purged_cross_validation,
+    walk_forward,
+)
+
+__all__ = [
+    "JanelaValidacao",
+    "ResultadoWalkForward",
+    "walk_forward",
+    "purged_cross_validation",
+    "metricas_robustez",
+]
