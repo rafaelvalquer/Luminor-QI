@@ -8,6 +8,8 @@ e origem. Nenhuma estratégia é promovida sem validação estatística.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
@@ -42,6 +44,18 @@ class KnowledgeEngine:
         """Inicializa o engine com base de conhecimento vazia."""
         self._estrategias: dict[str, StrategyRecord] = {}
         self._contador_ids: dict[str, int] = {}
+        # Índice para idempotencia: mesmo nome/tipo/ativo/setor nao duplica estrategia
+        self._por_identidade: dict[tuple[Any, ...], str] = {}
+        # Indice de versao por hash de conteudo (parametros/metricas/origem)
+        self._versao_por_hash: dict[tuple[str, str], str] = {}
+
+    @staticmethod
+    def _hash_conteudo(parametros: dict[str, Any], metricas: dict[str, Any], origem: str, regras: dict[str, Any]) -> str:
+        """Hash deterministico do conteudo de uma versao (para idempotencia)."""
+        payload = json.dumps(
+            [parametros, metricas, origem, regras], sort_keys=True, default=str
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
     def _novo_id(self, prefixo: str) -> str:
         """Gera um ID sequencial com prefixo."""
@@ -59,8 +73,18 @@ class KnowledgeEngine:
     ) -> RegistroResultado:
         """Registra uma nova estratégia na base de conhecimento.
 
-        Cria a estratégia na versão 0 (sem parâmetros ainda).
+        Idempotente: se já existe estratégia com mesma (nome, tipo, ativo, setor),
+        retorna a existente sem duplicar.
         """
+        identidade = (nome, tipo, ativo, setor)
+        existente = self._por_identidade.get(identidade)
+        if existente is not None:
+            return RegistroResultado(
+                sucesso=True,
+                strategy_id=existente,
+                versao=self._estrategias[existente].strategy.versao_atual,
+                mensagem=f"Estratégia '{nome}' ja existia (ID {existente}); sem duplicacao.",
+            )
         strategy_id = self._novo_id("STRAT")
         strategy = Strategy(
             id=strategy_id,
@@ -72,6 +96,7 @@ class KnowledgeEngine:
         )
         record = StrategyRecord(strategy=strategy)
         self._estrategias[strategy_id] = record
+        self._por_identidade[identidade] = strategy_id
         return RegistroResultado(
             sucesso=True,
             strategy_id=strategy_id,
@@ -103,6 +128,17 @@ class KnowledgeEngine:
                 mensagem=f"Estratégia {strategy_id} não encontrada",
             )
 
+        # Idempotencia: versao identica (parametros/metricas/origem/regras) nao duplica
+        h = self._hash_conteudo(parametros, metricas, origem, regras)
+        versao_existente_hash = self._versao_por_hash.get((strategy_id, h))
+        if versao_existente_hash is not None:
+            return RegistroResultado(
+                sucesso=True,
+                strategy_id=strategy_id,
+                versao=self._estrategias[strategy_id].strategy.versao_atual,
+                mensagem="Versão idêntica já registrada; sem duplicação.",
+            )
+
         record = self._estrategias[strategy_id]
         versao = record.strategy.versao_atual + 1
         version_id = self._novo_id(f"VER{strategy_id[-4:]}")
@@ -123,6 +159,7 @@ class KnowledgeEngine:
         record.versoes.append(versao_obj)
         record.strategy.versao_atual = versao
         record.strategy.atualizado_em = datetime.now()
+        self._versao_por_hash[(strategy_id, h)] = version_id
 
         # Registra entrada de conhecimento para a nova versão
         self._adicionar_conhecimento(
