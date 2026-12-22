@@ -1,3 +1,43 @@
-"""Módulo Technical Analysis Engine."""
+"""Módulo Technical Analysis Engine (P3)."""
 
-__all__ = []
+from core.technical_engine.indicators import (
+    adx,
+    atr,
+    bollinger,
+    cci,
+    ema,
+    force_index,
+    macd,
+    mfi,
+    momentum,
+    obv,
+    roc,
+    rsi,
+    sma,
+    stochastic,
+    volatility,
+    volume_relativo,
+    vwap,
+    wma,
+)
+
+__all__ = [
+    "sma",
+    "ema",
+    "wma",
+    "vwap",
+    "rsi",
+    "macd",
+    "adx",
+    "atr",
+    "bollinger",
+    "stochastic",
+    "obv",
+    "mfi",
+    "roc",
+    "cci",
+    "momentum",
+    "volatility",
+    "volume_relativo",
+    "force_index",
+]

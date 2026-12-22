@@ -15,7 +15,7 @@
 | P0 | Fundação | Concluída | 2026-12-21 | 2026-12-21 | Instalação completa em ambiente limpo e execução dos testes sem dependências manuais não documentadas |
 | P1 | Market Data Engine | Concluída | 2026-12-21 | 2026-12-21 | Base confiável, documentada, rastreável e temporalmente correta |
 | P2 | Historical Market Replay Engine | Em desenvolvimento | 2026-12-22 | — | Simulações reproduzíveis e ausência comprovada de acesso indevido ao futuro |
-| P3 | Technical Analysis Engine | Pendente | — | — | Precisão matemática e equivalência com implementações de referência |
+| P3 | Technical Analysis Engine | Em desenvolvimento | 2026-12-22 | — | 18 indicadores implementados e testados (SMA/EMA/WMA/VWAP/RSI/MACD/ADX/ATR/Bollinger/Estocástico/OBV/MFI/ROC/CCI/Momentum/Volatilidade/Volume relativo/Force Index) |
 | P4 | Market Regime Engine | Pendente | — | — | Regimes identificados sem conhecimento do futuro e com utilidade comprovada fora da amostra |
 | P5 | Strategy Discovery Engine | Pendente | — | — | Capacidade de encontrar estratégias consistentes fora da amostra |
 | P6 | Especialização por Ação e Setor | Pendente | — | — | Especialização demonstra ganho real sobre modelos globais e setoriais |
@@ -93,7 +93,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 103 testes passando (backend)
+- Cobertura de testes: 119 testes passando (backend)
 - Linhas de código Python: ~5.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
@@ -101,14 +101,14 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 - Ruff check: aprovado (56 arquivos)
 - Ruff format: aprovado (56 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 96/96 aprovado
+- Pytest: 119/119 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado
 
 ## Próximos Passos Imediatos
 
-1. Iniciar Fase P2 — Historical Market Replay Engine (clock, snapshots, bloqueio de futuro)
-2. Continuar P1: provedores reais, cadastro e ingestão histórica
-3. Implementar cadastro histórico de ativos da B3
-4. Implementar ingestão de dados de mercado (candles, eventos corporativos)
+1. Iniciar Fase P3 — Technical Analysis Engine (18 indicadores implementados)
+2. Continuar P2: replay determinístico, snapshots e retomada
+3. Continuar P1: provedores reais, cadastro e ingestão histórica
+4. Implementar cadastro histórico de ativos da B3
