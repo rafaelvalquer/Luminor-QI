@@ -1784,3 +1784,170 @@ class TestPostgreSQLIntegracao:
                 await engine.dispose()
 
         asyncio.run(_run())
+
+    def test_criar_e_obter_candle_ajustado(self):
+        """Persiste candle ajustado e preserva o original."""
+        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+        from core.market_data.models import Ativo, Base, Candle, StatusAtivo, TipoAtivo
+        from core.market_data.repository import AtivoRepository, CandleRepository
+
+        async def _run():
+            engine = create_async_engine(_pg_url(), echo=False)
+            session_factory = async_sessionmaker(
+                engine, class_=AsyncSession, expire_on_commit=False
+            )
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.drop_all)
+                await conn.run_sync(Base.metadata.create_all)
+            try:
+                async with session_factory() as session:
+                    ativo_repo = AtivoRepository(session)
+                    ativo_id = str(uuid.uuid4())
+                    await ativo_repo.criar(
+                        Ativo(
+                            id=ativo_id,
+                            ticker="ITUB4",
+                            nome="Itaú Unibanco PN",
+                            setor="Bancos",
+                            tipo=TipoAtivo.PREFERENCIAL,
+                            data_listagem=date(2000, 1, 3),
+                            status=StatusAtivo.ATIVO,
+                            versao=1,
+                            origem="stub",
+                        )
+                    )
+                    await session.commit()
+
+                    original = Candle(
+                        ativo_id=ativo_id,
+                        ticker="ITUB4",
+                        data=date(2024, 3, 10),
+                        frequencia="1d",
+                        abertura=Decimal("100.00"),
+                        maxima=Decimal("105.00"),
+                        minima=Decimal("98.00"),
+                        fechamento=Decimal("100.00"),
+                        volume=1000,
+                        volume_financeiro=Decimal("100000.00"),
+                        qtd_negocios=500,
+                        data_referencia=date(2024, 3, 10),
+                        versao=1,
+                        origem="stub",
+                    )
+                    ajustado = Candle(
+                        ativo_id=ativo_id,
+                        ticker="ITUB4",
+                        data=date(2024, 3, 10),
+                        frequencia="1d",
+                        abertura=Decimal("100.00"),
+                        maxima=Decimal("105.00"),
+                        minima=Decimal("98.00"),
+                        fechamento=Decimal("50.00"),
+                        volume=2000,
+                        volume_financeiro=Decimal("100000.00"),
+                        qtd_negocios=500,
+                        data_referencia=date(2024, 3, 10),
+                        versao=2,
+                        origem="ajustado",
+                        ajustado=True,
+                    )
+                    repo = CandleRepository(session)
+                    await repo.criar(original)
+                    await repo.criar_ajustado(ajustado)
+                    await session.commit()
+
+                    originais = await repo.obter_originais_por_ativo(ativo_id)
+                    ajustados = await repo.obter_ajustados_por_ativo(ativo_id)
+                    assert len(originais) == 1
+                    assert len(ajustados) == 1
+                    assert ajustados[0].fechamento == Decimal("50.00")
+                    assert ajustados[0].volume == 2000
+                    assert originais[0].fechamento == Decimal("100.00")
+            finally:
+                async with engine.begin() as conn:
+                    await conn.run_sync(Base.metadata.drop_all)
+                await engine.dispose()
+
+        asyncio.run(_run())
+
+
+# =============================================================================
+# Testes unitários de sequências A -> B -> A e ativos diferentes
+# =============================================================================
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+class TestCorporateActionsSequencias:
+    @pytest.mark.asyncio
+    async def test_sequencia_a_b_a(self):
+        """Desdobramento seguido de grupamento e novo desdobramento."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
+        engine.registrar_evento("ITUB4", "grupamento", date(2024, 4, 15), fator=Decimal("1000.0"), data_divulgacao=date(2024, 4, 1))
+        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 5, 15), fator=Decimal("3.0"), data_divulgacao=date(2024, 5, 1))
+
+        candle = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        # Aplicar A
+        a, f1 = await engine.ajustar_candle(candle, engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1))
+        assert f1 is not None
+        assert a.fechamento == Decimal("50.00")
+        # Aplicar B sobre o ajustado
+        b, f2 = await engine.ajustar_candle(a, engine.listar_eventos(ticker="ITUB4")[1], date(2024, 6, 1))
+        assert f2 is not None
+        # grupamento multiplica preço por 1000 e divide volume por 1000
+        assert b.fechamento == Decimal("50000.00")
+        assert b.volume == 2
+        # Aplicar C (desdobramento 3.0) sobre o ajustado
+        c, f3 = await engine.ajustar_candle(b, engine.listar_eventos(ticker="ITUB4")[2], date(2024, 6, 1))
+        assert f3 is not None
+        assert c.fechamento == Decimal("50000.00") / 3
+        assert c.volume == 6
+
+    @pytest.mark.asyncio
+    async def test_eventos_de_ativos_diferentes(self):
+        """Eventos de ativos diferentes não devem contaminar o candle de outro ativo."""
+        from core.corporate_actions.engine import CorporateActionsEngine
+        from core.market_data.models import Candle
+
+        engine = CorporateActionsEngine()
+        engine.pit.definir_data_referencia(date(2024, 6, 1))
+        engine.registrar_evento("ITUB4", "desdobramento", date(2024, 3, 15), fator=Decimal("2.0"), data_divulgacao=date(2024, 3, 1))
+        engine.registrar_evento("PETR4", "desdobramento", date(2024, 3, 15), fator=Decimal("3.0"), data_divulgacao=date(2024, 3, 1))
+
+        candle_itub = Candle(
+            ativo_id="1",
+            ticker="ITUB4",
+            data=date(2024, 3, 10),
+            frequencia="1d",
+            abertura=Decimal("100.00"),
+            maxima=Decimal("105.00"),
+            minima=Decimal("98.00"),
+            fechamento=Decimal("100.00"),
+            volume=1000,
+            volume_financeiro=Decimal("100000.00"),
+            qtd_negocios=500,
+        )
+        ajuste, fator = await engine.ajustar_candle(
+            candle_itub, engine.listar_eventos(ticker="ITUB4")[0], date(2024, 6, 1)
+        )
+        assert fator is not None
+        assert ajuste.fechamento == Decimal("50.00")
+        assert ajuste.volume == 2000

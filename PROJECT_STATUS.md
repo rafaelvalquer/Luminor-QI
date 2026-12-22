@@ -96,7 +96,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 130 testes passando (backend)
+- Cobertura de testes: 133 testes passando (backend)
 - Linhas de código Python: ~5.500 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
@@ -104,7 +104,7 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 - Ruff check: aprovado (56 arquivos)
 - Ruff format: aprovado (56 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 130/130 aprovado
+- Pytest: 133/133 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado

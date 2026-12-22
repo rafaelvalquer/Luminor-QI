@@ -6,14 +6,13 @@
 
 ## Entregas
 - `core/corporate_actions/engine.py`: `ajustar_candle`, `_calculadora_ajuste`, `_obter_factor`, `_verificar_pit`.
-- `tests/test_p1_market_data.py`: classe `TestCorporateActionsMultipEventos` (7 testes).
+- `tests/test_p1_market_data.py`: `TestCorporateActionsMultipEventos` (7 testes), `TestCorporateActionsSequencias` (2 testes) e persistência de candle ajustado no PostgreSQL.
+- `TestPostgreSQLIntegracao::test_criar_e_obter_candle_ajustado`.
 
 ## Resultados
-- `pytest tests/test_p1_market_data.py -m unit`: 54 passed.
+- `pytest tests/test_p1_market_data.py -m unit`: 56 passed.
 - `mypy core/corporate_actions/engine.py`: sem erros.
 - `ruff check/format`: aprovado.
 
 ## Pendências
-- Sequência A→B→A e eventos de ativos diferentes (a incluir).
-- Persistência PostgreSQL de candles ajustados (a implementar).
 - Calendário histórico B3 completo.
