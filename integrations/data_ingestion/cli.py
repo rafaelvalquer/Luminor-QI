@@ -12,6 +12,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+from integrations.data_ingestion.cotahist import importar_cotahist
 from integrations.data_ingestion.importer import importar_candles_sinteticos
 
 
@@ -25,6 +26,10 @@ def main() -> None:
     sint.add_argument("fim")
     sint.add_argument("--out", default="data/imports")
 
+    cotahist = sub.add_parser("cotahist", help="Importa arquivo COTAHIST (TXT/ZIP) local")
+    cotahist.add_argument("--arquivo", required=True, help="Caminho do arquivo COTAHIST")
+    cotahist.add_argument("--out", default="data/imports", help="Pasta de saída")
+
     args = parser.parse_args()
     if args.comando == "sintetico":
         inicio = date.fromisoformat(args.inicio)
@@ -32,6 +37,11 @@ def main() -> None:
         manifesto = importar_candles_sinteticos(args.ticker, inicio, fim, Path(args.out))
         print(
             f"Importados {manifesto.registros} registros (sintético). Manifesto: {manifesto.arquivo}"
+        )
+    elif args.comando == "cotahist":
+        manifesto = importar_cotahist(Path(args.arquivo), Path(args.out))
+        print(
+            f"Importados {manifesto.registros} registros (COTAHIST). Manifesto: {manifesto.arquivo}"
         )
 
 
