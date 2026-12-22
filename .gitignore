@@ -29,3 +29,14 @@ storage/historical/*.duckdb
 storage/metadata/*.json
 logs/
 .experiments/
+
+# Dados históricos reais (nunca publicar grandes arquivos financeiros no Git)
+data/
+storage/validated/
+storage/curated/
+storage/quarantine/
+storage/manifests/
+*.zip
+*.CSV
+*.txt
+!tests/**/*.txt

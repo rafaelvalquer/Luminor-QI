@@ -31,12 +31,12 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P12 | Live Market Data Engine | TESTADO | Fonte plugável (stub sintético marcado), atualização idempotente (dedupe por hash), sem regressão de timestamp, rejeição de futuro/divulgação posterior (PIT), versionamento com hash, gap/outlier, separação real/sintético |
 | P13 | Live Market Intelligence Engine | TESTADO | Features causais (descarta futuro), tendência/volatilidade, score em [-1,1] com componentes explicativos, recomendação por faixas + confiança, advertência de não-ordem-real, ausência de look-ahead |
 | P14 | Stock Intelligence Engine | TESTADO | Resumo individual por ativo (causal, descarta futuro): SMA/volatilidade/tendência, prob. valorização (opcional), confiança, advertências (sintético/poucas obs./sem retornos) |
-| P15 | Paper Trading Engine | PENDENTE | Não iniciado |
+| P15 | Paper Trading Engine | TESTADO | Execução paper com custos sem duplicidade, defasagem t+1, posições, P&L realizado/não realizado, rejeições explícitas |
+| Infra — Coleta/Banco Real | Infraestrutura de coleta real e banco histórico | IMPLEMENTADO (mecanística) / população real BLOQUEADO | Coletor COTAHIST (ZIP/CRC/SHA-256/validação), schema PostgreSQL idempotente com metadados PIT/retificação, carga Parquet particionada com deduplicação/quarentena, Data Quality (sintéticos misturados, escala, fora de calendário), CLI (coletar/importar-diretorio/validar-base/atualizar/status-base). Sem arquivo/fonte legítima → BLOQUEADO; sem sintéticos na base real. |
 | P16 | Aprendizado Contínuo | PENDENTE | Não iniciado |
 | P17 | Frontend Completo | PENDENTE | Scaffold existe; app completo não iniciado |
 | P18 | Segurança e Governança | PENDENTE | Não iniciado |
 | P19 | Benchmark e Otimização | PENDENTE | Não iniciado |
-| P6-Especialização | Especialização por Ação e Setor | BLOQUEADO | Requer dados reais + primeiro experimento integrado |
 
 > Nota: P7 é implementado/consolidado em P4 (não é módulo duplicado). P6 tem dois entregas distintas: "Data Ingestion Engine" (este, TESTADO) e "Especialização por Ação e Setor" (BLOQUEADO por dependência de dados reais).
 
@@ -86,11 +86,11 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 314/314 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 332/332 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 0 de 72 (pendente dados reais)
-- Fases TESTADO/VALIDADO: P0–P14 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); P15–P19 PENDENTE
+- Fases TESTADO/VALIDADO: P0–P15 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real IMPLEMENTADO (população real BLOQUEADO); P16–P19 PENDENTE
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
