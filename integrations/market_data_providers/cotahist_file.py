@@ -32,11 +32,15 @@ def sha256_arquivo(caminho: Path) -> str:
 
 
 def _zip_inteiro(caminho: Path) -> tuple[bool, list[str]]:
-    """Verifica integridade do ZIP (CRC) e lista membros."""
+    """Verifica integridade do ZIP (CRC) e lista membros de dados (não diretórios).
+
+    Aceita membros com ou sem extensão (ex.: COTAHIST.A2000) e ignore
+    diretórios (terminam em '/').
+    """
     try:
         with zipfile.ZipFile(caminho) as z:
             bad = z.testzip()
-            membros = [n for n in z.namelist() if n.lower().endswith((".txt", ".csv"))]
+            membros = [n for n in z.namelist() if not n.endswith("/")]
             return (bad is None), membros
     except zipfile.BadZipFile:
         return False, []
@@ -95,12 +99,11 @@ def coletar_cotahist(
                 estado="BLOQUEADO",
                 observacoes=["ZIP corrompido/CRC inválido; não importar."],
             )
-        # Prefere o primeiro .txt válido dentro do ZIP
+        # Prefere o primeiro membro de dados (pode ser sem extensão, ex.: COTAHIST.A2000)
         if membros:
             import zipfile as _zf
 
             with _zf.ZipFile(arquivo_zip) as z:
-                # Extrai o primeiro membro .txt para pasta temporária de leitura
                 txt = membros[0]
                 destino = pasta_saida / f"_tmp_{Path(txt).name}"
                 destino.parent.mkdir(parents=True, exist_ok=True)
@@ -114,7 +117,7 @@ def coletar_cotahist(
                 zip_inteiro=True,
                 membros_zip=membros,
                 estado="BLOQUEADO",
-                observacoes=["ZIP sem arquivos .txt de cotação; não importar."],
+                observacoes=["ZIP sem membros de dados; não importar."],
             )
     else:
         alvo = arquivo_zip

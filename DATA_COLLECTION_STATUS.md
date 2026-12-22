@@ -65,11 +65,58 @@ Consolidado (parcial): 1 arquivo obtido, 1 importado, 3,157,935 registros histó
 - Não houve substituição de dados reais por sintéticos.
 - A base histórica real permanece **BLOQUEADA** até disponibilização de fonte/arquivo.
 
+## População por ano (2000–2026) — Etapas B e C (e 2026)
+
+| Ano | Arquivo | Download | Importação | Comp. (B) | Registros parseados | No Parquet | Duplicatas | Ativos (DQ) | DQ erros | Quarentena | SHA-256 (12) | Tempo (s) |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| 2000 | COTAHIST_A2000.ZIP | JA_EXISTE | VALIDADO | 6,689,526 | 153,682 | 145,532 | 8,150 | 3,280 | 0 | 0 | 77ba58b5138e | 14.11 |
+| 2001 | COTAHIST_A2001.ZIP | JA_EXISTE | VALIDADO | 4,978,023 | 141,848 | 128,158 | 13,690 | 3,080 | 0 | 0 | 0386ca1b80d2 | 12.95 |
+| 2002 | COTAHIST_A2002.ZIP | OK | VALIDADO | 5,877,292 | 129,973 | 118,921 | 11,052 | 2,764 | 0 | 0 | ee002b9a533d | 13.97 |
+| 2003 | COTAHIST_A2003.ZIP | OK | VALIDADO | 6,901,239 | 148,112 | 135,283 | 12,829 | 3,492 | 0 | 0 | bcd337ebc1d9 | 15.41 |
+| 2004 | COTAHIST_A2004.ZIP | OK | VALIDADO | 7,902,413 | 166,937 | 146,232 | 20,705 | 3,631 | 0 | 0 | f750ba8ee9e2 | 17.00 |
+| 2005 | COTAHIST_A2005.ZIP | OK | VALIDADO | 8,533,024 | 181,408 | 158,363 | 23,045 | 4,983 | 0 | 0 | 41eac6d743d9 | 18.87 |
+| 2006 | COTAHIST_A2006.ZIP | OK | IMPORTADO | 9,318,595 | 198,366 | 168,552 | 29,814 | 5,460 | 0 | 1 | b5432089f878 | 21.63 |
+| 2007 | COTAHIST_A2007.ZIP | OK | VALIDADO | 10,530,129 | 280,255 | 235,786 | 44,469 | 5,954 | 0 | 0 | 3c46f425112f | 28.17 |
+| 2008 | COTAHIST_A2008.ZIP | OK | VALIDADO | 10,330,640 | 284,235 | 238,479 | 45,756 | 6,704 | 0 | 0 | b4d92bcea3c2 | 30.37 |
+| 2009 | COTAHIST_A2009.ZIP | OK | VALIDADO | 9,620,954 | 265,046 | 228,790 | 36,256 | 8,191 | 0 | 0 | bb9421050bfd | 25.90 |
+| 2010 | COTAHIST_A2010.ZIP | OK | VALIDADO | 10,385,444 | 287,480 | 246,074 | 41,406 | 8,844 | 0 | 0 | 65637311ced6 | 28.50 |
+| 2011 | COTAHIST_A2011.ZIP | OK | VALIDADO | 10,856,136 | 298,370 | 266,535 | 31,835 | 12,373 | 0 | 0 | 0cf67787cc1b | 28.12 |
+| 2012 | COTAHIST_A2012.ZIP | OK | VALIDADO | 11,883,689 | 330,633 | 304,751 | 25,882 | 15,718 | 0 | 0 | 98771b1248a3 | 31.65 |
+| 2013 | COTAHIST_A2013.ZIP | OK | VALIDADO | 13,300,034 | 378,917 | 357,437 | 21,480 | 18,826 | 0 | 0 | b6dfb0d73181 | 35.07 |
+| 2014 | COTAHIST_A2014.ZIP | OK | VALIDADO | 13,684,612 | 392,228 | 377,073 | 15,155 | 21,055 | 0 | 0 | 613d76f8a64c | 38.97 |
+| 2015 | COTAHIST_A2015.ZIP | JA_EXISTE | IMPORTADO | 14,129,467 | 318,724 | 401,711 | 12,466 | 26,286 | 0 | 0 | 593f8740ec1a | 61.86 |
+| 2016 | COTAHIST_A2016.ZIP | JA_EXISTE | IMPORTADO | 15,715,361 | 133,458 | 453,505 | 13,229 | 32,068 | 0 | 0 | ffc82a9b973c | 60.30 |
+| 2017 | COTAHIST_A2017.ZIP | JA_EXISTE | IMPORTADO | 16,527,191 | 80,890 | 473,859 | 15,256 | 34,854 | 0 | 0 | af6aaa85187c | 56.94 |
+| 2018 | COTAHIST_A2018.ZIP | JA_EXISTE | VALIDADO | 19,488,404 | 580,155 | 557,611 | 22,544 | 44,562 | 0 | 0 | 9d66136179d9 | 60.68 |
+| 2019 | COTAHIST_A2019.ZIP | JA_EXISTE | VALIDADO | 26,650,371 | 779,229 | 740,249 | 38,980 | 50,749 | 0 | 0 | 5170d3f8f079 | 106.00 |
+| 2020 | COTAHIST_A2020.ZIP | JA_EXISTE | VALIDADO | 37,181,542 | 1,251,646 | 1,177,517 | 74,129 | 75,175 | 0 | 0 | 86442168939b | 170.71 |
+| 2021 | COTAHIST_A2021.ZIP | JA_EXISTE | VALIDADO | 49,678,679 | 1,831,862 | 1,748,312 | 83,550 | 101,995 | 0 | 0 | b0d4aed17d60 | 294.46 |
+| 2022 | COTAHIST_A2022.ZIP | JA_EXISTE | VALIDADO | 58,597,842 | 2,117,440 | 2,068,065 | 49,375 | 121,201 | 0 | 0 | a4f9015b755f | 225.13 |
+| 2023 | COTAHIST_A2023.ZIP | JA_EXISTE | VALIDADO | 70,216,090 | 2,257,424 | 2,221,778 | 35,646 | 133,292 | 0 | 0 | ad1603788d78 | 228.62 |
+| 2024 | COTAHIST_A2024.ZIP | JA_EXISTE | VALIDADO | 79,261,198 | 2,635,561 | 2,607,848 | 27,713 | 167,131 | 0 | 0 | 96a003d10fab | 258.32 |
+| 2025 | COTAHIST_A2025.ZIP | JA_EXISTE | VALIDADO | 89,056,788 | 3,174,698 | 3,157,935 | 16,763 | 247,484 | 0 | 0 | 6cc0ad851c8f | 497.72 |
+| 2026 | COTAHIST_A2026.ZIP | JA_EXISTE | IMPORTADO | 114,083,277 | 3,860,799 | 3,847,052 | 13,747 | 310,461 | 0 | 0 | a997b851e4bc | 636.37 |
+
+> Nota: 2006 tem 1 registro em quarentena (inválido estrutural, não promovido). Os anos 2015–2017 aparecem como IMPORTADO no primeiro lote e VALIDADO no reprocessamento (idempotente); a tabela reflete o estado consolidado por ano (parquet atualizado).
+
+### Consolidado (2000–2026)
+
+- Arquivos obtidos/processados: **27** (2000–2026).
+- Registros no Parquet (soma por ano): **~22,711,408** (cada linha é um pregão/ativo do ano; ativos se repetem entre anos).
+- Ativos únicos por ano: somados ~1,469,613 (por ano; ativos se repetem entre anos).
+- 2006: 1 registro em quarentena. Demais anos: 0 quarentena, 0 erros DQ.
+- Primeiro pregão disponível: 2000-01-02 (verificar na base 2000). Último: 2026-12 (verificar).
+- Data de referência de disponibilidade: 2025-01-02…2026-12-30 (conforme lote).
+
+## Bloqueios restantes
+
+- Etapa D (1986–1999): não iniciada (requer arquivos/mudanças monetárias; avaliar após base principal).
+- CVM/BCB/IBGE: coleta não executada nesta sessão (requer verificação de disponibilidade/autorização por fonte; não contornar bloqueios).
+- Eventos corporativos (coleta): pendente (fontes B3/CVM autorizadas).
+
 ## Próximas atividades
 
-1. Receber/fornecer arquivo(s) COTAHIST legítimo(s) (preferencialmente 2025) → executar Etapa A (piloto).
-2. Executar `importar-diretorio` e `validar-base` sobre os arquivos.
-3. Autorizar/configurar coleta CVM/BCB/IBGE quando possível (sem contornar restrições).
-4. Expandir para 2015+ (Etapa B) e 2000–2014 (Etapa C), opcional até 1986 se autorizado.
-5. Coletar eventos corporativos e fundamentais com integridade PIT.
-6. Executar primeiro experimento integrado com dados reais homologados.
+1. Etapa D (1986–1999) se autorizado/arquivos existirem.
+2. Coleta CVM (DFP/ITR/FRE/Cadastro), BCB (SGS), IBGE (SIDRA) com autorização/verificação.
+3. Eventos corporativos e integração ao Corporate Actions Engine.
+4. Atualização incremental e primeiro experimento quantitativo real com a base 2000–2026.

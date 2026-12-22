@@ -157,7 +157,7 @@ def _normalizar_registro(reg: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def carregar_parquet(
+def carregar_parquet(  # noqa: C901
     registros: list[dict[str, Any]],
     pasta_curated: Path,
     fonte: str,
@@ -225,18 +225,24 @@ def carregar_parquet(
             observacoes=["Nenhum registro novo após deduplicação/quarentena."],
         )
 
-    # Particiona por ano e escreve Parquet via DuckDB
-    pasta_curated.mkdir(parents=True, exist_ok=True)
+    # Particiona por ano e escreve Parquet via DuckDB.
+    # Idempotência por ano: remove partições existentes do ano antes de gravar,
+    # para evitar duplicatas ao reprocessar um ano (reimportação incremental).
     import pandas as pd  # type: ignore[import-untyped]
 
     df = pd.DataFrame(para_parquet)
-    # Remove colunas auxiliares do dataframe se necessário
     df["_fonte"] = fonte
     df["_tipo"] = tipo_dado
     arquivos = []
     for ano, grupo in df.groupby("_ano"):
         sub = pasta_curated / fonte / tipo_dado / f"ano={ano}"
         sub.mkdir(parents=True, exist_ok=True)
+        # Remove partições anteriores do mesmo ano (idempotência)
+        for antigo in sub.glob("*.parquet"):
+            try:
+                antigo.unlink()
+            except OSError:
+                pass
         destino = sub / f"part-{hash_lote[:12]}.parquet"
         # Escreve com DuckDB para Parquet
         con = duckdb.connect()

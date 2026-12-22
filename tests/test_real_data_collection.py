@@ -385,7 +385,56 @@ def test_auditar_base_fora_calendario_e_futura():
     assert "FORA_CALENDARIO" in codigos
 
 
-def test_schema_postgres_idempotente(tmp_path: Path):
+def test_zip_membro_sem_extensao_e_processado(tmp_path: Path):
+    """ZIP com membro sem extensão (ex.: COTAHIST.A2000) é processado."""
+    from integrations.market_data_providers.cotahist_file import _zip_inteiro
+
+    conteudo = _header() + "\n" + _registro() + "\n" + _trailer_oficial(3) + "\n"
+    p = tmp_path / "COTAHIST_A2000.ZIP"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("COTAHIST.A2000", conteudo)  # membro SEM extensao
+    ok, membros = _zip_inteiro(p)
+    assert ok is True
+    assert len(membros) == 1
+    # E o coletor consegue importar
+    res = coletar_cotahist(p, tmp_path / "out")
+    assert res.estado in ("IMPORTADO", "VALIDADO")
+    assert res.registros >= 1
+
+
+def test_carregar_parquet_idempotente_por_ano(tmp_path: Path):
+    """Reprocessar o mesmo ano não duplica (apaga particao do ano antes de gravar)."""
+    base = tmp_path / "curated"
+    regs = [
+        {"codneg": "A", "data_pregao": "2024-01-02", "preult": 10.0, "voltot": 1000.0},
+        {"codneg": "B", "data_pregao": "2024-01-02", "preult": 20.0, "voltot": 2000.0},
+    ]
+    r1 = carregar_parquet(
+        regs,
+        base,
+        fonte="b3",
+        tipo_dado="cotahist",
+        chave_deduplicacao="codneg",
+        chave_data="data_pregao",
+    )
+    assert r1.registros_inseridos == 2
+    # Reprocessa o mesmo ano com um registro a mais -> substitui a particao, sem duplicar
+    regs2 = regs + [{"codneg": "C", "data_pregao": "2024-01-03", "preult": 30.0, "voltot": 3000.0}]
+    r2 = carregar_parquet(
+        regs2,
+        base,
+        fonte="b3",
+        tipo_dado="cotahist",
+        chave_deduplicacao="codneg",
+        chave_data="data_pregao",
+    )
+    assert r2.registros_inseridos == 3
+    # Consulta: deve ter exatamente 3 linhas (sem duplicatas do lote anterior)
+    import duckdb
+
+    pq = str(base / "b3" / "cotahist" / "ano=*" / "*.parquet")
+    df = duckdb.connect().execute(f"SELECT COUNT(*) n FROM read_parquet('{pq}')").fetchdf()
+    assert df["n"][0] == 3
     """Schema SQL é idempotente e contém as tabelas e metadados PIT essenciais."""
     caminho = tmp_path / "schema.sql"
     criar_schema_postgres(caminho)
