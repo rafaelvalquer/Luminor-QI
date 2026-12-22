@@ -8,11 +8,12 @@
 - `tests/test_p2_historical_replay.py`: 7 testes (6 unit + 1 integração).
 
 ## Resultados
-- `pytest tests/test_p2_historical_replay.py`: 7 passed.
-- `mypy core/historical_replay/engine.py`: sem erros.
+- `pytest tests/test_p2_historical_replay.py`: 9 passed (inclui equivalência contínua vs retomada).
+- `pytest tests/test_lookahead_bias.py`: 5 passed (adversariais).
+- `mypy core/historical_replay`: sem erros.
 - `ruff check/format`: aprovado.
 
 ## Pendências
-- Retomada/checkpoints persistidos em DB.
-- Suporte intradiário e timezone explícito.
-- Testes adversários: fechamento antes do encerramento, revisões posteriores.
+- Checkpoint com estado de estratégia/carteira/indicadores incrementais/Seeds (hoje posicao_estrategia/estado_original_dados vazios) e hash de integridade.
+- Relógio com timezone explícito e calendário histórico B3 completo.
+- Testes de retomada em múltiplos pontos e falha de checkpoint corrompido.
