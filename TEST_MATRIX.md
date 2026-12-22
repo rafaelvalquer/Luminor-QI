@@ -97,16 +97,18 @@
 - [ ] Teste de reconciliação financeira
 
 ### P8 — Validação Estatística
-- [ ] Teste de Walk-Forward Analysis
-- [ ] Teste de Out-of-Sample
-- [ ] Teste de Purged Cross-Validation
-- [ ] Teste de embargo temporal
-- [ ] Teste de Deflated Sharpe Ratio
-- [ ] Teste de Probability of Backtest Overfitting (PBO)
-- [ ] Teste de Bootstrap por blocos
-- [ ] Teste de Monte Carlo
-- [ ] Teste de correção de múltiplos testes
-- [ ] Teste de análise de sensibilidade
+- [x] Teste de Walk-Forward Analysis
+- [x] Teste de Out-of-Sample
+- [x] Teste de Purged Cross-Validation
+- [x] Teste de embargo temporal
+- [x] Teste de Deflated Sharpe Ratio
+- [x] Teste de Probability of Backtest Overfitting (PBO)
+- [x] Teste de Bootstrap por blocos
+- [x] Teste de Monte Carlo
+- [x] Teste de correção de múltiplos testes (Bonferroni/Holm)
+- [x] Teste de análise de sensibilidade (one-at-a-time)
+- [x] Teste de integração walk-forward + backtest (Optuna + BacktestEngine)
+- [x] Teste de integração purged CV + backtest
 
 ### P9 — Knowledge Engine
 - [ ] Teste de registro de estratégias (identificação, versão, parâmetros, regras)

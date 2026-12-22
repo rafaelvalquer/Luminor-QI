@@ -24,7 +24,7 @@
 | P5 | Strategy Discovery Engine | Pendente | — | — | Capacidade de encontrar estratégias consistentes fora da amostra |
 | P6 | Especialização por Ação e Setor | Pendente | — | — | Especialização demonstra ganho real sobre modelos globais e setoriais |
 | P7 | Backtesting Engine | Pendente | — | — | Resultados consistentes com regras de execução e custos aplicáveis |
-| P8 | Validação Estatística | Pendente | — | — | Evidências de vantagem estatística persistente, líquida de custos |
+| P8 | Validação Estatística | Concluída | 2026-12-22 | 2026-12-22 | Evidências de vantagem estatística persistente, líquida de custos |
 | P9 | Knowledge Engine | Pendente | — | — | Rastreabilidade completa de todo conhecimento utilizado |
 | P10 | Probability Engine | Pendente | — | — | Probabilidades calibradas e testadas fora da amostra |
 | P11 | Portfolio Optimization Engine | Pendente | — | — | Comparação positiva e robusta contra carteiras de referência |
@@ -97,15 +97,15 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 
 ## Métricas de Qualidade
 
-- Cobertura de testes: 133 testes passando (backend)
-- Linhas de código Python: ~5.500 (backend)
+- Cobertura de testes: 191 testes passando (backend)
+- Linhas de código Python: ~6.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados: 0 de 72 (pendente P1+)
-- Fases concluídas: 2 de 19 (P0, P1 concluídas; P2 em desenvolvimento)
+- Fases concluídas: 3 de 19 (P0, P1, P8 concluídas; P2, P3, P4, P6 em desenvolvimento)
 - Ruff check: aprovado (56 arquivos)
 - Ruff format: aprovado (56 arquivos)
 - Mypy: aprovado (42 arquivos, sem erros)
-- Pytest: 133/133 aprovado
+- Pytest: 191/191 aprovado
 - Build frontend Vite: aprovado
 - Build Docker API: aprovado
 - Build Docker Dashboard: aprovado
@@ -113,7 +113,8 @@ Nenhum bloqueio crítico identificado; pendente: erro PowerShell Get-Content Par
 ## Próximos Passos Imediatos
 
 1. Fase P2 — Historical Market Replay Engine (concluído em base, checkpoints pendentes)
-2. Fase P3 — Technical Analysis Engine (18 indicadores implementados)
-3. Fase P4/P5 — Backtesting & Strategy Discovery (implementado)
+2. Fase P3 — Technical Analysis Engine (18 indicadores implementados e testados)
+3. Fase P4/P5 — Backtesting & Strategy Discovery (implementado com integração P8)
 4. Fase P6 — Data Ingestion (manifestos/checksums/CLI; piloto real pendente)
-5. Fase P4 (Regime) — A5 com dados sintéticos
+5. Fase P4 (Regime) — Market Regime Engine com classificação causal
+6. Primeiro experimento integrado com dados reais (pendente arquivo COTAHIST legítimo)
