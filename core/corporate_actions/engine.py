@@ -267,45 +267,58 @@ class CorporateActionsEngine:
         self,
         tipo: str,
         factor: Decimal,
-        fechamento: Decimal,
-        volume: int | Decimal,
-        volume_financeiro: Decimal,
-    ) -> tuple[Decimal, int | Decimal, Decimal]:
-        """Calcula fechamento, volume e volume financeiro após aplicação do evento.
+        candle: Candle,
+    ) -> tuple[Decimal, Decimal, Decimal, Decimal, int | Decimal, Decimal]:
+        """Calcula OHLC ajustado, volume e volume financeiro após aplicação do evento.
 
-        Regra fundamental: volume_financeiro = preco * volume (valor financeiro total).
-        Em eventos que alteram preço e quantidade, o volume financeiro deve ser recalculado
-        como preco_ajustado * volume_ajustado para manter consistência.
+        Regra fundamental: todos os preços (abertura, máxima, mínima, fechamento)
+        utilizam o MESMO fator de ajuste coerente. volume_financeiro = preco * volume.
+        Em eventos que alteram preço e quantidade, o volume financeiro é recalculado.
         """
         volume_new: int | Decimal
         if tipo == "desdobramento":
             # Desdobramento: preço divide, volume multiplica
             # Ex: split 2:1 -> preço / 2, volume * 2
-            price = fechamento / factor
-            volume_new = volume * factor
-            volume_financeiro_new = price * volume_new
+            abertura_new = candle.abertura / factor
+            maxima_new = candle.maxima / factor
+            minima_new = candle.minima / factor
+            fechamento_new = candle.fechamento / factor
+            volume_new = candle.volume * factor
+            volume_financeiro_new = fechamento_new * volume_new
         elif tipo == "grupamento":
             # Grupamento: preço multiplica, volume divide
             # Ex: grupamento 10:1 -> preço * 10, volume / 10
-            price = fechamento * factor
-            volume_new = volume / factor if factor != 0 else volume
-            volume_financeiro_new = price * volume_new
+            abertura_new = candle.abertura * factor
+            maxima_new = candle.maxima * factor
+            minima_new = candle.minima * factor
+            fechamento_new = candle.fechamento * factor
+            volume_new = candle.volume / factor if factor != 0 else candle.volume
+            volume_financeiro_new = fechamento_new * volume_new
         elif tipo == "bonificacao":
             # Bonificação: similar a desdobramento (ação gratuita)
             # Ex: bonificação 10% -> fator 1.1, preço / 1.1, volume * 1.1
-            price = fechamento / factor
-            volume_new = volume * factor
-            volume_financeiro_new = price * volume_new
+            abertura_new = candle.abertura / factor
+            maxima_new = candle.maxima / factor
+            minima_new = candle.minima / factor
+            fechamento_new = candle.fechamento / factor
+            volume_new = candle.volume * factor
+            volume_financeiro_new = fechamento_new * volume_new
         elif tipo in ("dividendo", "jcp", "provento"):
             # Proventos em dinheiro: apenas redução de preço, volume inalterado
-            price = fechamento - factor
-            volume_new = volume
-            volume_financeiro_new = price * volume_new
+            abertura_new = candle.abertura - factor
+            maxima_new = candle.maxima - factor
+            minima_new = candle.minima - factor
+            fechamento_new = candle.fechamento - factor
+            volume_new = candle.volume
+            volume_financeiro_new = fechamento_new * volume_new
         else:
-            price = fechamento
-            volume_new = volume
-            volume_financeiro_new = volume_financeiro
-        return price, volume_new, volume_financeiro_new
+            abertura_new = candle.abertura
+            maxima_new = candle.maxima
+            minima_new = candle.minima
+            fechamento_new = candle.fechamento
+            volume_new = candle.volume
+            volume_financeiro_new = candle.volume_financeiro
+        return abertura_new, maxima_new, minima_new, fechamento_new, volume_new, volume_financeiro_new
 
     def _obter_factor(self, event: dict[str, Any], tipo: str) -> tuple[Decimal, bool]:
         """Extrai e valida o fator do evento. Retorna (factor, ok)."""
@@ -381,8 +394,8 @@ class CorporateActionsEngine:
             return candle, None
         assert factor is not None
 
-        fechamento_new, volume_new, volume_financeiro_new = self._calculadora_ajuste(
-            tipo, factor, candle.fechamento, candle.volume, candle.volume_financeiro
+        abertura_new, maxima_new, minima_new, fechamento_new, volume_new, volume_financeiro_new = (
+            self._calculadora_ajuste(tipo, factor, candle)
         )
 
         result = self._verificar_pit(event, data_simulacao)
@@ -401,6 +414,9 @@ class CorporateActionsEngine:
 
         # Copia o candle original para não alterá-lo
         ajuste = copy.copy(candle)
+        ajuste.abertura = abertura_new
+        ajuste.maxima = maxima_new
+        ajuste.minima = minima_new
         ajuste.fechamento = fechamento_new
         ajuste.volume = int(volume_new)
         ajuste.volume_financeiro = volume_financeiro_new
