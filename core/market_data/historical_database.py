@@ -172,14 +172,18 @@ def carregar_parquet(
     """
     if not registros:
         return ResultadoCarga(
-            fonte=fonte, tipo_dado=tipo_dado, estado="BLOQUEADO",
+            fonte=fonte,
+            tipo_dado=tipo_dado,
+            estado="BLOQUEADO",
             observacoes=["Lote vazio; nada a carregar."],
         )
 
     # Hash do lote (para versionamento/retomada)
     hash_lote = hashlib.sha256(
-        json.dumps([{k: str(v) for k, v in _normalizar_registro(r).items()} for r in registros],
-                   sort_keys=True).encode("utf-8")
+        json.dumps(
+            [{k: str(v) for k, v in _normalizar_registro(r).items()} for r in registros],
+            sort_keys=True,
+        ).encode("utf-8")
     ).hexdigest()
 
     # Deduplicação por (chave, data) se existirem
@@ -211,9 +215,13 @@ def carregar_parquet(
 
     if not para_parquet:
         return ResultadoCarga(
-            fonte=fonte, tipo_dado=tipo_dado, registros_inseridos=0,
-            duplicados_ignorados=dup, em_quarentena=quarentena,
-            hash_lote=hash_lote, estado="VALIDADO",
+            fonte=fonte,
+            tipo_dado=tipo_dado,
+            registros_inseridos=0,
+            duplicados_ignorados=dup,
+            em_quarentena=quarentena,
+            hash_lote=hash_lote,
+            estado="VALIDADO",
             observacoes=["Nenhum registro novo após deduplicação/quarentena."],
         )
 
@@ -234,9 +242,7 @@ def carregar_parquet(
         con = duckdb.connect()
         try:
             con.register("_df", grupo.drop(columns=["_ano"]))
-            con.execute(
-                f"COPY _df TO '{destino.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD)"
-            )
+            con.execute(f"COPY _df TO '{destino.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD)")
         finally:
             con.close()
         arquivos.append(destino)

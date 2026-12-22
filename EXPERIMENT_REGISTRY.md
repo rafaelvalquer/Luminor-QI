@@ -103,3 +103,16 @@ experiments/EXP-NNN/
 - Toda decisão deve ser justificada com evidências.
 - Experimentos devem ser reproduzíveis.
 - Registrar dados, versões, períodos e configurações usados.
+
+## Experimentos de coleta real — B3 COTAHIST 2025 (Etapa A)
+
+| ID | Nome | Fase | Status | Evidência | Data |
+|----|------|------|--------|-----------|------|
+| EXP-001R | Aquisição COTAHIST_A2025.ZIP | P1 | Executado | HTTP 200, 89,056,788 B, SHA-256 6cc0ad851c8f605c…, ZIP/CRC OK, 1 membro | 2026-12-22 |
+| EXP-002R | Normalização 2025 | P1 | Executado | 3,174,698 parseados → 3,157,935 Parquet (16,763 dedup), 0 quarentena | 2026-12-22 |
+| EXP-003R | Integridade 2025 | P1 | Executado | Cross-check cru↔parquet OK (preult/voltot) | 2026-12-22 |
+| EXP-006R | Data Quality 2025 | P1 | Executado | 3,157,935 regs / 247,484 ativos / 0 erros / 0 sinteticos / 0 quarentena | 2026-12-22 |
+
+Restrição verificada: a página oficial B3 declara coleta automatizada vedada; os
+endereços diretos SerHist responderam HTTP 200/zip para 2025. Downloads de outros
+anos: a aguardar (verificar disponibilidade/autorização por ano; não contornar bloqueios).

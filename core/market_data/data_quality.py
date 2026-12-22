@@ -54,42 +54,95 @@ class RelatorioDQ:
         return sum(1 for a in self.achados if a.severidade == "aviso")
 
 
+def _num(reg: dict[str, Any], *chaves: str) -> float:
+    """Return the first non-empty value among keys converted to float."""
+    for k in chaves:
+        v = reg.get(k)
+        if v is None or v == "":
+            continue
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            continue
+    return 0.0
+
+
 def _checar_candle(reg: dict[str, Any]) -> list[AchadoDQ]:
     achados: list[AchadoDQ] = []
-    ticker = reg.get("ticker")
-    data = reg.get("data") or reg.get("data_pregao")
-    try:
-        abertura = float(reg.get("abertura") or 0)
-        maxima = float(reg.get("maxima") or reg.get("premax") or 0)
-        minima = float(reg.get("minima") or reg.get("premin") or 0)
-        fechamento = float(reg.get("fechamento") or reg.get("preult") or 0)
-        volume = float(reg.get("volume") or reg.get("quatot") or 0)
-        vfin = reg.get("volume_financeiro") or reg.get("voltot")
-        if vfin is not None:
-            float(vfin)
-    except (TypeError, ValueError):
-        achados.append(AchadoDQ("erro", "NUMERICO_INVALIDO", str(ticker), _as_date(data),
-                               "Campo numérico inválido (não convertível).", "quarentena"))
-        return achados
+    ticker = reg.get("ticker") or reg.get("codneg")
+    data = _as_date(reg.get("data") or reg.get("data_pregao"))
+    abertura = _num(reg, "abertura", "preabe")
+    maxima = _num(reg, "maxima", "premax")
+    minima = _num(reg, "minima", "premin")
+    fechamento = _num(reg, "fechamento", "preult")
+    volume = _num(reg, "volume", "quatot")
 
-    if math.isnan(abertura) or math.isinf(abertura) or math.isnan(maxima) or math.isinf(maxima) \
-       or math.isnan(minima) or math.isinf(minima) or math.isnan(fechamento) or math.isinf(fechamento):
-        achados.append(AchadoDQ("erro", "NAN_INF", str(ticker), _as_date(data),
-                               "NaN/Infinity em preços.", "quarentena"))
+    if (
+        math.isnan(abertura)
+        or math.isinf(abertura)
+        or math.isnan(maxima)
+        or math.isinf(maxima)
+        or math.isnan(minima)
+        or math.isinf(minima)
+        or math.isnan(fechamento)
+        or math.isinf(fechamento)
+    ):
+        achados.append(
+            AchadoDQ(
+                "erro",
+                "NAN_INF",
+                str(ticker),
+                _as_date(data),
+                "NaN/Infinity em preços.",
+                "quarentena",
+            )
+        )
         return achados
     if abertura <= 0 or maxima <= 0 or minima <= 0 or fechamento <= 0:
-        achados.append(AchadoDQ("erro", "PRECO_NEGATIVO_ZERO", str(ticker), _as_date(data),
-                               "Preço não positivo.", "quarentena"))
+        achados.append(
+            AchadoDQ(
+                "erro",
+                "PRECO_NEGATIVO_ZERO",
+                str(ticker),
+                _as_date(data),
+                "Preço não positivo.",
+                "quarentena",
+            )
+        )
     if volume < 0:
-        achados.append(AchadoDQ("erro", "VOLUME_NEGATIVO", str(ticker), _as_date(data),
-                               "Volume negativo.", "quarentena"))
+        achados.append(
+            AchadoDQ(
+                "erro",
+                "VOLUME_NEGATIVO",
+                str(ticker),
+                _as_date(data),
+                "Volume negativo.",
+                "quarentena",
+            )
+        )
     if maxima < minima:
-        achados.append(AchadoDQ("erro", "OHLC_MAX_GT_MIN", str(ticker), _as_date(data),
-                               f"max({maxima}) < min({minima}).", "revisar"))
+        achados.append(
+            AchadoDQ(
+                "erro",
+                "OHLC_MAX_GT_MIN",
+                str(ticker),
+                _as_date(data),
+                f"max({maxima}) < min({minima}).",
+                "revisar",
+            )
+        )
     # OHLC estrito
     if minima > min(abertura, fechamento) + 1e-9 or maxima < max(abertura, fechamento) - 1e-9:
-        achados.append(AchadoDQ("aviso", "OHLC_INCONSISTENTE", str(ticker), _as_date(data),
-                               "OHLC fora dos limites (max>=max(a,c), min<=min(a,c)).", "revisar"))
+        achados.append(
+            AchadoDQ(
+                "aviso",
+                "OHLC_INCONSISTENTE",
+                str(ticker),
+                _as_date(data),
+                "OHLC fora dos limites (max>=max(a,c), min<=min(a,c)).",
+                "revisar",
+            )
+        )
     return achados
 
 
@@ -127,34 +180,61 @@ def auditar_base(  # noqa: C901
     tickers: set[str] = set()
 
     for reg in registros:
-        ticker = reg.get("ticker")
+        # Normaliza nomes de campo do COTAHIST (codneg/data_pregao) para ticker/data
+        ticker = reg.get("ticker") or reg.get("codneg")
+        data = _as_date(reg.get("data") or reg.get("data_pregao"))
         if ticker:
             tickers.add(str(ticker))
-        data = _as_date(reg.get("data") or reg.get("data_pregao"))
 
         # Sintético misturado com real
         if reg.get("eh_sintetico") or str(reg.get("origem", "")).lower() in ("stub", "sintetico"):
             rel.sinteticos_misturados += 1
-            rel.achados.append(AchadoDQ("erro", "SINTETICO_MISTURADO", str(ticker), data,
-                                       "Dado sintético encontrado na base (deve ser separado).",
-                                       "quarentena"))
+            rel.achados.append(
+                AchadoDQ(
+                    "erro",
+                    "SINTETICO_MISTURADO",
+                    str(ticker),
+                    data,
+                    "Dado sintético encontrado na base (deve ser separado).",
+                    "quarentena",
+                )
+            )
 
         # Duplicidade
         chave = (str(ticker), str(data)[:10] if data else str(reg.get("id", "")))
         if chave in vistos:
-            rel.achados.append(AchadoDQ("erro", "DUPLICIDADE", str(ticker), data,
-                                       f"Registro duplicado (chave {chave}).", "revisar"))
+            rel.achados.append(
+                AchadoDQ(
+                    "erro",
+                    "DUPLICIDADE",
+                    str(ticker),
+                    data,
+                    f"Registro duplicado (chave {chave}).",
+                    "revisar",
+                )
+            )
             continue
         vistos[chave] = reg
 
         # Data inválida/futura
         if data is None:
-            rel.achados.append(AchadoDQ("erro", "DATA_INVALIDA", str(ticker), None,
-                                       "Data de pregão ausente/inválida.", "quarentena"))
+            rel.achados.append(
+                AchadoDQ(
+                    "erro",
+                    "DATA_INVALIDA",
+                    str(ticker),
+                    None,
+                    "Data de pregão ausente/inválida.",
+                    "quarentena",
+                )
+            )
             continue
         if data > date.today():
-            rel.achados.append(AchadoDQ("aviso", "DATA_FUTURA", str(ticker), data,
-                                       f"Data {data} no futuro.", "revisar"))
+            rel.achados.append(
+                AchadoDQ(
+                    "aviso", "DATA_FUTURA", str(ticker), data, f"Data {data} no futuro.", "revisar"
+                )
+            )
 
         # Candle checks
         if "abertura" in reg or "fechamento" in reg:
@@ -166,16 +246,31 @@ def auditar_base(  # noqa: C901
                 preult = float(reg["preult"])
                 # Se o valor parece ter escala errada (muito menor que fator), avisa
                 if preult > 0 and abs(preult / float(fator_escala_esperado) - 1) < 1e-6:
-                    rel.achados.append(AchadoDQ("info", "ESCALA_OK", str(ticker), data,
-                                               "Escala monetária consistente com fator esperado."))
+                    rel.achados.append(
+                        AchadoDQ(
+                            "info",
+                            "ESCALA_OK",
+                            str(ticker),
+                            data,
+                            "Escala monetária consistente com fator esperado.",
+                        )
+                    )
             except (TypeError, ValueError):
                 pass
 
         # Fora do calendário de negociação
         if janera_calendario is not None and data not in janera_calendario:
             # Pode ser dia sem negócio; reporta como aviso (não remove)
-            rel.achados.append(AchadoDQ("info", "FORA_CALENDARIO", str(ticker), data,
-                                       f"Data {data} fora do calendário informado.", "manter"))
+            rel.achados.append(
+                AchadoDQ(
+                    "info",
+                    "FORA_CALENDARIO",
+                    str(ticker),
+                    data,
+                    f"Data {data} fora do calendário informado.",
+                    "manter",
+                )
+            )
 
     rel.n_ativos = len(tickers)
     # Quarentena: achados de severidade erro com acao quarentena
@@ -194,9 +289,14 @@ def relatorio_para_dict(rel: RelatorioDQ) -> dict[str, Any]:
         "sinteticos_misturados": rel.sinteticos_misturados,
         "em_quarentena": rel.em_quarentena,
         "achados": [
-            {"severidade": a.severidade, "codigo": a.codigo, "ticker": a.ticker,
-             "data": a.data.isoformat() if a.data else None, "descricao": a.descricao,
-             "acao": a.acao}
+            {
+                "severidade": a.severidade,
+                "codigo": a.codigo,
+                "ticker": a.ticker,
+                "data": a.data.isoformat() if a.data else None,
+                "descricao": a.descricao,
+                "acao": a.acao,
+            }
             for a in rel.achados
         ],
     }

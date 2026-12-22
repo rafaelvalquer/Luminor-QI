@@ -44,8 +44,14 @@ class TestLookaheadBiasAdversarial:
         ]
 
         decisoes_originais = []
+
         def registrar_decisao(candle, idx):
-            decisoes_originais.append({"data": candle["data"], "decisao": "comprar" if candle["fechamento"] > 100 else "vender"})
+            decisoes_originais.append(
+                {
+                    "data": candle["data"],
+                    "decisao": "comprar" if candle["fechamento"] > 100 else "vender",
+                }
+            )
 
         r1 = engine.executar(candles_originais, decisao=registrar_decisao)
         assert r1.sucesso
@@ -58,8 +64,14 @@ class TestLookaheadBiasAdversarial:
         ]
 
         decisoes_modificadas = []
+
         def registrar_decisao2(candle, idx):
-            decisoes_modificadas.append({"data": candle["data"], "decisao": "comprar" if candle["fechamento"] > 100 else "vender"})
+            decisoes_modificadas.append(
+                {
+                    "data": candle["data"],
+                    "decisao": "comprar" if candle["fechamento"] > 100 else "vender",
+                }
+            )
 
         # Cria NOVO engine para execução isolada
         engine2 = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
@@ -88,7 +100,9 @@ class TestLookaheadBiasAdversarial:
         candles_com_futuro = [
             _candle(date(2024, 1, 2), 100.0),
             _candle(date(2024, 1, 3), 110.0),
-            _candle(date(2024, 6, 1), 120.0, data_divulgacao=date(2024, 12, 31)),  # divulgação futura
+            _candle(
+                date(2024, 6, 1), 120.0, data_divulgacao=date(2024, 12, 31)
+            ),  # divulgação futura
         ]
 
         # Cria novo engine e retoma
@@ -113,7 +127,7 @@ class TestLookaheadBiasAdversarial:
         r1 = engine.executar(candles1)
         assert r1.sucesso
 
-# Cria nova série onde o FUTURO (último candle) é alterado
+        # Cria nova série onde o FUTURO (último candle) é alterado
         candles2 = [_candle(date(2024, 1, 2), 100.0), _candle(date(2024, 1, 3), 500.0)]
 
         engine2 = ReplayEngine(clock=ReplayClock(date(2024, 1, 1)))
@@ -136,9 +150,12 @@ class TestLookaheadBiasAdversarial:
 
         # Lê o checkpoint e verifica que não há dados de 2024-01-04
         import json
+
         data = json.loads((tmp_path / "checkpoint.json").read_text(encoding="utf-8"))
         datas_no_checkpoint = [c["data"] for c in data["candles"]]
-        assert all(d <= "2024-01-03" for d in datas_no_checkpoint), "Checkpoint contém dados futuros!"
+        assert all(d <= "2024-01-03" for d in datas_no_checkpoint), (
+            "Checkpoint contém dados futuros!"
+        )
 
 
 @pytest.mark.unit

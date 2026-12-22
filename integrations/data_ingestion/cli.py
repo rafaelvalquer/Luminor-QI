@@ -56,19 +56,25 @@ def _cmd_coletar(args: argparse.Namespace) -> int:
     resultado = coletar_cotahist(
         Path(args.arquivo), Path(args.out), origem_licenca="B3 COTAHIST (arquivo local)"
     )
-    print(json.dumps(
-        {
-            "arquivo": resultado.arquivo,
-            "sha256": resultado.sha256,
-            "encontrado": resultado.encontrado,
-            "zip_inteiro": resultado.zip_inteiro,
-            "registros": resultado.registros,
-            "quarentena": resultado.quarantena if hasattr(resultado, "quarantena") else resultado.quarentena,
-            "estado": resultado.estado,
-            "observacoes": resultado.observacoes,
-        },
-        ensure_ascii=False, indent=2, default=str,
-    ))
+    print(
+        json.dumps(
+            {
+                "arquivo": resultado.arquivo,
+                "sha256": resultado.sha256,
+                "encontrado": resultado.encontrado,
+                "zip_inteiro": resultado.zip_inteiro,
+                "registros": resultado.registros,
+                "quarentena": resultado.quarantena
+                if hasattr(resultado, "quarantena")
+                else resultado.quarentena,
+                "estado": resultado.estado,
+                "observacoes": resultado.observacoes,
+            },
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+        )
+    )
     return 0 if resultado.estado in ("IMPORTADO", "VALIDADO") else 1
 
 
@@ -108,11 +114,15 @@ def _cmd_validar_base(args: argparse.Namespace) -> int:
     try:
         if caminho.suffix == ".parquet":
             import duckdb
-            df = duckdb.connect().execute(
-                f"SELECT * FROM read_parquet('{caminho.as_posix()}')"
-            ).fetchdf()
+
+            df = (
+                duckdb.connect()
+                .execute(f"SELECT * FROM read_parquet('{caminho.as_posix()}')")
+                .fetchdf()
+            )
         else:
             import pandas as pd  # type: ignore[import-untyped]
+
             df = pd.read_csv(caminho)
     except Exception as exc:  # noqa: BLE001
         print(f"ERRO ao ler base: {exc}")
@@ -149,8 +159,14 @@ def _cmd_status_dados(args: argparse.Namespace) -> int:
     """Status do banco histórico: lista manifestos/arquivos por fonte."""
     raiz = Path(args.out)
     manifestos = sorted(raiz.rglob("*manifesto*.json")) if raiz.exists() else []
-    print(json.dumps({"raiz": str(raiz), "manifestos": [str(m) for m in manifestos]},
-                    ensure_ascii=False, indent=2, default=str))
+    print(
+        json.dumps(
+            {"raiz": str(raiz), "manifestos": [str(m) for m in manifestos]},
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+        )
+    )
     return 0
 
 

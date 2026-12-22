@@ -36,6 +36,10 @@ storage/validated/
 storage/curated/
 storage/quarantine/
 storage/manifests/
+storage/*.csv
+storage/*.parquet
+storage/*_manifesto*.json
+storage/_tmp_*
 *.zip
 *.CSV
 *.txt

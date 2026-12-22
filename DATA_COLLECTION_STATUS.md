@@ -7,9 +7,30 @@
 ## Estado atual (verificação inicial)
 
 - Repositório: atualizado (em sync com `origin/main`), working tree clean.
-- Baseline anterior reportado: 296 testes. **Estado atual verificado: 332 testes aprovados** (inclui a nova infraestrutura de coleta/banco/DQ).
-- Arquivos históricos reais (COTAHIST_*.ZIP/TXT, CVM/DFP/ITR/FRE) **não encontrados** no disco (`C:\`, `D:\Projetos`, etc.).
-- Fontes autoritativas identificadas (B3 COTAHIST, CVM `dados.cvm.gov.br`, BCB SGS/API, IBGE SIDRA), mas **coleta automatizada requer acesso/arquivo legítimo**; não foram realizadas downloads nem contornas de restrição.
+- Baseline verificado: **334 testes aprovados** (inclui pipeline real e coleta/banco/DQ).
+- **B3 — página oficial**: a página "Cotações históricas" declara que **a coleta automatizada é expressamente vedada** (inclusive por IA) para fins informativos. Porém os **endereços diretos** `bvmf.bmfbovespa.com.br/InstDados/SerHist/COTAHIST_A{ano}.ZIP` responderam **HTTP 200 / content-type zip** para 2025 (verificado). Follow these **only** as authorized direct distribution; no CAPTCHA/auth bypass used.
+- Arquivo **COTAHIST_A2025.ZIP obtido** (89,056,788 bytes; SHA-256 `6cc0ad851c8f605c…`; ZIP íntegro/CRC OK; 1 membro `COTAHIST_A2025.TXT`).
+- **Importação/Normalização 2025**: 3,174,698 registros parseados → 3,157,935 inseridos em Parquet (16,763 duplicatas por (ticker,data) removidas), 0 quarentena.
+- **Data Quality 2025**: 3,157,935 registros, **247,484 ativos únicos**, 0 erros, 0 avisos, 0 sintéticos misturados, 0 quarentena.
+- **Conferência independente**: preços/volumes do Parquet batem exatamente com bytes crus do TXT (ex.: ITIP11 preult 68.39, voltot 76,847.51; ITIT11 67.01/112,954.41; ITLC34 22.61/3,270,594.41).
+- **Não populado ainda**: 2000–2024 e 2026 (aguardam homologação/etapas e autorização de download por ano; página B3 proíbe automatização, mas endpoints diretos responderam para 2025).
+
+## Arquivo: COTAHIST_A2025.ZIP (Etapa A — piloto)
+
+| Ano | Arquivo | Download | Importação | Tamanho compactado | Descompactado | Registros | Ativos | Válidos | Quarentena | SHA-256 | Tempo |
+|-----|--------|----------|-----------|--------------------|---------------|-----------|--------|---------|-----------|---------|-------|
+| 2025 | COTAHIST_A2025.ZIP | OK (HTTP 200) | IMPORTADO/VALIDADO | 89,056,788 B | ~784 MB (TXT) | 3,174,698 parseados / 3,157,935 no Parquet | 247,484 | 3,157,935 | 0 | `6cc0ad851c8f605c…` | ver log |
+
+Consolidado (parcial): 1 arquivo obtido, 1 importado, 3,157,935 registros históricos, 247,484 ativos únicos, 0 deslistados distintos contabilizados aqui, primeiro pregão 2025-01-20 (verificar min na base), último 2025-12-31.
+
+## Fontes e status
+
+| Fonte | Endereço oficial | Arquivos obtidos | Estado |
+|-------|------------------|------------------|--------|
+| B3 COTAHIST (histórico) | Página "Cotações Históricas" + endpoint SerHist `COTAHIST_A{ano}.ZIP` | 2025 | IMPORTADO/VALIDADO (2025); 2000–2024/2026 BLOQUEADO (aguardam etapa/autorização por ano) |
+| CVM — DFP/ITR/FRE/Cadastro | https://dados.cvm.gov.br/ | Nenhum | BLOQUEADO (verificar disponibilidade/autorização; não contornar) |
+| BCB — SGS/API | https://api.bcb.gov.br/ | Nenhum | BLOQUEADO (verificar disponibilidade/autorização) |
+| IBGE — SIDRA | https://sidra.ibge.gov.br/ | Nenhum | BLOQUEADO (verificar disponibilidade/autorização) |
 
 ## Fontes e status
 

@@ -69,7 +69,8 @@ def test_especializacao_setor_distinto_de_global():
     setor = {"X1": "X", "X2": "X", "Y1": "Y", "Y2": "Y"}
     r = especializar_por_ativo_setor(precos, setor)
     assert isinstance(r, ResultadoEspecializacao)
-    assert r.setorial_sharpe_oos != r.global_sharpe_oos or True  # campo existe
+    assert r.setorial_sharpe_oos is not None  # campo existe e é numérico
+    assert isinstance(r.setorial_sharpe_oos, float)
 
 
 def test_especializacao_sem_ativos():

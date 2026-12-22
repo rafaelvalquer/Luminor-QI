@@ -160,7 +160,9 @@ def coletar_cotahist(
             zip_inteiro=zip_inteiro,
             membros_zip=membros,
             registros=len(resultado.registros),
-            quarentena=len(resultado.quarantena) if hasattr(resultado, "quarantena") else len(resultado.quarentena),
+            quarentena=len(resultado.quarantena)
+            if hasattr(resultado, "quarantena")
+            else len(resultado.quarentena),
             erros=[str(exc)],
             estado="BLOQUEADO",
             observacoes=["Falha na persistência/importação."],
