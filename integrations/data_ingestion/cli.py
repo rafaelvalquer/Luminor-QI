@@ -1,22 +1,88 @@
 """CLI de importação de dados (A3).
 
 Uso:
-    python -m integrations.data_ingestion.cli sintetico ITUB4 2024-01-01 2024-12-31 --out data/imports
-
-A importação sintética NÃO usa dados reais. Serva para validar manifests/checksums.
+    python -m integrations.data_ingestion.cli sintetico ITUB4 2024-01-01 2024-12-31 --out storage
+    python -m integrations.data_ingestion.cli cotahist --arquivo COTAHIST.txt --out storage
+    python -m integrations.data_ingestion.cli validar --manifesto storage/validated/..._manifesto.json
+    python -m integrations.data_ingestion.cli status
+    python -m integrations.data_ingestion.cli exportar --formato parquet --origem storage/normalized/...csv --destino storage/curated
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 from datetime import date
 from pathlib import Path
 
-from integrations.data_ingestion.cotahist import importar_cotahist
 from integrations.data_ingestion.importer import importar_candles_sinteticos
+from integrations.data_ingestion.pipeline import (
+    executar_pipeline_cotahist,
+    status_pipeline,
+    validar_manifesto,
+)
 
 
-def main() -> None:
+def _cmd_sintetico(args: argparse.Namespace) -> int:
+    inicio = date.fromisoformat(args.inicio)
+    fim = date.fromisoformat(args.fim)
+    manifesto = importar_candles_sinteticos(args.ticker, inicio, fim, Path(args.out))
+    print(f"Importados {manifesto.registros} registros (sintético). Manifesto: {manifesto.arquivo}")
+    return 0
+
+
+def _cmd_cotahist(args: argparse.Namespace) -> int:
+    pipe = executar_pipeline_cotahist(Path(args.arquivo), Path(args.out))
+    if pipe.erro:
+        print(f"ERRO: {pipe.erro}")
+        return 1
+    for est in pipe.estagios:
+        tag = " [ignorado: já processado]" if est.ignorado else ""
+        print(
+            f"  {est.estagio.value}: {est.arquivo} | registros={est.registros} | SHA={est.sha256[:12]}...{tag}"
+        )
+    estagio_final = pipe.estagio_final
+    assert estagio_final is not None
+    print(f"Pipeline concluído com sucesso. Estágio final: {estagio_final.value}")
+    return 0
+
+
+def _cmd_validar(args: argparse.Namespace) -> int:
+    resultado = validar_manifesto(Path(args.manifesto))
+    print(json.dumps(resultado, ensure_ascii=False, indent=2))
+    return 0 if resultado["valido"] else 1
+
+
+def _cmd_status(args: argparse.Namespace) -> int:
+    status = status_pipeline(Path(args.out) if args.out else Path("storage"))
+    print(json.dumps(status, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_exportar(args: argparse.Namespace) -> int:
+    origem = Path(args.origem)
+    destino = Path(args.destino)
+    destino.mkdir(parents=True, exist_ok=True)
+    if args.formato == "parquet":
+        import duckdb
+
+        arquivo_saida = destino / (origem.stem + ".parquet")
+        con = duckdb.connect()
+        try:
+            con.execute(
+                f"COPY (SELECT * FROM read_csv_auto('{origem.as_posix()}')) "
+                f"TO '{arquivo_saida.as_posix()}' (FORMAT PARQUET)"
+            )
+        finally:
+            con.close()
+        print(f"Exportado para Parquet: {arquivo_saida}")
+    else:
+        print(f"Formato não suportado: {args.formato}")
+        return 1
+    return 0
+
+
+def main() -> int:
     parser = argparse.ArgumentParser(description="Luminor QI Data Ingestion CLI")
     sub = parser.add_subparsers(dest="comando", required=True)
 
@@ -24,26 +90,38 @@ def main() -> None:
     sint.add_argument("ticker")
     sint.add_argument("inicio")
     sint.add_argument("fim")
-    sint.add_argument("--out", default="data/imports")
+    sint.add_argument("--out", default="storage")
 
-    cotahist = sub.add_parser("cotahist", help="Importa arquivo COTAHIST (TXT/ZIP) local")
+    cotahist = sub.add_parser(
+        "cotahist", help="Importa arquivo COTAHIST (TXT/ZIP) local via pipeline"
+    )
     cotahist.add_argument("--arquivo", required=True, help="Caminho do arquivo COTAHIST")
-    cotahist.add_argument("--out", default="data/imports", help="Pasta de saída")
+    cotahist.add_argument("--out", default="storage", help="Pasta base do pipeline (storage)")
+
+    validar = sub.add_parser("validar", help="Valida SHA-256 de um manifesto")
+    validar.add_argument("--manifesto", required=True, help="Caminho do manifesto JSON")
+
+    status_cmd = sub.add_parser("status", help="Mostra status dos estágios do pipeline")
+    status_cmd.add_argument("--out", default="storage", help="Pasta base do pipeline")
+
+    exportar = sub.add_parser("exportar", help="Exporta CSV normalizado para outro formato")
+    exportar.add_argument("--formato", required=True, choices=["parquet"], help="Formato de saída")
+    exportar.add_argument("--origem", required=True, help="Arquivo CSV de origem")
+    exportar.add_argument("--destino", required=True, help="Pasta de destino")
 
     args = parser.parse_args()
     if args.comando == "sintetico":
-        inicio = date.fromisoformat(args.inicio)
-        fim = date.fromisoformat(args.fim)
-        manifesto = importar_candles_sinteticos(args.ticker, inicio, fim, Path(args.out))
-        print(
-            f"Importados {manifesto.registros} registros (sintético). Manifesto: {manifesto.arquivo}"
-        )
-    elif args.comando == "cotahist":
-        manifesto = importar_cotahist(Path(args.arquivo), Path(args.out))
-        print(
-            f"Importados {manifesto.registros} registros (COTAHIST). Manifesto: {manifesto.arquivo}"
-        )
+        return _cmd_sintetico(args)
+    if args.comando == "cotahist":
+        return _cmd_cotahist(args)
+    if args.comando == "validar":
+        return _cmd_validar(args)
+    if args.comando == "status":
+        return _cmd_status(args)
+    if args.comando == "exportar":
+        return _cmd_exportar(args)
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
