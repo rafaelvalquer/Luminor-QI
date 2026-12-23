@@ -1,0 +1,67 @@
+{
+  "gerado_em": "2026-12-23T14:17:33.864345",
+  "commit": "66b245bb9dd2",
+  "ativo": "SAPR4",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "breakout",
+      [],
+      [
+        "saida_tendencia",
+        "veto"
+      ],
+      [
+        "tendencia",
+        "volatilidade"
+      ],
+      [
+        [
+          "window",
+          20
+        ],
+        [
+          "z",
+          1.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.022062563274046543,
+    "treino_sharpe": 0.29748368744759857,
+    "teste_retorno": -0.0088760937554907,
+    "teste_sharpe": -1.202622417256275,
+    "teste_ops": 2.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "bollinger",
+      [
+        "adx"
+      ],
+      [
+        "confirma",
+        "veto"
+      ],
+      [
+        "tendencia",
+        "volatilidade"
+      ],
+      [
+        [
+          "n_std",
+          1.06664100556747
+        ],
+        [
+          "window",
+          66
+        ]
+      ]
+    ],
+    "treino_retorno": 0.015358925695818204,
+    "treino_sharpe": 0.8324909903440653,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0,
+    "n_avaliados": 80
+  }
+}

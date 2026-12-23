@@ -4,9 +4,9 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** V5 — Laboratório Quantitativo Operacional (implementado/testado); P18 Segurança e Governança implementada/testada; próxima: P19  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 493 testes)  
-**Última atualização:** 2026-12-23 (suíte: 493 testes passando)
+**Fase atual:** V5 — Laboratório Quantitativo Operacional (implementado/testado); campanha EXP-B concluída (20 ativos, 0 homologados); P18 Segurança e Governança implementada/testada; próxima: P19  
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 494 testes)  
+**Última atualização:** 2026-12-23 (suíte: 494 testes; EXP-B consolidada; comparações Optuna vs NSGA-II em 9 ativos)
 
 ## Progresso por Fase
 
@@ -52,6 +52,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 > **Pesquisa real V5:** `scripts/pesquisa_real.py` executa walk-forward + Optuna (limiares de momentum/reversão) sobre preços reais do Parquet, otimizando no treino, com teste final intocado, e registra no Knowledge Engine de forma idempotente. Resultado ITUB4/2018–2025: 27 janelas, sharpe de teste negativo e overfitting estimado alto → **resultados negativos preservados** (sem promoção). Teste: `test_research_optimizacao.py`.
 >
 > **Pesquisa evolutiva V5:** `core/research/evolucao.py` implementa algoritmo evolutivo (NSGA-II simplificado) com mutação, cruzamento, penalidade de complexidade, especialização por contexto (ativo/setor/regime), combinação de indicadores (ensemble) e split walk-forward intocado (teste final nunca alimenta a seleção). `scripts/orquestrador_pesquisa.py` executa o ciclo GERAR→TESTAR→OTIMIZAR→VALIDAR→CLASSIFICAR→REGISTRAR→EVOLUIR com checkpoint/retomada idempotente. Testes: `test_evolucao.py`, `test_orquestrador_pesquisa.py`.
+>
+> **Campanha EXP-B (2026-12-23, concluída):** 20 ativos validados, período 2019-2022, pop=8/gen=4, 787 candidatos avaliados no treino (327 válidos, 188 sem ops, 252 inválidos, 20 rejeitados), 40 homologações no teste final intocado, **0 homologados** — nenhuma estratégia com evidência estatística suficiente para promover (DSR, PBO, p-valores corrigidos Holm-Bonferroni). **Correção crítica:** `avaliar_teste_intocado` agora recebe `historico_candles` (treino) para aquecer indicadores de lookback no teste final — antes, sem warmup, estratégias com SMA(200)/RSI(14) não geravam sinais no teste final de 60 candles (retorno 0.0, 0 operações). Comparação Optuna vs NSGA-II (9 ativos, pop=16/gen=5, 80 trials, mesmo período): ambos os métodos falham em encontrar estratégias com evidência estatística suficiente; WEGE3 (Optuna) foi o único caso com retorno positivo no teste final (0.0138, Sharpe 1.56, apenas 2 operações — insuficiente para promover). Relatórios: `reports/research/exp-b/`, `reports/research/comparacao/`. Teste de regressão do warmup: `test_evolucao.py::test_teste_intocado_com_historico_candles_warmup`.
 >
 > **Frontend integrado com auth P18 (2026-12-23):** `apps/dashboard` agora implementa autenticação JWT: `src/contexts/AuthContext.tsx` (estado, login/logout, token em localStorage), interceptor de requisição no `src/services/api.ts` (Bearer), rota `/login` (`src/pages/Login.tsx`), rotas protegidas via `ProtectedRoute` (redirect para `/login` quando não autenticado) em `src/App.tsx`, e botão de logout no `Dashboard.tsx`. Validação: typecheck, lint e build Vite aprovados.
 
@@ -101,8 +103,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 493/493 (backend) — indicador de regressão, NÃO de cobertura %
-- Linhas de código Python: ~7.000 (backend) + ~1.200 (segurança P18)
+- Testes aprovados: 494/494 (backend) — indicador de regressão, NÃO de cobertura % (+1 teste de regressão para aquecimento de indicadores no teste final)
+- Linhas de código Python: ~7.100 (backend) + ~1.200 (segurança P18)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 1 de 72 (ITUB4 2018–2025, resultados negativos preservados — sem promoção)
 - Fases TESTADO/VALIDADO: P0–P18 (P7 consolidado em P4); V5 Laboratório Quantitativo Operacional TESTADO; P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P19 TESTADO

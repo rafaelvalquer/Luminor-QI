@@ -1,0 +1,60 @@
+{
+  "gerado_em": "2026-12-23T14:12:52.902012",
+  "commit": "66b245bb9dd2",
+  "ativo": "TAEE4",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "rsi",
+      [],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "n_std",
+          2.0
+        ],
+        [
+          "window",
+          20
+        ]
+      ]
+    ],
+    "treino_retorno": 0.03689715548761985,
+    "treino_sharpe": 0.6892449883441165,
+    "teste_retorno": -0.002655375874125898,
+    "teste_sharpe": -0.9762098615767035,
+    "teste_ops": 2.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "sma_cross",
+      [
+        "adx"
+      ],
+      [],
+      [
+        "tendencia_curta",
+        "volatilidade"
+      ],
+      [
+        [
+          "fast",
+          142
+        ],
+        [
+          "slow",
+          147
+        ]
+      ]
+    ],
+    "treino_retorno": 0.0408013586413587,
+    "treino_sharpe": 0.43242058879482753,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0,
+    "n_avaliados": 80
+  }
+}

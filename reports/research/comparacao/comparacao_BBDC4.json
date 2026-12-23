@@ -1,0 +1,57 @@
+{
+  "gerado_em": "2026-12-23T14:02:01.568897",
+  "commit": "66b245bb9dd2",
+  "ativo": "BBDC4",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "reversao_media",
+      [],
+      [],
+      [],
+      [
+        [
+          "n_std",
+          2.0
+        ],
+        [
+          "window",
+          20
+        ]
+      ]
+    ],
+    "treino_retorno": -0.07852621246759728,
+    "treino_sharpe": -0.7644082231169096,
+    "teste_retorno": -0.02240534917735748,
+    "teste_sharpe": -2.3840962483312134,
+    "teste_ops": 2.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "bollinger",
+      [
+        "rsi"
+      ],
+      [
+        "saida_tendencia"
+      ],
+      [],
+      [
+        [
+          "n_std",
+          2.4057128369415395
+        ],
+        [
+          "window",
+          162
+        ]
+      ]
+    ],
+    "treino_retorno": 0.03707165775401067,
+    "treino_sharpe": 0.45304679563581385,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0,
+    "n_avaliados": 80
+  }
+}
