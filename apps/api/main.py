@@ -3,9 +3,9 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from apps.api.routes import router
 from core.config import settings
 from core.logging import setup_logging
-from apps.api.routes import router
 
 setup_logging()
 

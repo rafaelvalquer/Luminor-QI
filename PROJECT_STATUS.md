@@ -4,9 +4,9 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** P17 — Frontend Completo (implementado/testado); próximas: P18  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 446 testes)
-**Última atualização:** 2026-12-23 (suíte: 446 testes passando)
+**Fase atual:** V5 — Laboratório Quantitativo Operacional (implementado/testado); próximas: P18  
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 473 testes)
+**Última atualização:** 2026-12-23 (suíte: 473 testes passando)
 
 ## Progresso por Fase
 
@@ -35,6 +35,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 ## Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), deduplicação por chave única (ticker,data,codbdi,especi) inter-lote, `atualizar_ano` preserva outros anos (substitui só o ano), escrita atômica (.tmp+replace), FATCO=lote (não escala), preços /100 (2 casas implícitas), SSL ativo, `data_referencia` para data futura. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
 | P16 | Aprendizado Contínuo | TESTADO | core/strategy_monitor (models, metrics, detection, health, decisions, runner); Knowledge Engine promoção corrigida; TradeLedger para atribuição de performance; 33 testes P16. Champion/challenger paralelo pendente. |
 | P17 | Frontend Completo | TESTADO | API FastAPI (/health, /api/*) + frontend React+TypeScript+Vite com 9 páginas, tipo TypeScript espelhando Pydantic, build Vite aprovado, lint aprovado, typecheck aprovado |
+| V5 | Laboratório Quantitativo Operacional | TESTADO | **NSGA-II completo** (Genoma estrutural, invalidacao de fitness, sort_nao_dominado, distancia_crowding, selecionar_nsga2, pesquisa_nsga2, fronteira Pareto). **Homologacao cientifica**: DSR (Deflated Sharpe), PBO via CSCV, correcao multiplos testes Holm. **Benchmark financeiro paralelo** (ProcessPoolExecutor + cache por-processo, BT/s, speedup, eficiencia). **Persistencia concorrente** (SQLite WAL, UNIQUE genoma, BEGIN IMMEDIATE + retry, checkpoints atomicos GERAR/TESTAR/OTIMIZAR/VALIDAR/CLASSIFICAR/REGISTRAR/EVOLUIR). **Orquestrador contínuo** (scripts/laboratorio_quant.py) integra ciclo completo + bateria multi-ativo B3 (ITUB4, BBAS3, PETR4, VALE3, WEGE3) com ranking e evidencia OOS (teste final intocado + B&H referencia). **13 testes novos** (test_lab_quant.py) + **14 testes evolucao** cobrindo semântica corrigida. Suíte: 473 testes passando. ruff/mypy limpos. |
 | P18 | Segurança e Governança | PENDENTE | Não iniciado |
 | P19 | Benchmark e Otimização | TESTADO | Benchmark com workers [1, 2, 4, 8, 16, 24, 32], paralelismo via ProcessPoolExecutor, cache de indicadores (evita recomputacao); testes: `test_benchmark.py` |
 
@@ -98,11 +99,11 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 436/436 (backend) — indicador de regressão, NÃO de cobertura %
+- Testes aprovados: 473/473 (backend) — indicador de regressão, NÃO de cobertura %
 - Linhas de código Python: ~7.000 (backend)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 1 de 72 (ITUB4 2018–2025, resultados negativos preservados — sem promoção)
-- Fases TESTADO/VALIDADO: P0–P17 (P7 consolidado em P4); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P18–P19 PENDENTE
+- Fases TESTADO/VALIDADO: P0–P17 (P7 consolidado em P4); V5 Laboratório Quantitativo Operacional TESTADO (NSGA-II completo, homologação DSR/PBO/Holm, benchmark paralelo, persistência concorrente, orquestrador contínuo, bateria multi-ativo ITUB4/BBAS3/PETR4/VALE3/WEGE3); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P18–P19 PENDENTE
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
@@ -112,7 +113,6 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Próximos Passos Imediatos
 
-1. Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário
-2. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado)
-3. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível (atualmente SQLite file-based via LUMINOR_DB_URL)
-4. Fase P18+ (Segurança e Governança, Benchmark e Otimização)
+1. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado)
+2. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível (atualmente SQLite file-based via LUMINOR_DB_URL)
+3. Fase P18+ (Segurança e Governança, Benchmark e Otimização)

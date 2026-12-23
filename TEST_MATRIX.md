@@ -43,6 +43,27 @@
 - [x] **Retomada do Replay Engine**: equivalência execução contínua vs interrompida/persistida/restaurada (decisões, candles, ordem)
 - [x] **Backtesting/Strategy Discovery**: Optuna integrado ao BacktestEngine oficial (lucro líquido com custos/slippage)
 
+### V5 — Laboratório Quantitativo Operacional (NSGA-II + Homologação + Persistência)
+- [x] Teste de loader OHLC real (parquet/CSV) com hash determinístico de dataset
+- [x] Teste de avaliacao padronizada via MotorExecucao (metricas liquidas, retornos diarios, reconciliacao)
+- [x] Teste de Genoma estrutural (familia, indicadores, regras, filtros, parametros)
+- [x] Teste de invalidacao de fitness apos mutacao/cruzamento/especializacao
+- [x] Teste de NSGA-II completo: sort_nao_dominado, distancia_crowding, selecionar_nsga2, pesquisa_nsga2
+- [x] Teste de fronteira de Pareto e dominancia multi-objetivo
+- [x] Teste de walk-forward sem look-ahead bias (separacao rigorosa treino/validacao/teste)
+- [x] Teste de teste final intocado (dados nunca vistos na evolucao)
+- [x] Teste de penalidade de complexidade estrutural real
+- [x] Teste de homologação científica: DSR (Deflated Sharpe Ratio)
+- [x] Teste de homologação científica: PBO via CSCV (Probabilidade de Backtest Overfitting)
+- [x] Teste de homologação científica: Correcao de multiplos testes (Holm)
+- [x] Teste de benchmark financeiro paralelo com cache por-processo (ProcessPoolExecutor)
+- [x] Teste de persistencia concorrente SQLite (WAL, UNIQUE, BEGIN IMMEDIATE + retry)
+- [x] Teste de checkpoints atomicos por etapa (GERAR, TESTAR, OTIMIZAR, VALIDAR, CLASSIFICAR, REGISTRAR, EVOLUIR)
+- [x] Teste de registro de candidatos negativos (rejeitados) auditaveis
+- [x] Teste de bateria multi-ativo B3 (ITUB4, BBAS3, PETR4, VALE3, WEGE3) com ranking e evidencia OOS
+- [x] Teste de referencia Buy & Hold no teste final intocado
+- [x] Teste de robustez: excecao em avaliacao nao derruba geracao (fitness = -inf)
+
 ### P2 — Historical Market Replay Engine
 - [x] Teste de relógio simulado
 - [x] Teste de controle de acesso temporal (bloqueio de dados futuros)

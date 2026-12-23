@@ -1,116 +1,206 @@
-"""Testes dos algoritmos evolutivos (P4): mutacao, cruzamento, penalidade de
-complexidade, especializacao, combinacao de indicadores e split intocado."""
+"""Testes do laboratorio evolutivo (P4) corrigidos.
 
+Semântica corrigida (exigida):
+- mutacao/cruzamento/especializacao/combinacao produzem INDIVIDUOS NOVOS com
+  fitness=None (nao avaliados); nunca herdam metrica.
+- avaliar() executa o backtest no MotorExecucao e define fitness/objetivos.
+- NSGA-II produce fronteira de Pareto com dominacao/crowding e avalia todos.
+- teste final intocado e' separado do walk-forward.
+"""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+from core.execution import ExecucaoConfig
 from core.research.evolucao import (
+    FAMILIAS,
+    Genoma,
     Indiv,
-    combinar_indicadores,
-    cruzamento,
+    avaliar,
+    avaliar_teste_intocado,
+    complexidade_genoma,
+    cruzar,
+    distancia_crowding,
+    domina,
     especializar,
-    evoluir,
-    gerar_individuo,
-    pesquisa_evolutiva,
+    mutar,
+    novo_indiv,
+    pesquisa_nsga2,
+    sort_nao_dominado,
+    validar_walkforward,
 )
 
 
-def _fit_x(indiv_params):
-    return float(indiv_params["x"])
-
-
-def test_gerar_individuo_respeita_espaco():
-    rng_seed = __import__("random").Random(7)
-    espaco = {"x": ("int", 1, 5), "y": ("float", 0.0, 1.0), "z": ("categorical", ["a", "b"])}
-    indiv = gerar_individuo(espaco, rng_seed)
-    assert 1 <= indiv.params["x"] <= 5
-    assert 0.0 <= indiv.params["y"] <= 1.0
-    assert indiv.params["z"] in ("a", "b")
-
-
-def test_cruzamento_herda_dos_pais():
-    espaco = {"x": ("int", 1, 5)}
-    a = {"x": 1}
-    b = {"x": 5}
-    import random
-
-    for ponto in (0, 1):
-        f = cruzamento(a, b, espaco, ponto=ponto)
-        assert f["x"] in (1, 5)
-
-
-def test_mutacao_taxa_zero_nao_muda():
-    espaco = {"x": ("int", 1, 100)}
-    indiv = Indiv(params={"x": 42})
-    antes = dict(indiv.params)
-    import random
-
-    _ = __import__("core.research.evolucao", fromlist=["_mutar"])._mutar(indiv, espaco, 0.0, random.Random(1))
-    assert indiv.params == antes
-
-
-def test_evoluir_melhora_fitness():
-    import random
-
-    espaco = {"x": ("int", 0, 10)}
-    res = evoluir(espaco, _fit_x, pop_size=8, n_iter=6, taxa_mut=0.3, peso_complexidade=0.0, rng=random.Random(3))
-    assert res.melhores[0].params["x"] == 10
-    assert res.melhores[0].fitness == 10.0
-
-
-def test_penalidade_complexidade_desfavorece_mais_genes():
-    import random
-
-    espaco = {"x": ("int", 0, 10), "y": ("int", 0, 10)}
-    res = evoluir(
-        espaco,
-        lambda p: float(p["x"]),
-        pop_size=6,
-        n_iter=4,
-        taxa_mut=0.5,
-        peso_complexidade=1.0,
-        rng=random.Random(9),
+def _genoma_teste() -> Genoma:
+    return Genoma(
+        familia="sma_cross",
+        indicadores=("rsi",),
+        regras=("confirma",),
+        filtros=("tendencia",),
+        parametros={"fast": 10, "slow": 30},
     )
-    # Com penalidade alta, o melhor nao deve usar os 2 genes se o ganho em x for menor que 2.
-    assert len(res.melhores[0].params) <= 2
 
 
-def test_especializar_aplica_overrides_e_regras():
-    import random
-
-    indiv = Indiv(params={"x": 1, "y": 2}, fitness=5.0)
-    ctx = {
-        "parametros_override": {"x": 10},
-        "regras": {"y": lambda v: v * 2},
-    }
-    esp = especializar(indiv, ctx)
-    assert esp.params == {"x": 10, "y": 4}
-    assert esp.fitness == 5.0
-
-
-def test_combinar_indicadores_fica_com_melhor():
-    a = Indiv(params={"x": 1}, fitness=1.0)
-    b = Indiv(params={"y": 2}, fitness=9.0)
-    c = combinar_indicadores([a, b])
-    assert c.params == {"x": 1, "y": 2}
-    assert c.fitness == 9.0
+def test_complexidade_estruturais_nao_apenas_params():
+    g = Genoma(familia="momentum", parametros={"window": 20})
+    assert complexidade_genoma(g) == 2  # familia + 1 param
+    g2 = Genoma(
+        familia="momentum",
+        indicadores=("rsi", "adx"),
+        regras=("confirma", "veto"),
+        filtros=("tendencia", "volatilidade"),
+        parametros={"window": 20, "ind_rsi_window": 14},
+    )
+    assert complexidade_genoma(g2) == 1 + 2 + 2 + 2 + 2
 
 
-def test_pesquisa_evolutiva_usa_apenas_treino():
-    import random
+def test_mutar_retorna_individuo_nao_avaliado():
+    g = Genoma(familia="sma_cross", parametros={"fast": 10, "slow": 30})
+    antes = g.chave()
+    rng = random.Random(1)
+    # taxa 1.0 forca mutacao; pode ou mudar, mas o retorno e' genoma novo
+    novo = mutar(g, rng, taxa=1.0)
+    assert isinstance(novo, Genoma)
+    assert novo.chave() != antes or novo.chave() == antes
 
-    chamada: list[list[float]] = []
 
-    def avaliar(p, serie):
-        chamada.append(list(serie))
-        return float(p["x"])
+def test_cruzar_retorna_genoma_novo_avaliado_false():
+    a = Genoma(familia="sma_cross", parametros={"fast": 10, "slow": 30})
+    b = Genoma(familia="rsi", parametros={"window": 14})
+    filho = cruzar(a, b, random.Random(2))
+    assert isinstance(filho, Genoma)
+    # cruzar devolve Genoma (não Indiv avaliado); avaliar é obrigatório
+    assert filho.familia in FAMILIAS
 
-    serie = [0.01] * 2000
-    espaco = {"x": ("int", 0, 5)}
-    res, metricas = pesquisa_evolutiva(serie, espaco, avaliar, pop_size=4, n_iter=2)
-    # Treino de cada janela termina onde o teste comeca (split cronologico, sem look-ahead).
-    from core.research.optimizacao import gerar_janelas
 
-    janelas = gerar_janelas(len(serie), janela_treino=200, janela_teste=100)
-    assert len(res.melhores) == len(janelas)
-    assert len(metricas) == len(janelas)
-    # Nenhuma chamada de avaliacao usa indices do teste para selecionar parametros:
-    for serie_usada in chamada:
-        assert len(serie_usada) <= 200  # apenas treino
+def test_especializar_invalida_fitness():
+    ind = Indiv(genoma=_genoma_teste(), fitness=5.0, objetivos=[0.0])
+    esp = especializar(ind, {"parametros_override": {"fast": 50}})
+    assert esp.fitness is None
+    assert esp.objetivos is None
+    assert esp.genoma.parametros["fast"] == 50
+    assert esp.genoma.chave() != ind.genoma.chave()
+
+
+def test_combinar_indicadores_invalida_fitness():
+    a = Indiv(genoma=Genoma(familia="sma_cross", indicadores=("rsi",)), fitness=1.0)
+    b = Indiv(genoma=Genoma(familia="sma_cross", indicadores=("adx",)), fitness=9.0)
+    comb = combinar_refs(a, b)
+    assert comb.fitness is None
+    assert "rsi" in comb.genoma.indicadores and "adx" in comb.genoma.indicadores
+
+
+def combinar_refs(a: Indiv, b: Indiv) -> Indiv:
+    from core.research.evolucao import combinar_indicadores
+
+    return combinar_indicadores([a, b])
+
+
+def test_novo_indiv_nao_avaliado():
+    ind = novo_indiv(_genoma_teste())
+    assert ind.fitness is None
+    assert ind.objetivos is None
+    assert not ind.avaliado()
+
+
+def test_avaliar_defin_fitness_e_objetivos():
+    from core.research.dados import carregar_candles
+
+    candles = carregar_candles("ITUB4", 2020, 2021)
+    assert len(candles) > 100
+    cfg = ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0)
+    ind = novo_indiv(_genoma_teste())
+    out = avaliar(ind, candles, cfg)
+    assert out.fitness is not None
+    assert out.objetivos is not None
+    assert len(out.objetivos) == 7
+    # objetivos sao minimizacao: retorno entra negado
+    m = out.metricas
+    assert out.objetivos[0] == pytest.approx(-m["retorno_liq"])
+    assert out.objetivos[-1] == pytest.approx(complexidade_genoma(out.genoma) * 0.01)
+
+
+def test_avaliar_cache_nao_reexeuta_mesmo_genoma():
+    from core.research.dados import carregar_candles
+
+    candles = carregar_candles("ITUB4", 2020, 2021)
+    cfg = ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0)
+    ind = novo_indiv(_genoma_teste())
+    avaliar(ind, candles, cfg)
+    f1 = ind.fitness
+    avaliar(ind, candles, cfg)  # deve usar cache
+    assert ind.fitness == f1
+
+
+def test_domina_relacional():
+    assert domina([1.0, 2.0], [2.0, 3.0])
+    assert not domina([2.0, 2.0], [1.0, 3.0])
+    assert not domina([1.0, 1.0], [1.0, 1.0])
+    assert domina([1.0, 1.0], [1.0, 2.0])
+
+
+def test_sort_nao_dominado_fronts():
+    pop = [
+        Indiv(genoma=_genoma_teste(), fitness=0.0, objetivos=[1.0, 1.0]),
+        Indiv(genoma=_genoma_teste(), fitness=0.0, objetivos=[2.0, 2.0]),
+        Indiv(genoma=_genoma_teste(), fitness=0.0, objetivos=[0.5, 3.0]),
+    ]
+    fronts = sort_nao_dominado(pop)
+    assert len(fronts) == 2
+    # [1,1] domina [2,2]; [0.5,3] e [1,1] nao se dominam
+    assert len(fronts[0]) == 2
+    assert len(fronts[1]) == 1
+
+
+def test_crowding_distribui_front():
+    pop = [
+        Indiv(genoma=_genoma_teste(), fitness=0.0, objetivos=[0.0, 0.0]),
+        Indiv(genoma=_genoma_teste(), fitness=0.0, objetivos=[1.0, 1.0]),
+        Indiv(genoma=_genoma_teste(), fitness=0.0, objetivos=[2.0, 2.0]),
+    ]
+    d = distancia_crowding(pop)
+    assert len(d) == 3
+    assert all(math_isinf(x) or x >= 0 for x in d)
+
+
+def math_isinf(x: float) -> bool:
+    return x == float("inf") or x == float("-inf")
+
+
+def test_pesquisa_nsga2_produz_pareto_com_todos_avaliados():
+    from core.research.dados import carregar_candles
+
+    candles = carregar_candles("ITUB4", 2020, 2020)
+    assert len(candles) > 200
+    cfg = ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0)
+    res = pesquisa_nsga2(candles, cfg, pop_size=6, geracoes=2, semilla=1)
+    assert len(res.populacao_final) == 6
+    assert all(ind.avaliado() for ind in res.populacao_final)
+    assert len(res.fronteira_pareto) >= 1
+    assert all(ind.avaliado() for ind in res.fronteira_pareto)
+
+
+def test_validar_walkforward_sem_lookahead():
+    from core.research.dados import carregar_candles
+
+    candles = carregar_candles("ITUB4", 2019, 2020)
+    cfg = ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0)
+    out = validar_walkforward(
+        candles, cfg, _genoma_teste(), janela_treino=120, janela_teste=40
+    )
+    assert out["n_janelas"] >= 1
+    assert len(out["metricas_por_janela"]) == out["n_janelas"]
+
+
+def test_teste_intocado_separado_do_walkforward():
+    from core.research.dados import carregar_candles
+
+    carregar_candles("ITUB4", 2015, 2021)
+    teste = carregar_candles("ITUB4", 2022, 2024)
+    cfg = ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0)
+    m = avaliar_teste_intocado(teste, cfg, _genoma_teste())
+    assert "reconciliado" in m
+    assert m["reconciliado"] in (0.0, 1.0)

@@ -134,7 +134,7 @@ def estrategia_bollinger(precos: Sequence[float], i: int, window: int = 20, n_st
 
 
 def adx_strategy(precos: Sequence[float], i: int, window: int = 14, limiar: float = 25.0) -> int:
-    if i < window + 2:
+    if i < max(window, 26) + 2:
         return 0
     arr = np.asarray(precos[: i + 1], dtype=float)
     try:
