@@ -32,29 +32,6 @@ from core.strategies.strategies import ESTRATEGIAS
 _CACHE_AVALIACAO: dict[tuple[Any, ...], dict[str, Any]] = {}
 
 
-def validar_genoma(g: Genoma) -> Genoma:
-    if g.familia not in ESTRATEGIAS:
-        g.familia = "momentum"
-    g.indicadores = tuple(x for x in g.indicadores if x in INDICADORES)
-    g.regras = tuple(x for x in g.regras if x in REGRAS)
-    g.filtros = tuple(x for x in g.filtros if x in FILTROS)
-    params = {}
-    for k, v in (g.parametros or {}).items():
-        if isinstance(v, bool):
-            params[k] = v
-            continue
-        if isinstance(v, (int, float)):
-            try:
-                if not math.isfinite(float(v)):
-                    continue
-            except (TypeError, ValueError):
-                continue
-            params[k] = v
-        else:
-            params[k] = v
-    g.parametros = params
-    return g
-
 # ---------------------------------------------------------------------------
 # Genes estruturais
 # ---------------------------------------------------------------------------
@@ -91,6 +68,117 @@ _FILTRO_PADRAO: dict[str, dict[str, Any]] = {
     "volatilidade": {"vol_max": 0.05},
     "tendencia_curta": {"sma_curta": 50},
 }
+
+# Limites por parametro (inclusive). Chaves desconhecidas sao ignoradas na
+# validacao estrutural, mas permanecem no genoma para indicadores com prefixo
+# ind_<tipo>_<campo>, validados pelo tipo do indicador.
+_FAIXAS_PARAM: dict[str, tuple[float, float]] = {
+    "fast": (2.0, 200.0),
+    "slow": (2.0, 200.0),
+    "window": (2.0, 200.0),
+    "sinal": (1.0, 50.0),
+    "atr_mult": (0.5, 3.0),
+    "n_std": (0.5, 3.0),
+    "z": (0.1, 3.0),
+    "limiar": (1.0, 100.0),
+    "sobrelustro": (50.0, 100.0),
+    "subvendido": (0.0, 50.0),
+    "vol_max": (0.001, 1.0),
+    "sma_tendencia": (10.0, 500.0),
+    "sma_curta": (2.0, 300.0),
+}
+
+_RELACOES_FAMILIA: dict[str, tuple[tuple[str, str, Callable[[float, float], bool]], ...]] = {
+    "sma_cross": (("fast", "slow", lambda f, s: f < s),),
+    "ema_cross": (("fast", "slow", lambda f, s: f < s),),
+    "macd": (("fast", "slow", lambda f, s: f < s),),
+    "rsi": (
+        ("sobrelustro", "subvendido", lambda hi, lo: hi > lo),
+    ),
+    "reversao_media": (("z", "z", lambda z, _w: z > 0),),
+}
+
+
+def _validar_parametros_familia(g: Genoma) -> None:
+    """Aplica limites e relacoes internas dos parametros da familia.
+
+    Modifica g.parametros in place. Operacoes idempotentes e deterministicas.
+    """
+    p = g.parametros
+    familia = g.familia
+
+    # Parametros da familia: limites por chave.
+    for chave, (lo, hi) in _FAIXAS_PARAM.items():
+        if chave in p:
+            try:
+                v = float(p[chave])
+            except (TypeError, ValueError):
+                p.pop(chave, None)
+                continue
+            if not math.isfinite(v):
+                p.pop(chave, None)
+                continue
+            p[chave] = float(min(max(v, lo), hi))
+
+    # Relacoes internas (fast < slow, sobrelustro > subvendido, z > 0).
+    for chave_a, chave_b, fn in _RELACOES_FAMILIA.get(familia, ()):
+        if chave_a not in p or chave_b not in p:
+            continue
+        try:
+            a = float(p[chave_a])
+            b = float(p[chave_b])
+        except (TypeError, ValueError):
+            continue
+        if not fn(a, b):
+            # Correcao deterministica: reposta o parametro violado para o
+            # limite valido mais proximo, sem inventar sinais.
+            if chave_a == "sobrelustro" and chave_b == "subvendido":
+                p["subvendido"] = max(0.0, min(float(p["subvendido"]), float(p["sobrelustro"]) - 1.0))
+            elif chave_a == "z":
+                p["z"] = max(_FAIXAS_PARAM["z"][0], min(float(p["z"]), _FAIXAS_PARAM["z"][1]))
+            else:
+                p[chave_a] = max(_FAIXAS_PARAM[chave_a][0], min(float(p[chave_a]), _FAIXAS_PARAM[chave_a][1] - 1.0))
+                p[chave_b] = max(_FAIXAS_PARAM[chave_b][0], min(float(p[chave_b]), _FAIXAS_PARAM[chave_b][1]))
+
+    # Combinada: modo valido.
+    if familia == "combinada":
+        modo = p.get("modo")
+        if modo not in ("sma+rsi", "sma", "rsi"):
+            p["modo"] = "sma+rsi"
+
+    # Garanta fast/slow quando a familia os exige e faltarem.
+    if familia in ("sma_cross", "ema_cross", "macd"):
+        p.setdefault("fast", 12 if familia != "sma_cross" else 10)
+        p.setdefault("slow", 26 if familia != "sma_cross" else 30)
+        if familia == "macd":
+            p.setdefault("sinal", 9)
+        if not (float(p["fast"]) < float(p["slow"])):
+            p["fast"], p["slow"] = max(2, int(float(p["slow"])) - 1, 2), int(float(p["slow"]))
+
+
+def validar_genoma(g: Genoma) -> Genoma:
+    if g.familia not in ESTRATEGIAS:
+        g.familia = "momentum"
+    g.indicadores = tuple(x for x in g.indicadores if x in INDICADORES)
+    g.regras = tuple(x for x in g.regras if x in REGRAS)
+    g.filtros = tuple(x for x in g.filtros if x in FILTROS)
+    params: dict[str, Any] = {}
+    for k, v in (g.parametros or {}).items():
+        if isinstance(v, bool):
+            params[k] = v
+            continue
+        if isinstance(v, (int, float)):
+            try:
+                if not math.isfinite(float(v)):
+                    continue
+            except (TypeError, ValueError):
+                continue
+            params[k] = v
+        else:
+            params[k] = v
+    g.parametros = params
+    _validar_parametros_familia(g)
+    return g
 
 
 @dataclass
@@ -465,23 +553,65 @@ def mutar(g: Genoma, rng: random.Random, taxa: float = 0.2) -> Genoma:
             nova.filtros = tuple(x for x in nova.filtros if x != k)
         else:
             nova.filtros = tuple(sorted(nova.filtros + (k,)))
+def mutar(g: Genoma, rng: random.Random, taxa: float = 0.2) -> Genoma:
+    """Mutacao por gene estrutural/parametro. Retorna GENE NOVO (fitness invalido)."""
+    nova = g.copiar()
     if rng.random() < taxa:
-        k = rng.choice(list(nova.parametros.keys()) or ["window"])
-        if k in ("window", "fast", "slow"):
-            lo, hi = 2, 200
-            nova.parametros[k] = rng.randint(lo, hi)
-        elif k.endswith("_mult") or k.endswith("_std"):
-            lo, hi = 0.5, 3.0
-            nova.parametros[k] = round(rng.uniform(lo, hi), 4)
+        nova.familia = rng.choice(FAMILIAS)
+        # Sincroniza parametros com a nova familia para evitar mistura
+        # incompativel (ex.: fast/slow em estrategia rsi).
+        nova.parametros = dict(_PARAMS_PADRAO.get(nova.familia, {}))
+    if rng.random() < taxa:
+        k = rng.choice(INDICADORES)
+        if k in nova.indicadores:
+            nova.indicadores = tuple(x for x in nova.indicadores if x != k)
         else:
-            nova.parametros[k] = round(rng.uniform(-0.5, 1.5), 6)
+            nova.indicadores = tuple(sorted(nova.indicadores + (k,)))
+    if rng.random() < taxa:
+        k = rng.choice(REGRAS)
+        if k in nova.regras:
+            nova.regras = tuple(x for x in nova.regras if x != k)
+        else:
+            nova.regras = tuple(sorted(nova.regras + (k,)))
+    if rng.random() < taxa:
+        k = rng.choice(FILTROS)
+        if k in nova.filtros:
+            nova.filtros = tuple(x for x in nova.filtros if x != k)
+        else:
+            nova.filtros = tuple(sorted(nova.filtros + (k,)))
+    if rng.random() < taxa:
+        # Escolhe entre as chaves da propria familia (compatibilidade).
+        chaves = list(nova.parametros.keys()) or ["window"]
+        k = rng.choice(chaves)
+        lo, hi = _FAIXAS_PARAM.get(k, (0.0, 1.0))
+        if k in ("window", "fast", "slow", "sinal", "limiar", "sma_tendencia", "sma_curta"):
+            nova.parametros[k] = rng.randint(int(lo), int(hi))
+        elif k.endswith("_mult") or k.endswith("_std"):
+            nova.parametros[k] = round(rng.uniform(float(lo), float(hi)), 4)
+        else:
+            nova.parametros[k] = round(rng.uniform(float(lo), float(hi)), 6)
     return validar_genoma(nova)  # fitness de quem chamar deve ser None
 
 
 def cruzar(a: Genoma, b: Genoma, rng: random.Random) -> Genoma:
     """Cruzamento por genes (uniforme estrutural + parametros). Retorna GENE NOVO."""
+def cruzar(a: Genoma, b: Genoma, rng: random.Random) -> Genoma:
+    """Cruzamento por genes (uniforme estrutural + parametros). Retorna GENE NOVO."""
+    familia_filho = rng.choice([a.familia, b.familia])
+    # Herda apenas parametros compativeis com a familia escolhida.
+    defaults = _PARAMS_PADRAO.get(familia_filho, {})
+    params_filho = dict(defaults)
+    fonte = a if familia_filho == a.familia else b
+    for k, v in fonte.parametros.items():
+        if k in defaults or k.startswith("ind_"):
+            params_filho[k] = v
+    # Mista chaves comuns com o outro genitor (somente validas na familia).
+    outro = b if familia_filho == a.familia else a
+    for k in outro.parametros:
+        if k in params_filho and rng.random() < 0.5:
+            params_filho[k] = outro.parametros[k]
     filho = Genoma(
-        familia=rng.choice([a.familia, b.familia]),
+        familia=familia_filho,
         indicadores=tuple(x for x in dict.fromkeys(
             list(a.indicadores) + list(b.indicadores)
         ) if rng.random() < 0.5),
@@ -489,12 +619,8 @@ def cruzar(a: Genoma, b: Genoma, rng: random.Random) -> Genoma:
                     if rng.random() < 0.5),
         filtros=tuple(x for x in dict.fromkeys(list(a.filtros) + list(b.filtros))
                     if rng.random() < 0.5),
-        parametros=dict(a.parametros),
+        parametros=params_filho,
     )
-    for k in b.parametros:
-        if rng.random() < 0.5:
-            filho.parametros[k] = b.parametros[k]
-    # garante tipos validos
     if filho.familia not in ESTRATEGIAS:
         filho.familia = "momentum"
     return validar_genoma(filho)

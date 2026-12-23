@@ -1,0 +1,582 @@
+{
+  "gerado_em": "2026-12-23T08:43:33.004894",
+  "commit": "855090e7dfa6",
+  "resultados": [
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "sma_cross",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            20
+          ],
+          [
+            "slow",
+            50
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.003973574421146209,
+        "sharpe": 0.015312243933242988,
+        "n_operacoes": 22.0,
+        "mdd": 0.03227182008667836,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.0,
+        "sharpe": 0.0,
+        "n_operacoes": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0
+      },
+      "estrategia": "sma_cross"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "sma_cross",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            50
+          ],
+          [
+            "slow",
+            200
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.03892341342643135,
+        "sharpe": -0.48974707905719767,
+        "n_operacoes": 10.0,
+        "mdd": 0.05250623133146692,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.0,
+        "sharpe": 0.0,
+        "n_operacoes": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0
+      },
+      "estrategia": "sma_cross_longo"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "ema_cross",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            12
+          ],
+          [
+            "slow",
+            26
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": 0.008681340383746461,
+        "sharpe": 0.1798341603113738,
+        "n_operacoes": 36.0,
+        "mdd": 0.027854619714618396,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.0,
+        "sharpe": 0.0,
+        "n_operacoes": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0
+      },
+      "estrategia": "ema_cross"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "rsi",
+        [],
+        [],
+        [],
+        [
+          [
+            "sobrelustro",
+            70.0
+          ],
+          [
+            "subvendido",
+            30.0
+          ],
+          [
+            "window",
+            14
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.0320935986875458,
+        "sharpe": -0.34931146949297,
+        "n_operacoes": 18.0,
+        "mdd": 0.06665251342791872,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.006647155696086204,
+        "sharpe": -1.3853597725592761,
+        "n_operacoes": 2.0,
+        "mdd": 0.01405179656563903,
+        "reconciliado": 1.0
+      },
+      "estrategia": "rsi"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "momentum",
+        [],
+        [],
+        [],
+        [
+          [
+            "window",
+            20
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.058945387154600404,
+        "sharpe": -0.6879685306372336,
+        "n_operacoes": 100.0,
+        "mdd": 0.07454999932662049,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.010321824402944602,
+        "sharpe": -3.7703120999371826,
+        "n_operacoes": 2.0,
+        "mdd": 0.01032182440294465,
+        "reconciliado": 1.0
+      },
+      "estrategia": "momentum"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "bollinger",
+        [],
+        [],
+        [],
+        [
+          [
+            "n_std",
+            2.0
+          ],
+          [
+            "window",
+            20
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.03655322368748826,
+        "sharpe": -0.49392295954199933,
+        "n_operacoes": 36.0,
+        "mdd": 0.058001274481698964,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.008969527442254654,
+        "sharpe": -1.828083230178389,
+        "n_operacoes": 2.0,
+        "mdd": 0.014013975054770646,
+        "reconciliado": 1.0
+      },
+      "estrategia": "bollinger"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "macd",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            12
+          ],
+          [
+            "sinal",
+            9
+          ],
+          [
+            "slow",
+            26
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.027471434163992448,
+        "sharpe": -0.2873799849106186,
+        "n_operacoes": 66.0,
+        "mdd": 0.061627659344040554,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.0065036435492538125,
+        "sharpe": -2.1860611487792494,
+        "n_operacoes": 4.0,
+        "mdd": 0.010151344532764546,
+        "reconciliado": 1.0
+      },
+      "estrategia": "macd"
+    },
+    {
+      "ativo": "ITUB4",
+      "genoma": [
+        "momentum",
+        [],
+        [],
+        [],
+        [
+          [
+            "window",
+            1
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.2912894355480874,
+        "sharpe": -3.6325103849738394,
+        "n_operacoes": 488.0,
+        "mdd": 0.29497951862002886,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.010141600008739537,
+        "sharpe": -1.9842702327532684,
+        "n_operacoes": 22.0,
+        "mdd": 0.018391069725007186,
+        "reconciliado": 1.0
+      },
+      "estrategia": "buy_hold"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "sma_cross",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            20
+          ],
+          [
+            "slow",
+            50
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.02772045848357374,
+        "sharpe": -0.31241490356056273,
+        "n_operacoes": 24.0,
+        "mdd": 0.042234131630972345,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.0,
+        "sharpe": 0.0,
+        "n_operacoes": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0
+      },
+      "estrategia": "sma_cross"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "sma_cross",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            50
+          ],
+          [
+            "slow",
+            200
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.04263974909601431,
+        "sharpe": -0.5273356299723992,
+        "n_operacoes": 8.0,
+        "mdd": 0.06503336268465493,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.0,
+        "sharpe": 0.0,
+        "n_operacoes": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0
+      },
+      "estrategia": "sma_cross_longo"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "ema_cross",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            12
+          ],
+          [
+            "slow",
+            26
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.03154997262997028,
+        "sharpe": -0.37348403981312533,
+        "n_operacoes": 36.0,
+        "mdd": 0.04958211440247074,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.0,
+        "sharpe": 0.0,
+        "n_operacoes": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0
+      },
+      "estrategia": "ema_cross"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "rsi",
+        [],
+        [],
+        [],
+        [
+          [
+            "sobrelustro",
+            70.0
+          ],
+          [
+            "subvendido",
+            30.0
+          ],
+          [
+            "window",
+            14
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.02599172258699256,
+        "sharpe": -0.2717176001122667,
+        "n_operacoes": 18.0,
+        "mdd": 0.060686441131006144,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.0033256555944055632,
+        "sharpe": -0.4803366317590213,
+        "n_operacoes": 2.0,
+        "mdd": 0.014964077221622674,
+        "reconciliado": 1.0
+      },
+      "estrategia": "rsi"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "momentum",
+        [],
+        [],
+        [],
+        [
+          [
+            "window",
+            20
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.05366736424205898,
+        "sharpe": -0.5739600077461751,
+        "n_operacoes": 88.0,
+        "mdd": 0.07221367897950642,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.0029754615523562844,
+        "sharpe": -1.7264149319461084,
+        "n_operacoes": 2.0,
+        "mdd": 0.004017615594737348,
+        "reconciliado": 1.0
+      },
+      "estrategia": "momentum"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "bollinger",
+        [],
+        [],
+        [],
+        [
+          [
+            "n_std",
+            2.0
+          ],
+          [
+            "window",
+            20
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.050138464711970365,
+        "sharpe": -0.5736105462473782,
+        "n_operacoes": 30.0,
+        "mdd": 0.06249201665373978,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": 0.012043236004420477,
+        "sharpe": 4.930784599468134,
+        "n_operacoes": 2.0,
+        "mdd": 0.0006999000999000854,
+        "reconciliado": 1.0
+      },
+      "estrategia": "bollinger"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "macd",
+        [],
+        [],
+        [],
+        [
+          [
+            "fast",
+            12
+          ],
+          [
+            "sinal",
+            9
+          ],
+          [
+            "slow",
+            26
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.016865388515131308,
+        "sharpe": -0.1644139260147948,
+        "n_operacoes": 64.0,
+        "mdd": 0.044665765124547334,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.013479254364069604,
+        "sharpe": -2.967084678394608,
+        "n_operacoes": 4.0,
+        "mdd": 0.016386900777468686,
+        "reconciliado": 1.0
+      },
+      "estrategia": "macd"
+    },
+    {
+      "ativo": "BBAS3",
+      "genoma": [
+        "momentum",
+        [],
+        [],
+        [],
+        [
+          [
+            "window",
+            1
+          ]
+        ]
+      ],
+      "n_treino": 934,
+      "n_teste": 60,
+      "treino": {
+        "retorno_liq": -0.27249386843699686,
+        "sharpe": -3.3518710604232322,
+        "n_operacoes": 470.0,
+        "mdd": 0.27126895512856253,
+        "reconciliado": 1.0
+      },
+      "teste": {
+        "retorno_liq": -0.027439310417358476,
+        "sharpe": -3.4907743308113677,
+        "n_operacoes": 28.0,
+        "mdd": 0.03128488255248507,
+        "reconciliado": 1.0
+      },
+      "estrategia": "buy_hold"
+    }
+  ]
+}

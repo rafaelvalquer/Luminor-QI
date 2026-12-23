@@ -40,21 +40,26 @@
 | EXP-C | 50 | 128 | 100 | ~1.286.400 | PENDENTE |
 | EXP-D | 100 | 256 | 200 | ~10.265.600 | PENDENTE |
 
-## Campanha EXP-A — CONCLUIDA (parcial)
+## Campanha EXP-A — CONCLUIDA
 
 - Universo: ITUB4, BBAS3, PETR4, VALE3, WEGE3
 - Periodos: 2019_2022 (994 c/ativo) e 2010_2014 (1238 c/ativo)
 - Parametros: pop=32, geracoes=20, janela_final=60, seed=42, max_workers=4
 - Motor: core.execution.MotorExecucao (versao 5.1.0)
-- Resultados: 16 experimentos, 1636 candidatos, 12 homologacoes, 6 resultados finais
+- Resultados: 25 experimentos, 2236 candidatos (630 validos, 103 sem_ops, 1492 invalidos, 11 rejeitados), 22 homologacoes, 11 resultados finais
 - Relatorios: reports/research/exp-a/ (relatorio_exp_a.md, resultados_exp_a.csv, resultados_exp_a.json)
 - Banco: data/lab_exp_a.db (SQLite)
 - Concluido em: 2026-12-23
 - Nenhum candidato homologado (resultados cientificos validos, sem promocao sem evidencia)
+- Correcoes aplicadas: metricas reais recuperadas, estados separados, genomas validados, p-valores associados, PBO no treino, teste adversarial corrigido, bateria de referencias executada
 
-### Periodos economicos planejados (nao executados — dados insuficientes para pelo menos um ativo)
-- 2008_2009, 2015_2016, 2020, 2021_2022, 2023_2024, 2025_2026 (< 500 candles para pelo menos um dos 5 ativos)
-- Para periodos curtos, considerar reduzir janela_final ou usar janelas menores
+## Campanha EXP-B — EM EXECUCAO
+
+- Universo: 20 ativos
+- Parametros: pop=64, geracoes=50, paciencia=8, max_workers=4, historico desde 2000
+- Periodos iniciais: 2019_2022
+- Lote 1 (ITUB4, BBAS3, PETR4, VALE3, WEGE3) em execucao (PID 49900)
+- Relatorios: reports/research/exp-b/
 
 ## Proximas acoes
 

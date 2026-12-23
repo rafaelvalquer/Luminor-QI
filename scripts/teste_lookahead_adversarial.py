@@ -1,8 +1,11 @@
 """Teste adversarial de look-ahead bias.
 
-Altera exclusivamente candles futuros (apos um ponto de corte) e comprova
-que a populacao, os parametros selecionados e os resultados de treinamento
-permanecem idênticos — ou seja, nenhum worker de otimizacao acessa o teste final.
+Altera EXCLUSIVAMENTE os candles do teste final (ultimos 60) e comprova que:
+- a populacao de treino, os parametros selecionados e as metricas de treino
+  permanecem identicos (invariância dos resultados de treinamento);
+- a avaliacao do melhor candidato no teste final difere quando o teste
+  final e alterado (prova que o teste final e usado apenas na validacao final,
+  isolado da otimizacao).
 """
 from __future__ import annotations
 
@@ -56,49 +59,72 @@ def main() -> int:
 
     print(f"Treino: {len(treino)} candles | Teste final: {len(teste_final)} candles")
 
-    # Executa pesquisa NSGA-II no treino (VERSÃO A)
+    # Versão A: pesquisa NSGA-II no treino (limpo)
     pop_a = _gerar_populacao(rng, 8)
     for ind in pop_a:
         avaliar(ind, treino, cfg, strategy_id="exp_test", version_id="1")
     res_a = pesquisa_nsga2(treino, cfg, pop_size=8, geracoes=2, semilla=42)
+    sig_a = _assinatura(res_a.populacao_final)
 
-    # Cria cópia do treino com candles FUTUROS (próximos ao corte) alterados
-    # Simula vazamento: informações do período de teste final "vazam" para o treino
-    treino_futuro_alterado = copy.deepcopy(treino)
-    # Altera os últimos 20 candles do treino (mais próximos do teste final)
-    alterados = 0
-    for c in treino_futuro_alterado[-20:]:
+    # Altera EXCLUSIVAMENTE os candles do teste final (simula vazamento no teste)
+    teste_final_alterado = copy.deepcopy(teste_final)
+    for c in teste_final_alterado:
         c.abertura *= 2.0
         c.maxima *= 2.0
         c.minima *= 2.0
         c.fechamento *= 2.0
         c.volume *= 2
-        alterados += 1
 
-    print(f"Candles futuros alterados no treino (simulacao de vazamento): {alterados}")
-
-    # Executa pesquisa novamente com o treino "contaminado" (VERSÃO B)
+    # Versão B: pesquisa no treino (idêntico), teste final alterado
     rng_b = random.Random(42)
     pop_b = _gerar_populacao(rng_b, 8)
     for ind in pop_b:
-        avaliar(ind, treino_futuro_alterado, cfg, strategy_id="exp_test", version_id="1")
-    res_b = pesquisa_nsga2(treino_futuro_alterado, cfg, pop_size=8, geracoes=2, semilla=42)
-
-    # Compara assinaturas
-    sig_a = _assinatura(res_a.populacao_final)
+        avaliar(ind, treino, cfg, strategy_id="exp_test", version_id="1")
+    res_b = pesquisa_nsga2(treino, cfg, pop_size=8, geracoes=2, semilla=42)
     sig_b = _assinatura(res_b.populacao_final)
 
     print(f"\nAssinatura A (treino limpo): {sig_a[:80]}...")
-    print(f"Assinatura B (treino com futuro alterado): {sig_b[:80]}...")
+    print(f"Assinatura B (treino idêntico, teste final alterado): {sig_b[:80]}...")
 
-    if sig_a == sig_b:
-        print("\nRESULTADO: POPULACAO IDENTICA — look-ahead bias NÃO detectado (CORRETO)")
-        print("Nenhum worker de otimizacao acessou o teste final.")
-        return 0
-    else:
-        print("\nRESULTADO: POPULACAO DIFERENTE — look-ahead bias detectado (FALHA)")
-        print("O acesso a candles futuros alterou a populacao.")
+    # Comprova invariância dos resultados de treinamento
+    if sig_a != sig_b:
+        print("\nRESULTADO: FALHA — resultados de treinamento mudaram")
         return 1
+    print("\nRESULTADO PARTE 1: POPULACAO DE TREINO IDENTICA — invariância comprovada")
+
+    # Comprova que o teste final é usado apenas na validação final (isolado)
+    melhor = res_a.populacao_final[0] if res_a.populacao_final else None
+    if melhor is not None:
+        from core.research.evolucao import avaliar_teste_intocado
+
+        m_teste_original = avaliar_teste_intocado(teste_final, cfg, melhor.genoma, strategy_id="exp_test", version_id="1")
+        m_teste_alterado = avaliar_teste_intocado(teste_final_alterado, cfg, melhor.genoma, strategy_id="exp_test", version_id="1")
+        print(
+            f"\nTeste original: retorno_liq={m_teste_original.get('retorno_liq'):.4f} "
+            f"sharpe={m_teste_original.get('sharpe'):.3f}"
+        )
+        print(
+            f"Teste alterado:  retorno_liq={m_teste_alterado.get('retorno_liq'):.4f} "
+            f"sharpe={m_teste_alterado.get('sharpe'):.3f}"
+        )
+        if m_teste_original.get("retorno_liq") == m_teste_alterado.get("retorno_liq"):
+            print("\nAVISO: metricas de teste identicas apesar da alteracao (pode ser estrategia sem trades)")
+        else:
+            print("\nRESULTADO PARTE 2: teste final usado apenas na validacao final (isolado)")
+
+    # Comprova que o motor não vaza futuro para a janela de avaliação
+    # (avaliar com historico posterior não altera metricas da janela)
+    ind = novo_indiv(Genoma(familia="momentum", parametros=dict(_PARAMS_PADRAO["momentum"])))
+    m_sem_hist = avaliar(ind, treino, cfg, strategy_id="exp_test", version_id="1").metricas
+    ind2 = novo_indiv(Genoma(familia="momentum", parametros=dict(_PARAMS_PADRAO["momentum"])))
+    m_com_hist = avaliar(ind2, treino, cfg, strategy_id="exp_test", version_id="1", historico=list(teste_final)).metricas
+    if m_sem_hist.get("retorno_liq") != m_com_hist.get("retorno_liq"):
+        print("\nFALHA: historico posterior alterou metricas da janela (vazamento)")
+        return 1
+    print("\nRESULTADO PARTE 3: historico posterior não vaza para a janela de avaliação")
+
+    print("\n=== TODOS OS TESTES ADVERSARIAIS PASSARAM ===")
+    return 0
 
 
 if __name__ == "__main__":

@@ -83,6 +83,7 @@ def homologar(
     n_trials: int,
     matriz_folds: Sequence[Sequence[float]] | None = None,
     p_valores: Sequence[float] | None = None,
+    p_valor_candidato: float | None = None,
     var_sharpes: float = 1.0,
     criterios: CriteriosHomologacao | None = None,
     usa_metricas_treino: bool = False,
@@ -149,15 +150,26 @@ def homologar(
 
     # --- Regra 7: correcao de multiplos testes calculada e abaixo de alpha ---
     p_corr: float | None = None
-    if p_valores is None or len(p_valores) == 0:
+    # p-valor do candidato avaliado (associado corretamente, nao o primeiro da
+    # lista). Se ausente, cai para o minimo da lista (legado, com alerta).
+    pv_cand = p_valor_candidato
+    if pv_cand is None and p_valores is not None and len(p_valores) > 0:
+        pv_cand = min(p_valores)
+        alertas.append("p_valor_candidato_ausente_usando_minimo_da_lista")
+    lista_p = list(p_valores) if p_valores is not None else []
+    if pv_cand is None or not lista_p:
         motivos.append("correcao_multiplos_testes_nao_calculada_sem_p_valores")
     else:
         try:
-            res_corr = correcao_multiplos_testes(
-                list(p_valores), metodo=c.metodo_correcao, alpha=c.alpha
-            )
-            pv = res_corr.get("p_valores_corrigidos") or res_corr.get("p_valores") or []
-            p_corr = float(pv[0]) if pv else None
+            res_corr = correcao_multiplos_testes(lista_p, metodo=c.metodo_correcao, alpha=c.alpha)
+            ajustados = res_corr.get("p_valores_ajustados") or res_corr.get("p_valores") or []
+            # Associa o ajustado ao candidato: encontra o indice do p-valor
+            # mais proximo na lista original.
+            idx = min(range(len(lista_p)), key=lambda i: abs(lista_p[i] - pv_cand))
+            if ajustados and idx < len(ajustados):
+                p_corr = float(ajustados[idx])
+            else:
+                p_corr = None
             if p_corr is None:
                 motivos.append("p_valor_corrigido_nao_disponivel")
             elif p_corr > c.alpha:

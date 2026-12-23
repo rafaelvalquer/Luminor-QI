@@ -203,6 +203,8 @@ def executar_ativo(
     ano_ini: int = _ANOINI,
     ano_fim: int = _ANOFIN,
     janela_final: int = _JANELA_FINAL,
+    historico_inicio: int | None = None,
+    paciencia: int = _CONVERGENCIA_PACIENCIA,
 ) -> dict[str, Any]:
     """Executa bateria completa de um ativo com todos os requisitos V5.
 
@@ -223,7 +225,7 @@ def executar_ativo(
     t_inicio = time.perf_counter()
 
     # --- 1. Dados reais e separacao treino / teste final intocado ---
-    candles = carregar_candles(ativo, ano_ini, ano_fim)
+    candles = carregar_candles(ativo, historico_inicio or ano_ini, ano_fim)
     if len(candles) < 500:
         raise RuntimeError(f"{ativo}: dados insuficientes ({len(candles)} candles)")
 
@@ -374,8 +376,19 @@ def executar_ativo(
             ind.fitness = r.get("fitness")
             # Persiste candidato (todos, incluindo rejeitados)
             aprovado_treino = bool(
-                m.get("reconciliado", 0.0) == 1.0 and m.get("n_trades", 0.0) > 0
+                m.get("reconciliado", 0.0) == 1.0 and m.get("n_operacoes", 0.0) > 0
             )
+            if not aprovado_treino:
+                if m.get("erro"):
+                    motivos_rej = "invalido_excecao_avaliacao"
+                elif m.get("reconciliado", 0.0) < 0.5:
+                    motivos_rej = "invalido_reconciliacao"
+                elif m.get("n_operacoes", 0.0) <= 0:
+                    motivos_rej = "sem_operacoes_no_treino"
+                else:
+                    motivos_rej = "falhou_filtros_treino"
+            else:
+                motivos_rej = None
             db.salvar_candidato(
                 exp_id,
                 None,
@@ -384,7 +397,7 @@ def executar_ativo(
                 fitness=ind.fitness,
                 objetivos=ind.objetivos,
                 aprovado=aprovado_treino,
-                motivos_rejeicao=None if aprovado_treino else "falhou_filtros_treino",
+                motivos_rejeicao=motivos_rej,
             )
             # Coleta para matriz PBO
             todos_candidatos.append({
@@ -407,7 +420,7 @@ def executar_ativo(
             paciencia_consumida = 0
             ultimo_melhor = gen
         historico_melhor.append(melhor_ret)
-        if paciencia_consumida >= _CONVERGENCIA_PACIENCIA:
+        if paciencia > 0 and paciencia_consumida >= paciencia:
             break
 
     # --- 3. CLASSIFICAR: ranking da fronteira de Pareto ---
@@ -429,22 +442,33 @@ def executar_ativo(
         m_final = avaliar_teste_intocado(teste_intocado, cfg, melhor.genoma, strategy_id=exp_id, version_id="1")
 
         # Homologacao com matriz CSCV/PBO comparavel de TODOS os candidatos
-        matriz_retornos = _construir_matriz_retornos(todos_candidatos)
+        # com operacoes (treino). O teste final permanece intocado; PBO e'
+        # estimado no treino para detectar sobreajuste da selecao.
+        candidatos_com_ops = [
+            c for c in todos_candidatos
+            if (c.get("metricas") or {}).get("n_operacoes", 0.0) > 0
+            and (c.get("retornos_diarios") or [])
+        ]
+        matriz_retornos = _construir_matriz_retornos(candidatos_com_ops)
+        if len(matriz_retornos) == 0 or len(candidatos_com_ops) < 2:
+            matriz_retornos = None
 
-        # p_valores: p-valor empírico de cada candidato via Monte Carlo sob nulo
+        # p-valor do melhor candidato no teste final (Monte Carlo sob nulo)
+        # + p-valores de todos os candidatos no treino para correcao de
+        # multiplas hipoteses.
         import numpy as np
-        p_valores: list[float] = []
+        p_valores_treino: list[float] = []
         for ci, c in enumerate(todos_candidatos):
             rd = c.get("retornos_diarios") or []
             sh = _sharpe_de(rd)
             n = len(rd)
             if n < 5:
-                p_valores.append(1.0)
+                p_valores_treino.append(1.0)
                 continue
             arr = np.asarray(rd, dtype=float)
             arr = arr[np.isfinite(arr)]
             if len(arr) < 5:
-                p_valores.append(1.0)
+                p_valores_treino.append(1.0)
                 continue
             vol = float(np.std(arr, ddof=1)) if np.std(arr, ddof=1) > 0 else 0.01
             rng_mc = np.random.default_rng(_SEMILLA + ci)
@@ -455,9 +479,27 @@ def executar_ativo(
             null_arr = np.asarray(null_sharpes, dtype=float)
             p_val = float(np.mean(null_arr >= sh)) if len(null_arr) else 1.0
             p_val = max(1.0 / 501.0, min(1.0, p_val))
-            p_valores.append(p_val)
+            p_valores_treino.append(p_val)
 
-        # variancia dos Sharpes entre candidatos (para DSR)
+        # p-valor do melhor no teste final
+        rd_final = list(m_final.get("retornos_diarios") or [])
+        p_valor_melhor_final = 1.0
+        if len(rd_final) >= 5:
+            arr = np.asarray(rd_final, dtype=float)
+            arr = arr[np.isfinite(arr)]
+            if len(arr) >= 5:
+                sh = _sharpe_de(rd_final)
+                vol = float(np.std(arr, ddof=1)) if np.std(arr, ddof=1) > 0 else 0.01
+                rng_mc = np.random.default_rng(_SEMILLA + 99991)
+                null_sharpes = []
+                for _ in range(500):
+                    sim = rng_mc.normal(0.0, vol, size=len(arr))
+                    null_sharpes.append(_sharpe_de(sim.tolist()))
+                null_arr = np.asarray(null_sharpes, dtype=float)
+                p_valor_melhor_final = float(np.mean(null_arr >= sh)) if len(null_arr) else 1.0
+                p_valor_melhor_final = max(1.0 / 501.0, min(1.0, p_valor_melhor_final))
+
+        # variancia dos Sharpes entre candidatos (DSR)
         sharpes_cand = [_sharpe_de(c.get("retornos_diarios") or []) for c in todos_candidatos]
         var_sharpes = float(np.var(sharpes_cand)) if len(sharpes_cand) > 1 else 1.0
         if not np.isfinite(var_sharpes) or var_sharpes <= 0:
@@ -470,7 +512,8 @@ def executar_ativo(
             retorno_liq_teste=m_final.get("retorno_liq", 0.0),
             n_trials=n_trials_acumulado,
             matriz_folds=matriz_retornos,
-            p_valores=p_valores,
+            p_valores=p_valores_treino,
+            p_valor_candidato=p_valor_melhor_final,
             var_sharpes=var_sharpes,
             criterios=criterios,
         )
@@ -543,6 +586,9 @@ def executar_ativo(
                 "reconciliado": m_final.get("reconciliado", 0.0),
                 "walkforward_estabilidade": wfv.get("estabilidade_walkforward"),
                 "n_candidatos_total": len(todos_candidatos),
+                "n_candidatos_validos_treino": sum(1 for c in todos_candidatos if (c.get("metricas") or {}).get("reconciliado", 0.0) == 1.0 and (c.get("metricas") or {}).get("n_operacoes", 0.0) > 0),
+                "n_candidatos_sem_operacoes_treino": sum(1 for c in todos_candidatos if (c.get("metricas") or {}).get("n_operacoes", 0.0) <= 0),
+                "n_candidatos_invalidos_treino": sum(1 for c in todos_candidatos if (c.get("metricas") or {}).get("reconciliado", 0.0) < 0.5 or (c.get("metricas") or {}).get("erro")),
                 "n_candidatos_aprovados_treino": sum(1 for c in todos_candidatos if c["avaliado_treino"]),
                 "homologacao": {
                     "aprovada": res_hom.aprovada,
@@ -551,6 +597,7 @@ def executar_ativo(
                     "dsr": res_hom.dsr,
                     "pbo": res_hom.pbo,
                     "p_valor_corrigido": res_hom.p_valor_corrigido,
+                    "p_valor_bruto_melhor": p_valor_melhor_final,
                 },
                 "buy_hold": {
                     "retorno_liq": m_bh.get("retorno_liq", 0.0),
@@ -599,9 +646,12 @@ def executar_ativo(
                 "estabilidade": wfv.get("estabilidade_walkforward"),
             },
             "n_candidatos_total": len(todos_candidatos),
+            "n_candidatos_validos_treino": sum(1 for c in todos_candidatos if (c.get("metricas") or {}).get("reconciliado", 0.0) == 1.0 and (c.get("metricas") or {}).get("n_operacoes", 0.0) > 0),
+            "n_candidatos_sem_operacoes_treino": sum(1 for c in todos_candidatos if (c.get("metricas") or {}).get("n_operacoes", 0.0) <= 0),
+            "n_candidatos_invalidos_treino": sum(1 for c in todos_candidatos if (c.get("metricas") or {}).get("reconciliado", 0.0) < 0.5 or (c.get("metricas") or {}).get("erro")),
             "n_candidatos_aprovados_treino": sum(1 for c in todos_candidatos if c["avaliado_treino"]),
             "tempo_total_seg": round(time.perf_counter() - t_inicio, 2),
-    "metadados": {
+            "metadados": {
         "dataset_hash": dh,
         "commit": commit,
         "motor_versao": MOTOR_VERSAO,
@@ -684,6 +734,8 @@ def main() -> int:
     ap.add_argument("--ano-ini", type=int, default=_ANOINI)
     ap.add_argument("--ano-fim", type=int, default=_ANOFIN)
     ap.add_argument("--janela-final", type=int, default=_JANELA_FINAL)
+    ap.add_argument("--historico-ini", type=int, default=None)
+    ap.add_argument("--paciencia", type=int, default=_CONVERGENCIA_PACIENCIA)
     args = ap.parse_args()
 
     ativos = [a.strip().upper() for a in args.ativos.split(",") if a.strip()]
@@ -701,6 +753,8 @@ def main() -> int:
                 ano_ini=args.ano_ini,
                 ano_fim=args.ano_fim,
                 janela_final=args.janela_final,
+                historico_inicio=args.historico_ini,
+                paciencia=args.paciencia,
             )
             resultados.append(r)
             print(json.dumps({"ativo": ativo, "ok": r.get("erro") is None}, default=str))
