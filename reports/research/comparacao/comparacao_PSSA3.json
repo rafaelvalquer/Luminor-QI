@@ -1,0 +1,56 @@
+{
+  "gerado_em": "2026-12-23T17:01:14.646495",
+  "commit": "8f9c53dd8111",
+  "ativo": "PSSA3",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "momentum",
+      [],
+      [],
+      [],
+      [
+        [
+          "window",
+          20.0
+        ]
+      ]
+    ],
+    "treino_retorno": -0.0939918429100508,
+    "treino_sharpe": -1.2786615961889507,
+    "teste_retorno": -0.007862228546331673,
+    "teste_sharpe": -1.1531376911602944,
+    "teste_ops": 10.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "macd",
+      [
+        "bollinger",
+        "macd"
+      ],
+      [],
+      [],
+      [
+        [
+          "fast",
+          180
+        ],
+        [
+          "sinal",
+          9
+        ],
+        [
+          "slow",
+          181
+        ]
+      ]
+    ],
+    "treino_retorno": 0.023886933495901763,
+    "treino_sharpe": 0.4663759534134389,
+    "teste_retorno": 0.002002589410589506,
+    "teste_sharpe": 0.21556829847963188,
+    "teste_ops": 2.0,
+    "n_avaliados": 80
+  }
+}

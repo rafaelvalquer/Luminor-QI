@@ -1,0 +1,59 @@
+{
+  "gerado_em": "2026-12-23T17:17:07.539713",
+  "commit": "8f9c53dd8111",
+  "ativo": "FLRY3",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "breakout",
+      [],
+      [],
+      [],
+      [
+        [
+          "atr_mult",
+          2.0292
+        ],
+        [
+          "window",
+          20.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.041779280968529564,
+    "treino_sharpe": 0.47515385446591546,
+    "teste_retorno": -0.02097515551932727,
+    "teste_sharpe": -3.5663290521581246,
+    "teste_ops": 2.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "macd",
+      [],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "fast",
+          75
+        ],
+        [
+          "sinal",
+          9
+        ],
+        [
+          "slow",
+          98
+        ]
+      ]
+    ],
+    "treino_retorno": 0.03422023734132451,
+    "treino_sharpe": 0.4156466156465361,
+    "teste_retorno": -0.011209155284484074,
+    "teste_sharpe": -2.044280849112655,
+    "teste_ops": 2.0,
+    "n_avaliados": 80
+  }
+}

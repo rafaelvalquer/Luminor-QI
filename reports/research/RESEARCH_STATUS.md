@@ -67,17 +67,28 @@
 - Candidatos avaliados (treino): 787 (327 validos, 188 sem_ops, 252 invalidos, 20 rejeitados)
 - Homologacoes (teste final intocado): 40, 0 homologados
 - Nenhuma estrategia promovida sem evidencias estatisticas suficientes.
-- Comparacao Optuna vs NSGA-II (9 ativos, 2019-2022, pop=16/gen=5, 80 trials Optuna), relatorios em reports/research/comparacao/:
-  - ITUB4: NSGA-II teste_retorno=-0.0105 (2 ops, Sharpe=-2.08); Optuna teste_retorno=0.0 (0 ops, 80 avaliados)
-  - BBAS3: NSGA-II teste_retorno=0.0 (0 ops); Optuna teste_retorno=-0.0027 (2 ops, Sharpe=-0.46)
-  - BBDC4: NSGA-II teste_retorno=-0.0224 (2 ops, Sharpe=-2.38); Optuna teste_retorno=0.0 (0 ops, 80 avaliados)
-  - CPFE3: NSGA-II teste_retorno=0.0 (0 ops); Optuna teste_retorno=0.0017 (4 ops, Sharpe=0.66)
-  - EGIE3: NSGA-II teste_retorno=0.0009 (2 ops, Sharpe=0.98); Optuna teste_retorno=-0.0050 (2 ops, Sharpe=-0.84)
-  - SANB11: NSGA-II teste_retorno=0.0 (0 ops); Optuna teste_retorno=-0.0130 (2 ops, Sharpe=-1.82)
-  - TAEE4: NSGA-II teste_retorno=-0.0027 (2 ops, Sharpe=-0.98); Optuna teste_retorno=0.0 (0 ops, 80 avaliados)
-  - WEGE3: NSGA-II teste_retorno=-0.0032 (2 ops, Sharpe=-0.76); Optuna teste_retorno=0.0138 (2 ops, Sharpe=1.56) — unico ativo com retorno positivo no teste final
-  - SAPR4: NSGA-II teste_retorno=-0.0089 (2 ops, Sharpe=-1.20); Optuna teste_retorno=0.0 (0 ops, 80 avaliados)
-  - Nenhum dos dois metodos encontrou estrategia com evidencia estatistica suficiente para promover (todos com dados insuficientes ou ret-negative no teste final, exceto WEGE3 Optuna com 2 ops)
+- Comparacao Optuna vs NSGA-II (19 ativos, 2019-2022, pop=16/gen=5, 80 trials Optuna), relatorios em reports/research/comparacao/:
+  - ITUB4: NSGA-II -0.0105 (2 ops, Sharpe=-2.08); Optuna 0.0 (0 ops)
+  - BBAS3: NSGA-II 0.0 (0 ops); Optuna -0.0027 (2 ops, Sharpe=-0.46)
+  - BBDC4: NSGA-II -0.0224 (2 ops, Sharpe=-2.38); Optuna 0.0 (0 ops)
+  - CPFE3: NSGA-II 0.0 (0 ops); Optuna 0.0017 (4 ops, Sharpe=0.66)
+  - EGIE3: NSGA-II 0.0009 (2 ops, Sharpe=0.98); Optuna -0.0050 (2 ops, Sharpe=-0.84)
+  - SANB11: NSGA-II 0.0 (0 ops); Optuna -0.0130 (2 ops, Sharpe=-1.82)
+  - TAEE4: NSGA-II -0.0027 (2 ops, Sharpe=-0.98); Optuna 0.0 (0 ops)
+  - WEGE3: NSGA-II -0.0032 (2 ops, Sharpe=-0.76); Optuna 0.0138 (2 ops, Sharpe=1.56)
+  - SAPR4: NSGA-II -0.0089 (2 ops, Sharpe=-1.20); Optuna 0.0 (0 ops)
+  - ABEV3: NSGA-II 0.0 (0 ops); Optuna 0.0 (0 ops)
+  - BBSE3: NSGA-II 0.0 (0 ops); Optuna 0.0 (0 ops)
+  - EMBR3: NSGA-II 0.0 (0 ops); Optuna 0.0 (0 ops)
+  - VALE3: NSGA-II 0.0 (0 ops); Optuna 0.0018 (2 ops, Sharpe=0.71)
+  - LEVE3: NSGA-II 0.0093 (2 ops, Sharpe=3.38); Optuna 0.0 (0 ops)
+  - MDIA3: NSGA-II -0.0114 (2 ops, Sharpe=-1.52); Optuna 0.0 (0 ops)
+  - KLBN4: NSGA-II -0.0083 (2 ops, Sharpe=-1.62); Optuna 0.0024 (2 ops, Sharpe=0.38)
+  - PSSA3: NSGA-II -0.0079 (10 ops, Sharpe=-1.15); Optuna 0.0020 (2 ops, Sharpe=0.22)
+  - FLRY3: NSGA-II -0.0210 (2 ops, Sharpe=-3.57); Optuna -0.0112 (2 ops, Sharpe=-2.04)
+  - PETR4: NSGA-II 0.0 (0 ops); Optuna -0.0039 (4 ops, Sharpe=-0.57)
+  - Retornos positivos no teste final (todos com apenas 2-4 ops, insuficientes para promover): WEGE3 Optuna (0.0138, Sharpe 1.56), LEVE3 NSGA-II (0.0093, Sharpe 3.38), VALE3 Optuna (0.0018), CPFE3 Optuna (0.0017), KLBN4 Optuna (0.0024), PSSA3 Optuna (0.0020)
+  - Nenhum metodo encontrou estrategia com evidencia estatistica suficiente para promover.
 - Correcao aplicada: avaliar_teste_intocado agora recebe historico_candles (treino) para aquecimento de indicadores no teste final (resolve teste final zerado).
 
 ## Bloqueios de confiabilidade (corrigidos — V5)
@@ -103,9 +114,14 @@
 - Preservar resultados negativos.
 - Realizar commits e pushes ao concluir campanhas e correções relevantes.
 
-## Proximas acoes
+## Campanha V6 — FASE 1 e FASE 2 (em andamento)
 
-1. Executar comparacoes Optuna vs NSGA-II em mais ativos (BBAS3, CPFE3, etc.), com orcamento equivalente; comparar com bateria_referencias.csv.
-2. Investigar especializacao por setor e regime de mercado, com parametros expandidos (pop=16/gen=10).
-3. Combinar indicadores (ensemble) e validar fora da amostra.
-4. Continuar pesquisa com parametros maiores para melhor cobertura de espaco.
+- **FASE 1**: docs/research/V6_MASTER_PLAN.md e docs/research/SCIENTIFIC_RESEARCH_CATALOG.md criados (catálogo com 60+ referências verificáveis, sem invenções).
+- **FASE 2**: core/research/estatistica.py implementado (22 funções, scipy/numpy apenas — sem statsmodels/arch/hmmlearn).
+  - Estatísticas descritivas, teste de normalidade (JB, Shapiro-Wilk), ACF, Ljung-Box, Variance Ratio (k=2,5,10), ADF, Hurst exponent, DFA, volatilidade (realizada, Parkinson, Garman-Klass), Sharpe, MDD.
+  - 20/20 ativos analisados (2019-2022, 993 retornos cada).
+  - Resultados: nenhum ativo com retornos normais (JB p ≈ 0); Hurst entre 0.72-0.77 (tendência persistente); VR_k2 entre 0.84-1.03 (maioria < 1 = reversão à média em 2 dias).
+  - Relatório: reports/research/estatistica/relatorio_estatistica.md
+  - Testes: 23/23 passando.
+- **Bloqueio de pacotes**: statsmodels, arch, hmmlearn, ruptures, pywt, pykalman, lightgbm, xgboost, sympy não instalados. Implementações com scipy/numpy. Pendente instalação via pip se necessário.
+- **Próximos**: FASE 3 (regimes, entropia, fractal), FASE 4 (multivariável, cointegração), FASE 5 (ML supervisionado/não supervisionado), FASE 6 (programação genética), FASE 7 (adaptive engine), FASE 8 (risk management), FASE 9 (validação avançada).

@@ -1,0 +1,63 @@
+{
+  "gerado_em": "2026-12-23T16:47:48.013643",
+  "commit": "8f9c53dd8111",
+  "ativo": "ABEV3",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "rsi",
+      [],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "n_std",
+          2.0
+        ],
+        [
+          "window",
+          20
+        ]
+      ]
+    ],
+    "treino_retorno": 0.015235075784121754,
+    "treino_sharpe": 0.17472664731125218,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "reversao_media",
+      [
+        "bollinger",
+        "macd"
+      ],
+      [
+        "saida_tendencia",
+        "veto"
+      ],
+      [
+        "volatilidade"
+      ],
+      [
+        [
+          "window",
+          50
+        ],
+        [
+          "z",
+          1.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.04640202635420576,
+    "treino_sharpe": 0.5091138387470622,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0,
+    "n_avaliados": 80
+  }
+}

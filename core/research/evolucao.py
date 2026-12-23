@@ -307,6 +307,13 @@ def decodificar(g: Genoma) -> tuple[Callable[..., int], dict[str, Any]]:
         base_fn = ESTRATEGIAS["momentum"]
     params = _params_validos(base_fn, dict(_PARAMS_PADRAO.get(g.familia, {})))
     params.update(_params_validos(base_fn, g.parametros))
+    # Parametros que representam indices/contagens devem ser inteiros; o
+    # Optuna/NSGA-II podem gera-los como float (ex: window=20.0), o que
+    # quebraria o indexamento de listas nas estrategias.
+    _PARAMS_INTEIROS = {"window", "fast", "slow", "sinal", "n_padrao"}
+    for _k, _v in list(params.items()):
+        if _k in _PARAMS_INTEIROS and isinstance(_v, float) and _v.is_integer():
+            params[_k] = int(_v)
     indicadores = set(g.indicadores)
     regras = set(g.regras)
     filtros = set(g.filtros)

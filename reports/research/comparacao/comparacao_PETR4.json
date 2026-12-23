@@ -1,0 +1,61 @@
+{
+  "gerado_em": "2026-12-23T16:25:48.393705",
+  "commit": "8f9c53dd8111",
+  "ativo": "PETR4",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "adx",
+      [
+        "bollinger",
+        "rsi"
+      ],
+      [],
+      [
+        "tendencia_curta",
+        "volatilidade"
+      ],
+      [
+        [
+          "window",
+          20
+        ],
+        [
+          "z",
+          1.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.01217223474779594,
+    "treino_sharpe": 0.13628509173873263,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "sma_cross",
+      [
+        "macd"
+      ],
+      [],
+      [],
+      [
+        [
+          "fast",
+          142
+        ],
+        [
+          "slow",
+          15
+        ]
+      ]
+    ],
+    "treino_retorno": 0.14944017939346677,
+    "treino_sharpe": 1.4138879982145716,
+    "teste_retorno": -0.0038730475412085408,
+    "teste_sharpe": -0.574695143566712,
+    "teste_ops": 4.0,
+    "n_avaliados": 80
+  }
+}

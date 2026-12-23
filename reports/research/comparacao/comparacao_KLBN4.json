@@ -1,0 +1,60 @@
+{
+  "gerado_em": "2026-12-23T16:37:17.408635",
+  "commit": "8f9c53dd8111",
+  "ativo": "KLBN4",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "adx",
+      [
+        "bollinger",
+        "rsi"
+      ],
+      [],
+      [
+        "tendencia_curta",
+        "volatilidade"
+      ],
+      [
+        [
+          "window",
+          20
+        ],
+        [
+          "z",
+          1.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.0016752447552448313,
+    "treino_sharpe": 0.0520422343902635,
+    "teste_retorno": -0.008287587412587394,
+    "teste_sharpe": -1.6212152531299187,
+    "teste_ops": 2.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "combinada",
+      [
+        "macd",
+        "rsi"
+      ],
+      [
+        "saida_tendencia"
+      ],
+      [],
+      [
+        [
+          "modo",
+          "sma+rsi"
+        ]
+      ]
+    ],
+    "treino_retorno": 0.03441985265340963,
+    "treino_sharpe": 0.34725836327505394,
+    "teste_retorno": 0.0023877115251160763,
+    "teste_sharpe": 0.3846029510249693,
+    "teste_ops": 2.0,
+    "n_avaliados": 80
+  }
+}

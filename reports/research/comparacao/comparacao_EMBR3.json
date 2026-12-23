@@ -1,0 +1,66 @@
+{
+  "gerado_em": "2026-12-23T16:20:12.106350",
+  "commit": "8f9c53dd8111",
+  "ativo": "EMBR3",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "ema_cross",
+      [
+        "adx",
+        "atr",
+        "bollinger"
+      ],
+      [
+        "saida_tendencia"
+      ],
+      [],
+      [
+        [
+          "fast",
+          12.0
+        ],
+        [
+          "slow",
+          165.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.12143658406665758,
+    "treino_sharpe": 0.5606327221702484,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "macd",
+      [
+        "bollinger",
+        "macd"
+      ],
+      [],
+      [],
+      [
+        [
+          "fast",
+          180
+        ],
+        [
+          "sinal",
+          9
+        ],
+        [
+          "slow",
+          181
+        ]
+      ]
+    ],
+    "treino_retorno": 0.21216314153188143,
+    "treino_sharpe": 0.8621966075370202,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0,
+    "n_avaliados": 80
+  }
+}
