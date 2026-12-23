@@ -1,0 +1,346 @@
+{
+  "campanha": "EXP-A",
+  "gerado_em": "2026-12-23T08:26:21.495275",
+  "commit": "desconhecido",
+  "seed": 42,
+  "n_experimentos": 16,
+  "n_resultados_finais": 6,
+  "n_candidatos": 1542,
+  "n_homologacoes": 12,
+  "resultados": [
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {},
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('veto', 'confirma'), filtros=(), parametros={'window': 14, 'sobrelustro': 70.0, 'subvendido': 30.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "pbo_nao_calculado_sem_matriz_de_folds",
+          "p_valor_corrigido_nao_disponivel"
+        ],
+        "dsr": 6.2323954112923265e-109,
+        "pbo": null,
+        "p_valor_corrigido": null
+      },
+      "buy_hold": {
+        "retorno_liq": -0.1657841272821139,
+        "sharpe": -2.399601634470936,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "139b872b3ccc4e23edb8c3838199e978ad028c5a21162479a162fa2d6bc8ce82",
+        "commit": "efdf743a505c",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 32,
+        "n_geracoes_exec": 4,
+        "n_trials": 288,
+        "tempo_total_seg": 114.91
+      },
+      "n_candidatos_total": 256,
+      "n_candidatos_aprovados_treino": 0,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "metricas_final": {},
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('veto', 'confirma'), filtros=(), parametros={'window': 14, 'sobrelustro': 70.0, 'subvendido': 30.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-0.41",
+          "dsr_below:0.000",
+          "pbo_nao_calculado_sem_matriz_de_folds",
+          "p_valor_corrigido_nao_disponivel"
+        ],
+        "dsr": 1.0564073503855077e-152,
+        "pbo": null,
+        "p_valor_corrigido": null
+      },
+      "buy_hold": {
+        "retorno_liq": -0.060980414630292024,
+        "sharpe": -0.36213553543486804,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "9cd5f49f0a924e0654bc688117fdfbb0fb09ad415b0602250982128734cb23cd",
+        "commit": "efdf743a505c",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2010,
+        "ano_fim": 2014,
+        "pop_size": 32,
+        "n_geracoes_exec": 4,
+        "n_trials": 288,
+        "tempo_total_seg": 155.83
+      },
+      "n_candidatos_total": 256,
+      "n_candidatos_aprovados_treino": 0,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "BBAS3",
+      "periodo": "exp_BBAS3_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "metricas_final": {},
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('veto', 'confirma'), filtros=(), parametros={'window': 14, 'sobrelustro': 70.0, 'subvendido': 30.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-3.18",
+          "dsr_below:0.000",
+          "pbo_nao_calculado_sem_matriz_de_folds",
+          "p_valor_corrigido_nao_disponivel"
+        ],
+        "dsr": 0.0,
+        "pbo": null,
+        "p_valor_corrigido": null
+      },
+      "buy_hold": {
+        "retorno_liq": -0.17483472624936025,
+        "sharpe": -0.9531721070350313,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "c3990baf5bee0002d8aaa2fd9de78a2b0ece235d0aaf8797da02aa2bc0d31ef8",
+        "commit": "efdf743a505c",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2010,
+        "ano_fim": 2014,
+        "pop_size": 32,
+        "n_geracoes_exec": 4,
+        "n_trials": 288,
+        "tempo_total_seg": 241.65
+      },
+      "n_candidatos_total": 256,
+      "n_candidatos_aprovados_treino": 0,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "exp_PETR4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {},
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('veto', 'confirma'), filtros=(), parametros={'window': 14, 'sobrelustro': 70.0, 'subvendido': 30.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "pbo_nao_calculado_sem_matriz_de_folds",
+          "p_valor_corrigido_nao_disponivel"
+        ],
+        "dsr": 6.2323954112923265e-109,
+        "pbo": null,
+        "p_valor_corrigido": null
+      },
+      "buy_hold": {
+        "retorno_liq": -0.24438926235055247,
+        "sharpe": -1.9830218504300656,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "0ff3e4a3b84da0fe484fb6e85b2b2da53abcbb3223694a6070f4b01d92146625",
+        "commit": "efdf743a505c",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 32,
+        "n_geracoes_exec": 4,
+        "n_trials": 288,
+        "tempo_total_seg": 169.51
+      },
+      "n_candidatos_total": 256,
+      "n_candidatos_aprovados_treino": 0,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "exp_PETR4_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "metricas_final": {},
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('veto', 'confirma'), filtros=(), parametros={'window': 14, 'sobrelustro': 70.0, 'subvendido': 30.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "pbo_nao_calculado_sem_matriz_de_folds",
+          "p_valor_corrigido_nao_disponivel"
+        ],
+        "dsr": 6.2323954112923265e-109,
+        "pbo": null,
+        "p_valor_corrigido": null
+      },
+      "buy_hold": {
+        "retorno_liq": -0.511695826488372,
+        "sharpe": -3.6692490185718687,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "972a8680ff710c172ac8ca9aede81e326e72042f79282262c1c52bf3bdd46003",
+        "commit": "efdf743a505c",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2010,
+        "ano_fim": 2014,
+        "pop_size": 32,
+        "n_geracoes_exec": 4,
+        "n_trials": 288,
+        "tempo_total_seg": 159.06
+      },
+      "n_candidatos_total": 256,
+      "n_candidatos_aprovados_treino": 0,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {},
+      "melhor_genoma": "Genoma(familia='reversao_media', indicadores=(), regras=(), filtros=('tendencia_curta',), parametros={'window': 153, 'atr_mult': 2.6509})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "pbo_above:0.607",
+          "p_valor_corrigido_nao_disponivel"
+        ],
+        "dsr": 4.347349059063176e-20,
+        "pbo": 0.6071428571428571,
+        "p_valor_corrigido": null
+      },
+      "buy_hold": {
+        "retorno_liq": -0.1657841272821139,
+        "sharpe": -2.399601634470936,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "139b872b3ccc4e23edb8c3838199e978ad028c5a21162479a162fa2d6bc8ce82",
+        "commit": "efdf743a505c",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 32,
+        "n_geracoes_exec": 9,
+        "n_trials": 608,
+        "tempo_total_seg": 675.6
+      },
+      "n_candidatos_total": 576,
+      "n_candidatos_aprovados_treino": 518,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_bh_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_bh_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "BBAS3",
+      "periodo": "exp_BBAS3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "BBAS3",
+      "periodo": "exp_BBAS3_bh_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "exp_PETR4_bh_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "exp_PETR4_bh_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "exp_VALE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_bh_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "erro": "incompleto (sem resultado final)"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "exp_VALE3_v5",
+      "periodo_ini": 2010,
+      "periodo_fim": 2014,
+      "erro": "incompleto (sem resultado final)"
+    }
+  ]
+}

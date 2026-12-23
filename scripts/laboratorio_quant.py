@@ -200,6 +200,9 @@ def executar_ativo(
     pop_size: int = _POP_SIZE,
     n_geracoes: int = _N_GENERACOES,
     criterios: CriteriosHomologacao | None = None,
+    ano_ini: int = _ANOINI,
+    ano_fim: int = _ANOFIN,
+    janela_final: int = _JANELA_FINAL,
 ) -> dict[str, Any]:
     """Executa bateria completa de um ativo com todos os requisitos V5.
 
@@ -220,12 +223,12 @@ def executar_ativo(
     t_inicio = time.perf_counter()
 
     # --- 1. Dados reais e separacao treino / teste final intocado ---
-    candles = carregar_candles(ativo, _ANOINI, _ANOFIN)
+    candles = carregar_candles(ativo, ano_ini, ano_fim)
     if len(candles) < 500:
         raise RuntimeError(f"{ativo}: dados insuficientes ({len(candles)} candles)")
 
     n = len(candles)
-    corte = n - _JANELA_FINAL
+    corte = n - janela_final
     treino = candles[:corte]
     teste_intocado = candles[corte:]
 
@@ -237,8 +240,8 @@ def executar_ativo(
     exp_id = db.iniciar_experimento(
         f"exp_{ativo}_v5",
         ativo,
-        ano_ini=_ANOINI,
-        ano_fim=_ANOFIN,
+        ano_ini=ano_ini,
+        ano_fim=ano_fim,
         dataset_hash=dh,
     )
     # Salva metadados no checkpoint inicial
@@ -249,8 +252,8 @@ def executar_ativo(
         "motor_versao": MOTOR_VERSAO,
         "config_hash": cfg_hash,
         "seed": _SEMILLA,
-        "ano_ini": _ANOINI,
-        "ano_fim": _ANOFIN,
+        "ano_ini": ano_ini,
+        "ano_fim": ano_fim,
         "n_candles_treino": len(treino),
         "n_candles_teste": len(teste_intocado),
         "pop_size": pop_size,
@@ -339,7 +342,7 @@ def executar_ativo(
                 dh,
             ))
 
-        max_workers = min(os.cpu_count() or 1, len(tarefas))
+        max_workers = min(4, os.cpu_count() or 1, len(tarefas))
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             futuros = {
                 executor.submit(_avaliar_genoma_tarefa, t): i
@@ -486,7 +489,7 @@ def executar_ativo(
         db.salvar_homologacao(cid_melhor, res_hom)
 
         # --- 5. Buy and Hold referencia (separado, não herda homologação) ---
-        exp_bh = db.iniciar_experimento(f"exp_{ativo}_bh_v5", ativo, ano_ini=_ANOINI, ano_fim=_ANOFIN)
+        exp_bh = db.iniciar_experimento(f"exp_{ativo}_bh_v5", ativo, ano_ini=ano_ini, ano_fim=ano_fim)
         db.checkpoint(exp_bh, "METADADOS", {
             "ativo": ativo,
             "dataset_hash": hash_dataset(teste_intocado),
@@ -560,8 +563,8 @@ def executar_ativo(
                     "motor_versao": MOTOR_VERSAO,
                     "config_hash": cfg_hash,
                     "seed": _SEMILLA,
-                    "ano_ini": _ANOINI,
-                    "ano_fim": _ANOFIN,
+                    "ano_ini": ano_ini,
+                    "ano_fim": ano_fim,
                     "pop_size": pop_size,
                     "n_geracoes_exec": gen + 1,
                     "n_trials": n_trials_acumulado,
@@ -604,8 +607,8 @@ def executar_ativo(
         "motor_versao": MOTOR_VERSAO,
         "config_hash": cfg_hash,
         "seed": _SEMILLA,
-        "ano_ini": _ANOINI,
-        "ano_fim": _ANOFIN,
+        "ano_ini": ano_ini,
+        "ano_fim": ano_fim,
     },
         }
     else:
@@ -678,6 +681,9 @@ def main() -> int:
     ap.add_argument("--ativos", default=",".join(_ATIVOS_DEFAULT))
     ap.add_argument("--pop-size", type=int, default=_POP_SIZE)
     ap.add_argument("--n-geracoes", type=int, default=_N_GENERACOES)
+    ap.add_argument("--ano-ini", type=int, default=_ANOINI)
+    ap.add_argument("--ano-fim", type=int, default=_ANOFIN)
+    ap.add_argument("--janela-final", type=int, default=_JANELA_FINAL)
     args = ap.parse_args()
 
     ativos = [a.strip().upper() for a in args.ativos.split(",") if a.strip()]
@@ -692,6 +698,9 @@ def main() -> int:
                 cfg=ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0),
                 pop_size=args.pop_size,
                 n_geracoes=args.n_geracoes,
+                ano_ini=args.ano_ini,
+                ano_fim=args.ano_fim,
+                janela_final=args.janela_final,
             )
             resultados.append(r)
             print(json.dumps({"ativo": ativo, "ok": r.get("erro") is None}, default=str))
