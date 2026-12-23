@@ -97,23 +97,21 @@ def sinal_neutro(precos: list[float], i: int, **params: Any) -> int:
 # Avaliacao paralela de um unico genoma (picklavel para ProcessPoolExecutor)
 # ---------------------------------------------------------------------------
 
-def _avaliar_genoma_tarefa(args: tuple[str, str, str, dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
+def _avaliar_genoma_tarefa(args: tuple[str, str, list, str, str, str]) -> dict[str, Any]:
     """Tarefa top-level para ProcessPoolExecutor (picklável).
 
-    args: (ativo, genoma_json, cfg_json, estrategia_id, versao_id)
+    args: (genoma_json, cfg_json, candles_treino, strategy_id, version_id, dataset_hash)
     """
-    ativo, genoma_json, cfg_json, strategy_id, version_id = args
+    genoma_json, cfg_json, candles, strategy_id, version_id, dataset_hash = args
     g = Genoma(**json.loads(genoma_json))
     cfg = ExecucaoConfig(**json.loads(cfg_json))
-    candles = carregar_candles(ativo, _ANOINI, _ANOFIN)
     ind = novo_indiv(g)
     try:
-        avaliar(ind, candles, cfg, strategy_id=strategy_id, version_id=version_id)
+        avaliar(ind, candles, cfg, strategy_id=strategy_id, version_id=version_id, dataset_hash=dataset_hash)
     except Exception:  # nao derruba o worker
         pass
     m = ind.metricas or {}
     return {
-        "ativo": ativo,
         "genoma": genoma_json,
         "metricas": m,
         "fitness": ind.fitness,
@@ -322,11 +320,12 @@ def executar_ativo(
         tarefas = []
         for idx, ind in enumerate(todos_para_avaliar):
             tarefas.append((
-                ativo,
                 json.dumps(ind.genoma.__dict__, default=str),
                 json.dumps(cfg.__dict__, default=str),
+                list(treino),
                 exp_id,
                 "1",
+                dh,
             ))
 
         max_workers = min(os.cpu_count() or 1, len(tarefas))
@@ -392,10 +391,10 @@ def executar_ativo(
             paciencia_consumida = gen - ultimo_melhor
         else:
             paciencia_consumida = 0
+            ultimo_melhor = gen
         historico_melhor.append(melhor_ret)
         if paciencia_consumida >= _CONVERGENCIA_PACIENCIA:
             break
-        ultimo_melhor = gen
 
     # --- 3. CLASSIFICAR: ranking da fronteira de Pareto ---
     melhores = sorted(
@@ -418,19 +417,37 @@ def executar_ativo(
         # Homologacao com matriz CSCV/PBO comparavel de TODOS os candidatos
         matriz_retornos = _construir_matriz_retornos(todos_candidatos)
 
-        # p_valores: p-valor empírico de cada candidato (Sharpe vs nulo)
+        # p_valores: p-valor empírico de cada candidato via Monte Carlo sob nulo
+        import numpy as np
         p_valores: list[float] = []
-        for c in todos_candidatos:
+        for ci, c in enumerate(todos_candidatos):
             rd = c.get("retornos_diarios") or []
             sh = _sharpe_de(rd)
-            # p-valor empírico: fração de simulações nula com SR >= observado
-            # (aproximação simples baseada no tamanho da amostra)
             n = len(rd)
-            if n > 2 and sh > 0:
-                p_val = max(0.001, 1.0 / (n ** 0.5))  # p-valor conservador
-            else:
-                p_val = 1.0
+            if n < 5:
+                p_valores.append(1.0)
+                continue
+            arr = np.asarray(rd, dtype=float)
+            arr = arr[np.isfinite(arr)]
+            if len(arr) < 5:
+                p_valores.append(1.0)
+                continue
+            vol = float(np.std(arr, ddof=1)) if np.std(arr, ddof=1) > 0 else 0.01
+            rng_mc = np.random.default_rng(_SEMILLA + ci)
+            null_sharpes = []
+            for _ in range(500):
+                sim = rng_mc.normal(0.0, vol, size=len(arr))
+                null_sharpes.append(_sharpe_de(sim.tolist()))
+            null_arr = np.asarray(null_sharpes, dtype=float)
+            p_val = float(np.mean(null_arr >= sh)) if len(null_arr) else 1.0
+            p_val = max(1.0 / 501.0, min(1.0, p_val))
             p_valores.append(p_val)
+
+        # variancia dos Sharpes entre candidatos (para DSR)
+        sharpes_cand = [_sharpe_de(c.get("retornos_diarios") or []) for c in todos_candidatos]
+        var_sharpes = float(np.var(sharpes_cand)) if len(sharpes_cand) > 1 else 1.0
+        if not np.isfinite(var_sharpes) or var_sharpes <= 0:
+            var_sharpes = 1.0
 
         res_hom = homologar(
             retornos_teste=list(m_final.get("retornos_diarios") or []),
@@ -440,6 +457,7 @@ def executar_ativo(
             n_trials=n_trials_acumulado,
             matriz_folds=matriz_retornos,
             p_valores=p_valores,
+            var_sharpes=var_sharpes,
             criterios=criterios,
         )
 
@@ -466,8 +484,18 @@ def executar_ativo(
             "config_hash": cfg_hash,
             "tipo": "referencia_buy_hold",
         })
+        cfg_bh = ExecucaoConfig(
+            capital_inicial=cfg.capital_inicial,
+            taxa_corretagem=cfg.taxa_corretagem,
+            taxa_emolumentos=cfg.taxa_emolumentos,
+            slippage=cfg.slippage,
+            desfase_execucao=cfg.desfase_execucao,
+            stop_pct=0.0,
+            alvo_pct=0.0,
+            fator_alocacao=1.0,
+        )
         m_bh = avaliar_estrategia(
-            teste_intocado, sinal_buy_hold, {}, cfg,
+            teste_intocado, sinal_buy_hold, {}, cfg_bh,
             strategy_id=f"{exp_bh}_bh", version_id="1",
         )
         cid_bh = db.salvar_candidato(
@@ -590,21 +618,27 @@ def _selecionar_pais(pop: list[Indiv], rng: random.Random) -> list[Indiv]:
 
 
 def _torneio(pop: list[Indiv], rng: random.Random) -> Indiv:
-    from core.research.evolucao import sort_nao_dominado
+    from core.research.evolucao import sort_nao_dominado, distancia_crowding
     a, b = rng.choice(list(pop)), rng.choice(list(pop))
-    if (a.objetivos is None) != (b.objetivos is None):
-        return a if a.objetivos is not None else b
-    if a.objetivos is None or b.objetivos is None:
-        return a if a.objetivos is not None else b
-    fa = sort_nao_dominado([a])[0]
-    fb = sort_nao_dominado([b])[0]
-    # menor rank (front) vence; empate -> maior crowding
-    from core.research.evolucao import distancia_crowding
-    da = distancia_crowding([a])[0]
-    db_ = distancia_crowding([b])[0]
-    if fa is a and fb is b:
-        return a if da >= db_ else b
-    return a if fa is a else b
+    if a.objetivos is None and b.objetivos is None:
+        return a
+    if a.objetivos is None:
+        return b
+    if b.objetivos is None:
+        return a
+    fronts = sort_nao_dominado(pop)
+    rank: dict[int, int] = {}
+    crowding: dict[int, float] = {}
+    for fi, front in enumerate(fronts):
+        dists = distancia_crowding(front)
+        for ind, d in zip(front, dists):
+            rank[id(ind)] = fi
+            crowding[id(ind)] = d
+    ra, rb = rank.get(id(a), 999), rank.get(id(b), 999)
+    if ra != rb:
+        return a if ra < rb else b
+    ca, cb = crowding.get(id(a), 0.0), crowding.get(id(b), 0.0)
+    return a if ca >= cb else b
 
 
 def _selecionar_nsga2(pop: list[Indiv], tamanho: int) -> list[Indiv]:
@@ -619,8 +653,8 @@ def _pareto_front(pop: list[Indiv]) -> list[Indiv]:
 
 
 def _sharpe_de(retornos: list[float]) -> float:
-    from core.research.dados import _sharpe_serie
-    return _sharpe_serie(retornos)
+    from core.validation.engine import sharpe_ratio
+    return sharpe_ratio(list(retornos))
 
 
 # ---------------------------------------------------------------------------

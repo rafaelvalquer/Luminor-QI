@@ -29,6 +29,32 @@ from core.research.dados import avaliar_estrategia, hash_dataset
 from core.research.optimizacao import gerar_janelas
 from core.strategies.strategies import ESTRATEGIAS
 
+_CACHE_AVALIACAO: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def validar_genoma(g: Genoma) -> Genoma:
+    if g.familia not in ESTRATEGIAS:
+        g.familia = "momentum"
+    g.indicadores = tuple(x for x in g.indicadores if x in INDICADORES)
+    g.regras = tuple(x for x in g.regras if x in REGRAS)
+    g.filtros = tuple(x for x in g.filtros if x in FILTROS)
+    params = {}
+    for k, v in (g.parametros or {}).items():
+        if isinstance(v, bool):
+            params[k] = v
+            continue
+        if isinstance(v, (int, float)):
+            try:
+                if not math.isfinite(float(v)):
+                    continue
+            except (TypeError, ValueError):
+                continue
+            params[k] = v
+        else:
+            params[k] = v
+    g.parametros = params
+    return g
+
 # ---------------------------------------------------------------------------
 # Genes estruturais
 # ---------------------------------------------------------------------------
@@ -348,6 +374,13 @@ def avaliar(
     penalidade_complexidade.
     """
     chave = (ind.genoma.chave(), dataset_hash if dataset_hash is not None else hash_dataset(candles))
+    if chave in _CACHE_AVALIACAO:
+        m = _CACHE_AVALIACAO[chave]
+        ind.metricas = dict(m)
+        ind.objetivos = list(m.get("_objetivos", objetivos_do_indiv(ind, peso_complexidade)))
+        ind.fitness = m.get("_fitness", float(m.get("retorno_liq", 0.0)) - peso_complexidade * complexidade_genoma(ind.genoma))
+        ind._cache_chave = chave
+        return ind
     if ind._cache_chave == chave and ind.avaliado():
         return ind
     ind._cache_chave = chave
@@ -389,6 +422,10 @@ def avaliar(
     ind.objetivos = objetivos_do_indiv(ind, peso_complexidade)
     pen = peso_complexidade * complexidade_genoma(ind.genoma)
     ind.fitness = float(m.get("retorno_liq", 0.0)) - pen
+    cache_m = dict(m)
+    cache_m["_objetivos"] = list(ind.objetivos)
+    cache_m["_fitness"] = ind.fitness
+    _CACHE_AVALIACAO[chave] = cache_m
     return ind
 
 
@@ -438,7 +475,7 @@ def mutar(g: Genoma, rng: random.Random, taxa: float = 0.2) -> Genoma:
             nova.parametros[k] = round(rng.uniform(lo, hi), 4)
         else:
             nova.parametros[k] = round(rng.uniform(-0.5, 1.5), 6)
-    return nova  # fitness de quem chamar deve ser None
+    return validar_genoma(nova)  # fitness de quem chamar deve ser None
 
 
 def cruzar(a: Genoma, b: Genoma, rng: random.Random) -> Genoma:
@@ -460,7 +497,7 @@ def cruzar(a: Genoma, b: Genoma, rng: random.Random) -> Genoma:
     # garante tipos validos
     if filho.familia not in ESTRATEGIAS:
         filho.familia = "momentum"
-    return filho
+    return validar_genoma(filho)
 
 
 def especializar(ind: Indiv, contexto: dict[str, Any]) -> Indiv:

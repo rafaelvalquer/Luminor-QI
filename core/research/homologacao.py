@@ -83,6 +83,7 @@ def homologar(
     n_trials: int,
     matriz_folds: Sequence[Sequence[float]] | None = None,
     p_valores: Sequence[float] | None = None,
+    var_sharpes: float = 1.0,
     criterios: CriteriosHomologacao | None = None,
     usa_metricas_treino: bool = False,
 ) -> ResultadoHomologacao:
@@ -127,7 +128,7 @@ def homologar(
         sharpe=sh_teste,
         n_trials=int(n_trials),
         tamanho_amostra=max(2, len(retornos_teste)),
-        var_sharpes=1.0,
+        var_sharpes=var_sharpes,
     )
     if dsr is None or dsr < c.dsr_minimo:
         motivos.append(f"dsr_below:{dsr:.3f}" if dsr is not None else "dsr_nao_calculado")
