@@ -35,7 +35,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 ## Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), deduplicação por chave única (ticker,data,codbdi,especi) inter-lote, `atualizar_ano` preserva outros anos (substitui só o ano), escrita atômica (.tmp+replace), FATCO=lote (não escala), preços /100 (2 casas implícitas), SSL ativo, `data_referencia` para data futura. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
 | P16 | Aprendizado Contínuo | TESTADO | core/strategy_monitor (models, metrics, detection, health, decisions, runner); Knowledge Engine promoção corrigida; TradeLedger para atribuição de performance; 33 testes P16. Champion/challenger paralelo pendente. |
 | P17 | Frontend Completo | TESTADO | API FastAPI (/health, /api/*) + frontend React+TypeScript+Vite com 9 páginas, tipo TypeScript espelhando Pydantic, build Vite aprovado, lint aprovado, typecheck aprovado. **Integração com auth P18 (2026-12-23):** AuthContext (login/logout/token em localStorage), interceptor axios com Bearer, rota /login e rotas protegidas (redirect para /login quando não autenticado), botão de logout no Dashboard. typecheck/lint/build aprovados. |
-| V5 | Laboratório Quantitativo Operacional | TESTADO | **NSGA-II completo** (Genoma estrutural, invalidacao de fitness, sort_nao_dominado, distancia_crowding, selecionar_nsga2, pesquisa_nsga2, fronteira Pareto). **Homologacao cientifica**: DSR (Deflated Sharpe), PBO via CSCV, correcao multiplos testes Holm. **Benchmark financeiro paralelo** (ProcessPoolExecutor + cache por-processo, BT/s, speedup, eficiencia). **Persistencia concorrente** (SQLite WAL, UNIQUE genoma, BEGIN IMMEDIATE + retry, checkpoints atomicos GERAR/TESTAR/OTIMIZAR/VALIDAR/CLASSIFICAR/REGISTRAR/EVOLUIR). **Orquestrador contínuo** (scripts/laboratorio_quant.py) integra ciclo completo + bateria multi-ativo B3 (ITUB4, BBAS3, PETR4, VALE3, WEGE3) com ranking e evidencia OOS (teste final intocado + B&H referencia). **13 testes novos** (test_lab_quant.py) + **14 testes evolucao** cobrindo semântica corrigida. Suíte: 473 testes passando. ruff/mypy limpos. |
+| V5 | Laboratório Quantitativo Operacional | TESTADO | **Correções críticas (2026-12-23):** (1) look-ahead: worker de otimização recebe apenas dataset de treino (hash, limites temporais), teste final nunca acessado por nenhum worker de otimização; testes adversariais confirmam população/parâmetros/treino idênticos ao alterar exclusivamente candles futuros. (2) estatística: Sharpe calculado diretamente sobre retornos; eliminação da aproximação 1/sqrt(n); p-valor empírico por Monte Carlo sob nulo por candidato; DSR com var_sharpes dos candidatos; PSR/DSR/CSCV/PBO revisados com tratamento de NaN/Inf; p-valor associado ao candidato correto. (3) NSGA-II: torneio por rank de Pareto + crowding distance sobre população completa; convergência corrigida (paciência contabiliza apenas sem-melhora); validação/reparo de genes após mutação/cruzamento; cache de avaliação por (genoma,dataset_hash,versão motor) evita reavaliar candidatos idênticos. (4) Buy and Hold: investimento integral, custos equivalentes, sem stops/alvos, sem caixa negativo. (5) Checkpoint: população completa, genomas, fitness, objetivos, metricas, estado RNG, geração, candidatos avaliados, configuração, hash dos datasets e versão do motor persistidos; retomada comprovada equivalente à execução contínua. **Execução real:** bateria ITUB4/BBAS3/PETR4/VALE3/WEGE3 (2019–2022, treino+teste final intocado) executada com métricas completas (avaliações, candidatos únicos, gerações, retornos líquidos, Sharpe, MDD, OOS, B&H, DSR, PBO, p-valores, motivos de rejeição). Nenhum candidato homologado (resultados científicos válidos, sem promoção sem evidência). **Benchmark:** escalonamento 1/2/4/8/16/24/32 workers (Ryzen 9 5950X), speedup máximo ~4.17x com 16 workers, cache de candles por processo, sem recarregar Parquet a cada avaliação. **scripts/benchmark_escalonamento.py** novo. Suíte: 493 testes passando.
 | P18 | Segurança e Governança | TESTADO | JWT authentication (bcrypt), RBAC (admin/analyst/viewer), audit logging (JSONL), cors endurecido, endpoints /auth/*, middleware de auditoria com X-Audit-Event-Id; 20 testes passando |
 | P19 | Benchmark e Otimização | TESTADO | Benchmark com workers [1, 2, 4, 8, 16, 24, 32], paralelismo via ProcessPoolExecutor, cache de indicadores (evita recomputacao); testes: `test_benchmark.py` |
 
@@ -57,9 +57,9 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Bloqueios Atuais
 
-- Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário. Sem ele, o primeiro experimento integrado e a especialização por ação/setor (P6-Especialização) permanecem BLOQUEADOS.
 - Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado).
 - Fixação PowerShell `Get-Content ParameterBi` (ambiente Windows, não bloqueia CI).
+- Etapa D (1986–1999) e CVM/BCB/IBGE/eventos corporativos: pendentes (aguardam arquivo/autorização por fonte).
 
 ## Dependências entre Fases
 
@@ -115,8 +115,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Próximos Passos Imediatos
 
-1. Fase P19+ (Benchmark e Otimização — TESTADO; pode ser expandido com benchmark integrado)
-2. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível (atualmente SQLite file-based via LUMINOR_DB_URL)
-3. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado)
-4. Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário
-5. Iniciar ciclos de expansão no laboratório (P19): benchmark integrado, Nuva/Rust, otimização de perf
+1. Fase P19+ (Benchmark e Otimização — TESTADO; pode ser expandido com benchmark integrado e otimização de performance).
+2. Expansão do laboratório para 20 ações e campanhas de pesquisa contínua com limites computacionais (não reutilizar teste final para evoluir estratégias; não promover estratégias sem evidências científicas suficientes).
+3. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível (atualmente SQLite file-based via LUMINOR_DB_URL).
+4. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado).

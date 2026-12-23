@@ -289,12 +289,23 @@ def executar_ativo(
 
     for gen in range(n_geracoes):
         t_gen = time.perf_counter()
-        # Checkpoint da geracao atual (populacao, RNG, candidatos avaliados)
+        # Checkpoint da geracao atual (populacao completa, RNG, candidatos avaliados)
         db.checkpoint(exp_id, f"GERACAO_{gen}", {
             "geracao": gen,
             "pop_size": len(pop),
             "semilla": _SEMILLA,
             "candidatos_avaliados": len([i for i in pop if i.avaliado()]),
+            "populacao": [
+                {
+                    "genoma": i.genoma.__dict__,
+                    "fitness": i.fitness,
+                    "objetivos": i.objetivos,
+                    "metricas": i.metricas,
+                    "geracao": i.geracao,
+                }
+                for i in pop
+            ],
+            "rng_state": rng.getstate(),
             "tempo_geracao_seg": round(time.perf_counter() - t_inicio, 2),
         })
 
@@ -707,7 +718,7 @@ def main() -> int:
             f"ret_liq_final={r['metricas_final'].get('retorno_liq', 0):.4f} "
             f"sharpe={r['metricas_final'].get('sharpe', 0):.3f} "
             f"homologado={h.get('aprovada')} "
-            f"(dsr={h.get('dsr', 0):.3f}, pbo={h.get('pbo', 0):.3f}) "
+            f"(dsr={(h.get('dsr') or 0):.3f}, pbo={(h.get('pbo') or 0):.3f}) "
             f"B&H_ret={bh.get('retorno_liq', 0):.4f} "
             f"tempo={r.get('tempo_total_seg', 0):.1f}s"
         )
