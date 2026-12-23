@@ -71,8 +71,8 @@
 
 ### P5 — Strategy Discovery Engine
 - [ ] Teste de busca combinatória de indicadores
-- [ ] Teste de algoritmos evolutivos (mutação, cruzamento)
-- [ ] Teste de otimização bayesiana (Optuna)
+- [x] Teste de algoritmos evolutivos (mutação, cruzamento)
+- [x] Teste de otimização bayesiana (Optuna)
 - [ ] Teste de busca progressiva (eliminação)
 - [ ] Teste de ensemble
 - [ ] Teste de validação estrutural de estratégias
@@ -201,7 +201,7 @@
 - [ ] Teste de ativos analisados por segundo
 - [ ] Teste de tempo de backtest
 - [ ] Teste de consumo de RAM e CPU
-- [ ] Teste de escalabilidade
+- [x] Teste de escalabilidade
 - [ ] Teste de latência do scanner
 
 ## Tipos de Teste

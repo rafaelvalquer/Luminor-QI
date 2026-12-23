@@ -5,8 +5,8 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** P17 — Frontend Completo (implementado/testado); próximas: P18  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 436 testes)
-**Última atualização:** 2026-12-22 (suíte: 436 testes passando)
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 446 testes)
+**Última atualização:** 2026-12-23 (suíte: 446 testes passando)
 
 ## Progresso por Fase
 
@@ -36,7 +36,7 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P16 | Aprendizado Contínuo | TESTADO | core/strategy_monitor (models, metrics, detection, health, decisions, runner); Knowledge Engine promoção corrigida; TradeLedger para atribuição de performance; 33 testes P16. Champion/challenger paralelo pendente. |
 | P17 | Frontend Completo | TESTADO | API FastAPI (/health, /api/*) + frontend React+TypeScript+Vite com 9 páginas, tipo TypeScript espelhando Pydantic, build Vite aprovado, lint aprovado, typecheck aprovado |
 | P18 | Segurança e Governança | PENDENTE | Não iniciado |
-| P19 | Benchmark e Otimização | PENDENTE | Não iniciado |
+| P19 | Benchmark e Otimização | TESTADO | Benchmark com workers [1, 2, 4, 8, 16, 24, 32], paralelismo via ProcessPoolExecutor, cache de indicadores (evita recomputacao); testes: `test_benchmark.py` |
 
 > Nota: P7 é implementado/consolidado em P4 (não é módulo duplicado). P6 tem dois entregas distintas: "Data Ingestion Engine" (este, TESTADO) e "Especialização por Ação e Setor" (BLOQUEADO por dependência de dados reais).
 
@@ -49,6 +49,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 > **Knowledge Engine idempotente V5:** `registrar_estrategia` reutiliza a estratégia por (nome,tipo,ativo,setor) e `registrar_versao` não duplica versões idênticas (hash de conteúdo). Corrige risco de registros duplicados. Teste: `test_knowledge_idempotencia.py`.
 
 > **Pesquisa real V5:** `scripts/pesquisa_real.py` executa walk-forward + Optuna (limiares de momentum/reversão) sobre preços reais do Parquet, otimizando no treino, com teste final intocado, e registra no Knowledge Engine de forma idempotente. Resultado ITUB4/2018–2025: 27 janelas, sharpe de teste negativo e overfitting estimado alto → **resultados negativos preservados** (sem promoção). Teste: `test_research_optimizacao.py`.
+>
+> **Pesquisa evolutiva V5:** `core/research/evolucao.py` implementa algoritmo evolutivo (NSGA-II simplificado) com mutação, cruzamento, penalidade de complexidade, especialização por contexto (ativo/setor/regime), combinação de indicadores (ensemble) e split walk-forward intocado (teste final nunca alimenta a seleção). `scripts/orquestrador_pesquisa.py` executa o ciclo GERAR→TESTAR→OTIMIZAR→VALIDAR→CLASSIFICAR→REGISTRAR→EVOLUIR com checkpoint/retomada idempotente. Testes: `test_evolucao.py`, `test_orquestrador_pesquisa.py`.
 
 ## Bloqueios Atuais
 

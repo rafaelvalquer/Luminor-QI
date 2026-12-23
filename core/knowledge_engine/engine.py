@@ -8,8 +8,10 @@ e origem. Nenhuma estratégia é promovida sem validação estatística.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
+import threading
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
@@ -41,6 +43,17 @@ class RegistroResultado:
     mensagem: str
 
 
+def _com_lock(metodo: Any) -> Any:
+    """Executa o metodo sob lock (concorrencia segura)."""
+
+    @functools.wraps(metodo)
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+        with self._lock:
+            return metodo(self, *args, **kwargs)
+
+    return wrapper
+
+
 class KnowledgeEngine:
     """Gerencia o registro, versionamento e consulta de estratégias.
 
@@ -60,6 +73,7 @@ class KnowledgeEngine:
         self._contador_ids: dict[str, int] = {}
         self._por_identidade: dict[tuple[Any, ...], str] = {}
         self._versao_por_hash: dict[tuple[str, str], str] = {}
+        self._lock = threading.RLock()
         self._db_url = db_url
         self._session_factory = None
         if db_url is not None:
@@ -210,6 +224,7 @@ class KnowledgeEngine:
         self._contador_ids[prefixo] = n
         return f"{prefixo}_{n:04d}"
 
+    @_com_lock
     def registrar_estrategia(
         self,
         nome: str,
@@ -244,6 +259,16 @@ class KnowledgeEngine:
         record = StrategyRecord(strategy=strategy)
         self._estrategias[strategy_id] = record
         self._por_identidade[identidade] = strategy_id
+        strategy.historico_alteracoes.append(
+            {
+                "acao": "registro_estrategia",
+                "em": datetime.now().isoformat(),
+                "strategy_id": strategy_id,
+                "nome": nome,
+                "tipo": tipo,
+                "ativo": ativo,
+            }
+        )
         self._persist()
         return RegistroResultado(
             sucesso=True,
@@ -252,6 +277,7 @@ class KnowledgeEngine:
             mensagem=f"Estratégia '{nome}' registrada com ID {strategy_id}",
         )
 
+    @_com_lock
     def registrar_versao(
         self,
         strategy_id: str,
@@ -308,6 +334,15 @@ class KnowledgeEngine:
         record.strategy.versao_atual = versao
         record.strategy.atualizado_em = datetime.now()
         self._versao_por_hash[(strategy_id, h)] = version_id
+        record.strategy.historico_alteracoes.append(
+            {
+                "acao": "registro_versao",
+                "em": datetime.now().isoformat(),
+                "versao_id": version_id,
+                "versao": versao,
+                "origem": origem,
+            }
+        )
         self._persist()
 
         # Registra entrada de conhecimento para a nova versão
@@ -326,6 +361,10 @@ class KnowledgeEngine:
             mensagem=f"Versão {versao} registrada para estratégia {strategy_id}",
         )
 
+    @_com_lock
+    @_com_lock
+    @_com_lock
+    @_com_lock
     def _adicionar_conhecimento(
         self,
         strategy_id: str,
@@ -356,7 +395,7 @@ class KnowledgeEngine:
         record = self._estrategias[strategy_id]
         record.conhecimento.append(entry)
         return entry
-
+    @_com_lock
     def registrar_validacao(
         self,
         strategy_id: str,
@@ -394,6 +433,14 @@ class KnowledgeEngine:
             observacoes=observacoes,
             tags=["validacao"],
         )
+        record.strategy.historico_alteracoes.append(
+            {
+                "acao": "validacao",
+                "em": datetime.now().isoformat(),
+                "versao_id": versao_id,
+                "metricas": metricas_validacao,
+            }
+        )
         self._persist()
 
         return RegistroResultado(
@@ -403,6 +450,7 @@ class KnowledgeEngine:
             mensagem=f"Validação registrada para versão {versao_id}",
         )
 
+    @_com_lock
     def registrar_rejeicao(
         self,
         strategy_id: str,
@@ -428,6 +476,15 @@ class KnowledgeEngine:
             observacoes=observacoes,
             tags=["rejeitada"],
         )
+        record = self._estrategias[strategy_id]
+        record.strategy.historico_alteracoes.append(
+            {
+                "acao": "rejeicao",
+                "em": datetime.now().isoformat(),
+                "versao_id": versao_id,
+                "motivo": motivo,
+            }
+        )
         self._persist()
 
         return RegistroResultado(
@@ -437,6 +494,7 @@ class KnowledgeEngine:
             mensagem=f"Rejeição registrada para versão {versao_id}",
         )
 
+    @_com_lock
     def promover_estrategia(
         self,
         strategy_id: str,
@@ -507,16 +565,19 @@ class KnowledgeEngine:
             mensagem=f"Versão {versao_obj.versao} promovida como ativa para estratégia {strategy_id}",
         )
 
+    @_com_lock
     def listar_estrategias(self, ativa_apenas: bool = False) -> list[StrategyRecord]:
         """Lista todas as estratégias registradas."""
         if ativa_apenas:
             return [r for r in self._estrategias.values() if r.strategy.ativa]
         return list(self._estrategias.values())
 
+    @_com_lock
     def buscar_estrategia(self, strategy_id: str) -> StrategyRecord | None:
         """Busca uma estratégia por ID."""
         return self._estrategias.get(strategy_id)
 
+    @_com_lock
     def buscar_versao(self, strategy_id: str, versao: int) -> StrategyVersion | None:
         """Busca uma versão específica de uma estratégia."""
         record = self._estrategias.get(strategy_id)
@@ -527,6 +588,7 @@ class KnowledgeEngine:
                 return v
         return None
 
+    @_com_lock
     def versao_recomendada(self, strategy_id: str) -> StrategyVersion | None:
         """Retorna a versão mais recente promovida (champion) da estratégia.
 
@@ -547,14 +609,17 @@ class KnowledgeEngine:
                 return v
         return None
 
+    @_com_lock
     def filtrar_por_tipo(self, tipo: str) -> list[StrategyRecord]:
         """Filtra estratégias por tipo (ex: 'sma_crossover')."""
         return [r for r in self._estrategias.values() if r.strategy.tipo == tipo]
 
+    @_com_lock
     def filtrar_por_ativo(self, ativo: str) -> list[StrategyRecord]:
         """Filtra estratégias por ativo."""
         return [r for r in self._estrategias.values() if r.strategy.ativo == ativo]
 
+    @_com_lock
     def definir_homologacao(
         self,
         strategy_id: str,
@@ -606,6 +671,7 @@ class KnowledgeEngine:
             mensagem=f"Homologação definida: {estado}",
         )
 
+    @_com_lock
     def desativar_estrategia(
         self,
         strategy_id: str,
@@ -650,6 +716,7 @@ class KnowledgeEngine:
             mensagem=f"Estratégia desativada: {motivos}",
         )
 
+    @_com_lock
     def resumo(self) -> dict[str, Any]:
         """Retorna um resumo da base de conhecimento."""
         total = len(self._estrategias)
