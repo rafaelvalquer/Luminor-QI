@@ -40,29 +40,28 @@
 | EXP-C | 50 | 128 | 100 | ~1.286.400 | PENDENTE |
 | EXP-D | 100 | 256 | 200 | ~10.265.600 | PENDENTE |
 
-## Campanha EXP-A — em execucao
+## Campanha EXP-A — CONCLUIDA (parcial)
 
 - Universo: ITUB4, BBAS3, PETR4, VALE3, WEGE3
-- Periodos: 2019_2022 (994 c/ativo) e 2010_2014 (1238 c/ativo) — unicos com dados suficientes para todos os 5 ativos
-- Parametros: pop=32, geracoes=20, janela_final=60, seed=42
+- Periodos: 2019_2022 (994 c/ativo) e 2010_2014 (1238 c/ativo)
+- Parametros: pop=32, geracoes=20, janela_final=60, seed=42, max_workers=4
 - Motor: core.execution.MotorExecucao (versao 5.1.0)
-- Validacao: walk-forward + teste final intocado + DSR/PSR/PBO/CSCV + correcao multipla hipotese
+- Resultados: 16 experimentos, 1636 candidatos, 12 homologacoes, 6 resultados finais
 - Relatorios: reports/research/exp-a/ (relatorio_exp_a.md, resultados_exp_a.csv, resultados_exp_a.json)
 - Banco: data/lab_exp_a.db (SQLite)
-- Iniciado em: 2026-12-23 (processo background PID 4136, max_workers=4)
-- Periodos 2008_2009, 2015_2016, 2020, 2021_2022, 2023_2024: < 500 candles para pelo menos um ativo -> ignorados neste lote (necessariam reducao do threshold ou janelas menores)
+- Concluido em: 2026-12-23
+- Nenhum candidato homologado (resultados cientificos validos, sem promocao sem evidencia)
 
-### Periodos economicos planejados para EXP-A
-1. bolha_pontocom_crise_2000_2002
-2. alta_commodities_2003_2007
-3. crise_financeira_global_2008_2009 (EM EXECUCAO)
-4. recuperacao_pos_crise_2010_2014
-5. crise_politica_economica_2015_2016
-6. recuperacao_lenta_2017_2019
-7. pandemia_2020
-8. alta_juros_inflacao_2021_2022
-9. juros_elevados_2023_2024
-10. periodo_corrente_2025_2026
+### Periodos economicos planejados (nao executados — dados insuficientes para pelo menos um ativo)
+- 2008_2009, 2015_2016, 2020, 2021_2022, 2023_2024, 2025_2026 (< 500 candles para pelo menos um dos 5 ativos)
+- Para periodos curtos, considerar reduzir janela_final ou usar janelas menores
+
+## Proximas acoes
+
+1. Iniciar EXP-A nos periodos curtos com threshold ajustado (janela_final menor).
+2. Iniciar EXP-B (20 ativos, pop=64, geracoes=50) — requer mais tempo/memoria.
+3. Especializacao por setor e regime de mercado.
+4. Combinacao de indicadores (ensemble) e validacao fora da amostra.
 
 ## Bloqueios de confiabilidade (corrigidos — V5)
 
