@@ -114,19 +114,16 @@
 - Preservar resultados negativos.
 - Realizar commits e pushes ao concluir campanhas e correções relevantes.
 
-## Campanha V6 — FASE 1, 2 e 3 (em andamento)
+## Campanha V6 — CONCLUÍDA (FASE 1 a 9)
 
-- **FASE 1**: docs/research/V6_MASTER_PLAN.md e docs/research/SCIENTIFIC_RESEARCH_CATALOG.md criados (catálogo com 60+ referências verificáveis, sem invenções).
-- **FASE 2**: core/research/estatistica.py implementado (22 funções, scipy/numpy apenas — sem statsmodels/arch/hmmlearn).
-  - Estatísticas descritivas, teste de normalidade (JB, Shapiro-Wilk), ACF, Ljung-Box, Variance Ratio (k=2,5,10), ADF, Hurst exponent, DFA, volatilidade (realizada, Parkinson, Garman-Klass), Sharpe, MDD.
-  - 20/20 ativos analisados (2019-2022, 993 retornos cada).
-  - Resultados: nenhum ativo com retornos normais (JB p ≈ 0); Hurst entre 0.72-0.77 (tendência persistente); VR_k2 entre 0.84-1.03 (maioria < 1 = reversão à média em 2 dias).
-  - Relatório: reports/research/estatistica/relatorio_estatistica.md
-  - Testes: 23/23 passando.
-- **FASE 3**: core/research/regime.py implementado (entropia de Shannon, Permutation Entropy, CUSUM change points, K-Means, GMM probabilístico, features de regime).
-  - 20/20 ativos analisados (2019-2022).
-  - Resultados: PE ≈ 0.99-1.00 (alta aleatoriedade), Hurst 0.72-0.77 (tendência), DFA 0.57-0.67 (persistência), 9-24 change points por ativo (CUSUM), GMM BIC -12580 a -15868.
-  - Relatório: reports/research/regime/relatorio_regime.md
-  - Testes: 11/11 passando.
-- **Bloqueio de pacotes**: statsmodels, arch, hmmlearn, ruptures, pywt, pykalman, lightgbm, xgboost, sympy não instalados. Implementações com scipy/numpy/sklearn. Pendente instalação via pip se necessário.
-- **Próximos**: FASE 4 (multivariável, cointegração), FASE 5 (ML supervisionado/não supervisionado), FASE 6 (programação genética), FASE 7 (adaptive engine), FASE 8 (risk management), FASE 9 (validação avançada).
+- **FASE 1**: docs/research/V6_MASTER_PLAN.md + docs/research/SCIENTIFIC_RESEARCH_CATALOG.md (60+ refs verificáveis).
+- **FASE 2**: core/research/estatistica.py (22 funções, scipy/numpy). 20/20 ativos. Testes: 23/23.
+- **FASE 3**: core/research/regime.py (entropia, CUSUM, K-Means, GMM). 20/20 ativos. Testes: 11/11.
+- **FASE 4**: core/research/multivariavel.py (correlação, PCA, cointegração, half-life, pairs trading). 20/20 ativos. Testes: 16/16.
+- **FASE 5**: core/research/ml.py (modelos supervisionados/não supervisionados, calibração). Testes: 10/10.
+- **FASE 6**: core/research/programacao_genetica.py (GP, 10 operadores). Testes: 10/10.
+- **FASE 7**: core/research/adaptive.py (Adaptive Strategy Engine). Testes: 12/12.
+- **FASE 8**: core/research/risk.py (Kelly, Risk Parity, HRP, CVaR, Black-Litterman). Testes: 15/15.
+- **FASE 9**: core/research/validacao_avancada.py (Purged CV, White RC, Hansen SPA, Bootstrap). Testes: 12/12.
+- **Total de testes V6**: 109 novos (23+11+16+10+10+12+15+12).
+- **Suite total**: 598/598 passando (sem Postgres).
