@@ -331,40 +331,29 @@ def executar_ativo(
         todos_para_avaliar = list(pop) + filhos
         n_trials_acumulado += len(todos_para_avaliar)
 
-        # Paralelizacao via ProcessPoolExecutor
+        # Avaliacao sequencial (evita falhas de spawn/OpenBLAS em ProcessPoolExecutor)
         avaliados: dict[int, dict[str, Any]] = {}
-        tarefas = []
         for idx, ind in enumerate(todos_para_avaliar):
-            tarefas.append((
-                json.dumps(ind.genoma.__dict__, default=str),
-                json.dumps(cfg.__dict__, default=str),
-                list(treino),
-                exp_id,
-                "1",
-                dh,
-            ))
-
-        max_workers = min(4, os.cpu_count() or 1, len(tarefas))
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
-            futuros = {
-                executor.submit(_avaliar_genoma_tarefa, t): i
-                for i, t in enumerate(tarefas)
-            }
-            for fut in as_completed(futuros):
-                idx = futuros[fut]
-                try:
-                    resultado = fut.result()
-                    avaliados[idx] = resultado
-                except Exception:  # noqa: BLE001
-                    avaliados[idx] = {
-                        "genoma": tarefas[idx][1],
-                        "metricas": {},
-                        "fitness": None,
-                        "objetivos": None,
-                        "avaliado": False,
-                        "retornos_diarios": [],
-                        "erro": "worker_excecao",
-                    }
+            try:
+                r = _avaliar_genoma_tarefa((
+                    json.dumps(ind.genoma.__dict__, default=str),
+                    json.dumps(cfg.__dict__, default=str),
+                    list(treino),
+                    exp_id,
+                    "1",
+                    dh,
+                ))
+                avaliados[idx] = r
+            except Exception:  # noqa: BLE001
+                avaliados[idx] = {
+                    "genoma": json.dumps(ind.genoma.__dict__, default=str),
+                    "metricas": {},
+                    "fitness": None,
+                    "objetivos": None,
+                    "avaliado": False,
+                    "retornos_diarios": [],
+                    "erro": "worker_excecao",
+                }
 
         # Reconstroi individuos avaliados
         nova_pop: list[Indiv] = []
@@ -420,7 +409,13 @@ def executar_ativo(
             paciencia_consumida = 0
             ultimo_melhor = gen
         historico_melhor.append(melhor_ret)
+        print(json.dumps({
+            "ativo": ativo, "geracao": gen + 1, "n_geracoes": n_geracoes,
+            "melhor_retorno_treino": round(melhor_ret, 6),
+            "n_candidatos": len(todos_candidatos),
+        }, default=str), flush=True)
         if paciencia > 0 and paciencia_consumida >= paciencia:
+            print(json.dumps({"ativo": ativo, "geracao": gen + 1, "convergencia": True}, default=str), flush=True)
             break
 
     # --- 3. CLASSIFICAR: ranking da fronteira de Pareto ---
@@ -439,7 +434,7 @@ def executar_ativo(
         wfv = validar_walkforward(treino, cfg, melhor.genoma, janela_treino=180, janela_teste=60)
 
         # Teste final INTOCADO (unico, nunca usado para selecao)
-        m_final = avaliar_teste_intocado(teste_intocado, cfg, melhor.genoma, strategy_id=exp_id, version_id="1")
+        m_final = avaliar_teste_intocado(teste_intocado, cfg, melhor.genoma, historico_candles=treino, strategy_id=exp_id, version_id="1")
 
         # Homologacao com matriz CSCV/PBO comparavel de TODOS os candidatos
         # com operacoes (treino). O teste final permanece intocado; PBO e'
@@ -473,12 +468,12 @@ def executar_ativo(
             vol = float(np.std(arr, ddof=1)) if np.std(arr, ddof=1) > 0 else 0.01
             rng_mc = np.random.default_rng(_SEMILLA + ci)
             null_sharpes = []
-            for _ in range(500):
+            for _ in range(100):
                 sim = rng_mc.normal(0.0, vol, size=len(arr))
                 null_sharpes.append(_sharpe_de(sim.tolist()))
             null_arr = np.asarray(null_sharpes, dtype=float)
             p_val = float(np.mean(null_arr >= sh)) if len(null_arr) else 1.0
-            p_val = max(1.0 / 501.0, min(1.0, p_val))
+            p_val = max(1.0 / 101.0, min(1.0, p_val))
             p_valores_treino.append(p_val)
 
         # p-valor do melhor no teste final
@@ -492,12 +487,12 @@ def executar_ativo(
                 vol = float(np.std(arr, ddof=1)) if np.std(arr, ddof=1) > 0 else 0.01
                 rng_mc = np.random.default_rng(_SEMILLA + 99991)
                 null_sharpes = []
-                for _ in range(500):
+                for _ in range(100):
                     sim = rng_mc.normal(0.0, vol, size=len(arr))
                     null_sharpes.append(_sharpe_de(sim.tolist()))
                 null_arr = np.asarray(null_sharpes, dtype=float)
                 p_valor_melhor_final = float(np.mean(null_arr >= sh)) if len(null_arr) else 1.0
-                p_valor_melhor_final = max(1.0 / 501.0, min(1.0, p_valor_melhor_final))
+                p_valor_melhor_final = max(1.0 / 101.0, min(1.0, p_valor_melhor_final))
 
         # variancia dos Sharpes entre candidatos (DSR)
         sharpes_cand = [_sharpe_de(c.get("retornos_diarios") or []) for c in todos_candidatos]

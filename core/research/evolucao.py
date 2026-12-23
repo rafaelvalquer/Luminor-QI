@@ -804,10 +804,11 @@ def otimizar_nsga2_optuna(
         restantes = list(opcoes)
         for i in range(n):
             nome = f"{prefixo}_{i}"
-            opts = [o for o in restantes if o not in escolhidos]
-            if not opts:
-                break
-            escolhidos.append(trial.suggest_categorical(nome, opts))
+            # Optuna nao permite espacos de valores dinamicos; usa todas as
+            # opcoes fixas e remove duplicatas apos a sugestao.
+            escolha = trial.suggest_categorical(nome, list(opcoes))
+            if escolha not in escolhidos:
+                escolhidos.append(escolha)
         return tuple(escolhidos)
 
     def objective(trial: "optuna.Trial") -> list[float]:
@@ -977,6 +978,7 @@ def avaliar_teste_intocado(
     cfg: Any,
     genoma: Genoma,
     *,
+    historico_candles: Sequence[Any] | None = None,
     strategy_id: str | None = None,
     version_id: str | None = None,
 ) -> dict[str, float]:
@@ -984,10 +986,13 @@ def avaliar_teste_intocado(
 
     Deve ser chamado APOS toda a pesquisa/validacao, com o genoma escolhido.
     Nunca usa a ultima janela walk-forward como substituto.
+    `historico_candles` (treino) e usado para aquecimento de indicadores
+    sem vazar informacao do teste final.
     """
     funcao, params = decodificar(genoma)
     return avaliar_estrategia(
         candles_teste, funcao, params, cfg,
+        historico_candles=historico_candles,
         strategy_id=strategy_id, version_id=version_id,
     )
 

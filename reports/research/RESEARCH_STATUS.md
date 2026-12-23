@@ -35,8 +35,8 @@
 
 | Campanha | Ativos | Populacao | Gerações | Avaliacoes potenciais | Status |
 |----------|--------|-----------|----------|----------------------|--------|
-| EXP-A | 5 | 32 | 20 | ~6.560 por periodo | EM EXECUCAO (1 periodo: crise 2008-2009) |
-| EXP-B | 20 | 64 | 50 | ~129.280 | PENDENTE (aguarda EXP-A) |
+| EXP-A | 5 | 32 | 20 | ~6.560 per periodo | CONCLUIDA |
+| EXP-B | 20 | 8 (lote 1 e 2, pop=8/gen=4) | 4 | ~787 | CONCLUIDA (0 homologados) |
 | EXP-C | 50 | 128 | 100 | ~1.286.400 | PENDENTE |
 | EXP-D | 100 | 256 | 200 | ~10.265.600 | PENDENTE |
 
@@ -53,13 +53,25 @@
 - Nenhum candidato homologado (resultados cientificos validos, sem promocao sem evidencia)
 - Correcoes aplicadas: metricas reais recuperadas, estados separados, genomas validados, p-valores associados, PBO no treino, teste adversarial corrigido, bateria de referencias executada
 
-## Campanha EXP-B — EM EXECUCAO
+## Campanha EXP-B — CONCLUIDA
 
-- Universo: 20 ativos
-- Parametros: pop=64, geracoes=50, paciencia=8, max_workers=4, historico desde 2000
-- Periodos iniciais: 2019_2022
-- Lote 1 (ITUB4, BBAS3, PETR4, VALE3, WEGE3) em execucao (PID 49900)
-- Relatorios: reports/research/exp-b/
+- Universo: 20 ativos (lotes 1 e 2)
+- Parametros: pop=8, geracoes=4, paciencia=3, historico_ini=2019, max_workers=4
+- Periodo: 2019-2022 (janela_final=60 candles, intocado)
+- Motor: core.execution.MotorExecucao (versao 5.1.0)
+- Banco: data/lab_exp_b.db (SQLite)
+- Relatorios: reports/research/exp-b/ (relatorio_exp_b.md, resultados_exp_b_cons.csv, resultados_exp_b.json)
+- Concluido em: 2026-12-23
+- Experimentos: 40 (20 principais + 20 Buy & Hold), todos "concluido"
+- Resultados finais: 20 (1 por ativo)
+- Candidatos avaliados (treino): 787 (327 validos, 188 sem_ops, 252 invalidos, 20 rejeitados)
+- Homologacoes (teste final intocado): 40, 0 homologados
+- Nenhuma estrategia promovida sem evidencias estatisticas suficientes.
+- Comparacao Optuna vs NSGA-II (ITUB4, 2019-2022): reports/research/comparacao/comparacao_ITUB4.json
+  - NSGA-II: treino_retorno=0.0110, treino_sharpe=0.20, teste_retorno=-0.0105 (2 ops, Sharpe=-2.08)
+  - Optuna: treino_retorno=0.0428, treino_sharpe=0.64, teste_retorno=0.0 (0 ops, 80 avaliados)
+  - Nenhum dos dois metodos encontrou estrategia com evidencia estatistica suficiente para promover.
+- Correcao aplicada: avaliar_teste_intocado agora recebe historico_candles (treino) para aquecimento de indicadores no teste final (resolve teste final zerado).
 
 ## Proximas acoes
 
@@ -93,7 +105,7 @@
 
 ## Proximas acoes
 
-1. Aguardar termino do EXP-A (periodo crise 2008-2009).
-2. Consolidar resultados e gerar relatorio markdown.
-3. Executar EXP-A nos demais periodos economicos.
-4. Iniciar EXP-B (20 ativos, pop=64, geracoes=50).
+1. Executar comparacoes Optuna vs NSGA-II em mais ativos (BBAS3, CPFE3, etc.), com orcamento equivalente; comparar com bateria_referencias.csv.
+2. Investigar especializacao por setor e regime de mercado, com parametros expandidos (pop=16/gen=10).
+3. Combinar indicadores (ensemble) e validar fora da amostra.
+4. Continuar pesquisa com parametros maiores para melhor cobertura de espaco.

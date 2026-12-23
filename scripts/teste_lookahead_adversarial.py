@@ -97,8 +97,8 @@ def main() -> int:
     if melhor is not None:
         from core.research.evolucao import avaliar_teste_intocado
 
-        m_teste_original = avaliar_teste_intocado(teste_final, cfg, melhor.genoma, strategy_id="exp_test", version_id="1")
-        m_teste_alterado = avaliar_teste_intocado(teste_final_alterado, cfg, melhor.genoma, strategy_id="exp_test", version_id="1")
+        m_teste_original = avaliar_teste_intocado(teste_final, cfg, melhor.genoma, historico_candles=treino, strategy_id="exp_test", version_id="1")
+        m_teste_alterado = avaliar_teste_intocado(teste_final_alterado, cfg, melhor.genoma, historico_candles=treino, strategy_id="exp_test", version_id="1")
         print(
             f"\nTeste original: retorno_liq={m_teste_original.get('retorno_liq'):.4f} "
             f"sharpe={m_teste_original.get('sharpe'):.3f}"

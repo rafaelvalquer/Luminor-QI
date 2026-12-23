@@ -1,0 +1,1195 @@
+{
+  "campanha": "EXP-B",
+  "gerado_em": "2026-12-23T11:57:18.259799",
+  "commit": "4970bc6a429b",
+  "seed": 42,
+  "n_experimentos": 40,
+  "n_resultados_finais": 20,
+  "n_candidatos_total": 787,
+  "n_candidatos_por_estado": {
+    "invalido": 252,
+    "sem_operacoes": 188,
+    "rejeitado": 20,
+    "valido": 327
+  },
+  "n_homologacoes": 40,
+  "n_homologados": 0,
+  "resultados": [
+    {
+      "ativo": "ITUB4",
+      "periodo": "exp_ITUB4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": -0.010466123508142577,
+        "sharpe_teste": -2.0821859028040706,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.016235758997875025,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -40.6017624214415
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='combinada', indicadores=('macd',), regras=(), filtros=(), parametros={'modo': 'sma+rsi'})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-2.06",
+          "dsr_below:0.000",
+          "pbo_above:0.623",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 1.675279876623836e-299,
+        "pbo": 0.623015873015873,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.87
+      },
+      "buy_hold": {
+        "retorno_liq": -0.1657841272821139,
+        "sharpe": -2.399601634470936,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "139b872b3ccc4e23edb8c3838199e978ad028c5a21162479a162fa2d6bc8ce82",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 52.44
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 39,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "BBAS3",
+      "periodo": "exp_BBAS3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -35.23364620988571
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='adx', indicadores=('bollinger', 'rsi'), regras=(), filtros=('volatilidade', 'tendencia_curta'), parametros={'window': 20, 'z': 1.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 0.0003666508703322867,
+        "pbo": 0.46825396825396826,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": -0.13916991638567133,
+        "sharpe": -1.2670095341767231,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "551b05c5e0ca08a48d46e7232a1c4956900f194369f4f38d432c403039239942",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 98.02
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 28,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "exp_PETR4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": -0.008029314747985405,
+        "sharpe_teste": -0.9990899569984285,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.02050832170070405,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -6.306603807856794
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='rsi', indicadores=(), regras=('confirma',), filtros=(), parametros={'window': 20, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-0.99",
+          "dsr_below:0.000",
+          "pbo_above:0.595",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 1.1426900814487005e-36,
+        "pbo": 0.5952380952380952,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.7
+      },
+      "buy_hold": {
+        "retorno_liq": -0.24438926235055247,
+        "sharpe": -1.9830218504300656,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "0ff3e4a3b84da0fe484fb6e85b2b2da53abcbb3223694a6070f4b01d92146625",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 72.81
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 38,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "exp_VALE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0008192875187638116,
+        "sharpe_teste": 0.16018657153321367,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.009853997736048357,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -0.3761394037503787
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=('atr', 'bollinger'), regras=('confirma',), filtros=('tendencia_curta',), parametros={'fast': 25.0, 'slow': 26.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sharpe_teste_below:0.16",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 2.728732878717434e-08,
+        "pbo": 0.49603174603174605,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.47
+      },
+      "buy_hold": {
+        "retorno_liq": 0.14120952124798292,
+        "sharpe": 1.6662017530749562,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "34dcd85fc0c5cfcdfd98ed8f131ce264d156685ef72174ea64439e4417c37d5d",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 107.25
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 36,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "exp_WEGE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.013833689387535486,
+        "sharpe_teste": 1.564905711452287,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.014853320927865978,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -2.4126139960218786
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=(), filtros=('tendencia', 'volatilidade'), parametros={'fast': 25, 'slow': 26})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "pbo_above:0.841",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 1.0,
+        "pbo": 0.8412698412698413,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.21
+      },
+      "buy_hold": {
+        "retorno_liq": 0.13833689387535553,
+        "sharpe": 1.760174112535764,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "4ea15f5b9a755cc9617ea52399d49cee934c726e42ca4d9f726ef3acc3600221",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 73.41
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 45,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "BBDC4",
+      "periodo": "exp_BBDC4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": 0.0
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='adx', indicadores=(), regras=(), filtros=('tendencia',), parametros={'window': 20.0, 'limiar': 25.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 8.408493835920962e-16,
+        "pbo": 0.21825396825396826,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": -0.2994043303730364,
+        "sharpe": -3.0187249859094574,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "09e5aab06544f7edd4fbd8cb52f86ea8a6c57fb58a9ef9663ed4698eea1d07fb",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 48.62
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 26,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "SANB11",
+      "periodo": "exp_SANB11_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.00034052866632472423,
+        "sharpe_teste": 0.10465583937245612,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.0020003308954510777,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -20.3126365888039
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='macd', indicadores=('adx', 'atr'), regras=('confirma',), filtros=(), parametros={'fast': 25, 'slow': 26, 'sinal': 9.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sharpe_teste_below:0.10",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 8.73156582098295e-06,
+        "pbo": 0.2222222222222222,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.48
+      },
+      "buy_hold": {
+        "retorno_liq": -0.12982367198019373,
+        "sharpe": -1.6265673591102692,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "9d1f35f534ab11f568c73983db1e75fd74aa1c4de4a9d678796c813bcacd297c",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 59.86
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 33,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "TAEE4",
+      "periodo": "exp_TAEE4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": -0.002655375874125898,
+        "sharpe_teste": -0.9762098615767035,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.006943656343656359,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -1.6214319805418298
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='rsi', indicadores=(), regras=('confirma',), filtros=(), parametros={'window': 20, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-0.97",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 2.3451726333338828e-43,
+        "pbo": 0.19047619047619047,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.7
+      },
+      "buy_hold": {
+        "retorno_liq": -0.12879549950805624,
+        "sharpe": -2.1878410496529037,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "f784fda1496249a185e7e9b48c3edfc24456a9cdf2568db931a530a98507e1b8",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 105.67
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 28,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "EGIE3",
+      "periodo": "exp_EGIE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0009276847680621536,
+        "sharpe_teste": 0.9772567022241627,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.0015316771907641939,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -6.713143236434933
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='rsi', indicadores=(), regras=('confirma',), filtros=(), parametros={'window': 20, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "dsr_below:0.739",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 0.7392552126788249,
+        "pbo": 0.11904761904761904,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.32
+      },
+      "buy_hold": {
+        "retorno_liq": -0.050233162929432806,
+        "sharpe": -0.756045877397754,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "063aa8f8672d5f2528d23e835330ee96cdcea325229d0bb335d449cda4ce7ac1",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 55.89
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 25,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "CPFE3",
+      "periodo": "exp_CPFE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -3.617206065908702
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='rsi', indicadores=(), regras=('confirma',), filtros=(), parametros={'window': 20, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 9.76080484441629e-06,
+        "pbo": 0.11904761904761904,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": -0.06206610790669165,
+        "sharpe": -0.31248822639910573,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "2052e830185812f241f689be8c20b1fd509676b1ec5290870cb5d8b06efa4676",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 58.0
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 16,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "SAPR4",
+      "periodo": "exp_SAPR4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": 0.0
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='bollinger', indicadores=(), regras=(), filtros=(), parametros={'window': 20.0, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "pbo_above:0.560",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 6.846434162263953e-07,
+        "pbo": 0.5595238095238095,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": -0.0030847613924536166,
+        "sharpe": 0.13011033308282613,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "1d1655e65dc5457eecdfbf7827a28426ee6a345b81b37c11ba36f6b4c305d90b",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 42.17
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 20,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "SBSP3",
+      "periodo": "exp_SBSP3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": -0.0016555998405739514,
+        "sharpe_teste": -0.24783498528033215,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.012009414709016966,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -2.0253472269339405
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('confirma',), filtros=('tendencia',), parametros={'fast': 25, 'slow': 26})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-0.25",
+          "dsr_below:0.000",
+          "pbo_above:0.869",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 2.6174931195801697e-08,
+        "pbo": 0.8690476190476191,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.55
+      },
+      "buy_hold": {
+        "retorno_liq": -0.01655599840573918,
+        "sharpe": -0.0991835081985538,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "cf1c8bb2e2ece6c07785942cdd228e348039b36266ee83d4d6db6db7c98a084d",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 93.31
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 35,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "LEVE3",
+      "periodo": "exp_LEVE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.01659589130215844,
+        "sharpe_teste": 1.8341563266613523,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.01522493417511701,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -7.285805427183773
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('veto',), filtros=(), parametros={'fast': 12.0, 'slow': 80.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "pbo_above:0.560",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 1.0,
+        "pbo": 0.5595238095238095,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.18
+      },
+      "buy_hold": {
+        "retorno_liq": 0.24120896750308551,
+        "sharpe": 2.5816314801367244,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "ef6dc8d6adf910312e08dcf5398e7a801dcfba1b6fe9632cd9ce3b41c172f25d",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 91.11
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 37,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "EMBR3",
+      "periodo": "exp_EMBR3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -2.1225558576366597
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=('atr', 'bollinger'), regras=('confirma', 'saida_tendencia'), filtros=(), parametros={'fast': 12.0, 'slow': 177.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 5.902550703792492e-12,
+        "pbo": 0.24603174603174602,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": 0.11503087237900922,
+        "sharpe": 1.404315476592758,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "c98e6701fa465a5c78ba1036c32045bd3e37b5dd5700df1b3ad9ff11ce15a75a",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 107.47
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 32,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "KLBN4",
+      "periodo": "exp_KLBN4_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": -0.009188087662914457,
+        "sharpe_teste": -1.8995916620365205,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.017847759699846553,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -6.970477125498323
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='momentum', indicadores=(), regras=('saida_tendencia', 'confirma'), filtros=('tendencia', 'volatilidade'), parametros={'window': 20})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-1.88",
+          "dsr_below:0.000",
+          "pbo_above:0.563",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 8.721373987398335e-177,
+        "pbo": 0.5634920634920635,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.85
+      },
+      "buy_hold": {
+        "retorno_liq": 0.05461069781282557,
+        "sharpe": 0.9767879185690075,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "6e29b7566b8e4c4343d7b1acc7b5e16face9700740e933b85ad61f2628410f91",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 63.75
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 25,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "MDIA3",
+      "periodo": "exp_MDIA3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": -0.011425828146338413,
+        "sharpe_teste": -1.5185342924027303,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.019069559632380793,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -13.05417913407784
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=(), regras=('confirma',), filtros=('volatilidade', 'tendencia'), parametros={'fast': 12.0, 'slow': 26.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "retorno_liquido_negativo_no_teste_final",
+          "sharpe_teste_below:-1.51",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 8.96729983207235e-118,
+        "pbo": 0.39285714285714285,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.81
+      },
+      "buy_hold": {
+        "retorno_liq": -0.11425828146338435,
+        "sharpe": -1.405425707223861,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "734b81d4d57639503e43d793532e5e321b9317004c6e6b733e72f1038637e517",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 85.82
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 38,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "ABEV3",
+      "periodo": "exp_ABEV3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -35.905914791851245
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='rsi', indicadores=(), regras=('confirma',), filtros=(), parametros={'window': 20, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 1.1209946571931987e-05,
+        "pbo": 0.4722222222222222,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": -0.10321804126394696,
+        "sharpe": -1.7787733064757352,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "13c80e2b2c423ea97cfdad9ac151e9c0ac7e5a3e7428f15c29f0f101d9a120cd",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 60.38
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 23,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "PSSA3",
+      "periodo": "exp_PSSA3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0,
+        "sharpe_teste": 0.0,
+        "n_operacoes_teste": 0.0,
+        "mdd": 0.0,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": 0.0
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='bollinger', indicadores=(), regras=(), filtros=(), parametros={'window': 20.0, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sem_operacoes_no_teste_final",
+          "sharpe_teste_below:0.00",
+          "dsr_below:0.000",
+          "pbo_above:0.758",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 4.0047692939933477e-07,
+        "pbo": 0.7579365079365079,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.5
+      },
+      "buy_hold": {
+        "retorno_liq": 0.07917383035374659,
+        "sharpe": 1.0251520871046498,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "543ba63b76430c817cfbf054480e042b6f299036d93995177d859ed2494a85ab",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 65.5
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 18,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "BBSE3",
+      "periodo": "exp_BBSE3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.012861086032242453,
+        "sharpe_teste": 2.09818384902725,
+        "n_operacoes_teste": 6.0,
+        "mdd": 0.006068715277448528,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -8.34871320035974
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='ema_cross', indicadores=('bollinger',), regras=(), filtros=('volatilidade',), parametros={'fast': 12.0, 'slow': 72.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "pbo_above:0.595",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 1.0,
+        "pbo": 0.5952380952380952,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.16
+      },
+      "buy_hold": {
+        "retorno_liq": 0.2083805595927466,
+        "sharpe": 3.229121595813825,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "c52bde38e1452d31359e902e694c3b15c238dffdc7c76a56443583f8c3c014fc",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 100.2
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 40,
+      "tempo_total_seg": 0,
+      "erro": null
+    },
+    {
+      "ativo": "FLRY3",
+      "periodo": "exp_FLRY3_v5",
+      "periodo_ini": 2019,
+      "periodo_fim": 2022,
+      "metricas_final": {
+        "retorno_liq_teste": 0.0026386648235485755,
+        "sharpe_teste": -0.21700290489497356,
+        "n_operacoes_teste": 2.0,
+        "mdd": 0.00496241623452355,
+        "reconciliado": 1.0,
+        "walkforward_estabilidade": -7.583984167554112
+      },
+      "metricas_disponiveis": {
+        "retorno_liq_teste": true,
+        "sharpe_teste": true,
+        "n_operacoes_teste": true,
+        "mdd": true,
+        "reconciliado": true,
+        "walkforward_estabilidade": true
+      },
+      "melhor_genoma": "Genoma(familia='rsi', indicadores=(), regras=('confirma',), filtros=(), parametros={'window': 20, 'n_std': 2.0})",
+      "homologacao": {
+        "aprovada": false,
+        "estado": "rejeitado",
+        "motivos": [
+          "sharpe_teste_below:-0.22",
+          "dsr_below:0.000",
+          "pbo_above:0.929",
+          "p_valor_corrigido_above:1.0000"
+        ],
+        "dsr": 3.8139252483991115e-08,
+        "pbo": 0.9285714285714286,
+        "p_valor_corrigido": 1.0,
+        "p_valor_bruto_melhor": 0.55
+      },
+      "buy_hold": {
+        "retorno_liq": -0.16531902605548054,
+        "sharpe": -2.4115505502274006,
+        "n_operacoes": 2.0
+      },
+      "metadados": {
+        "dataset_hash": "166b4b4c99abdaad7aa2431444c682dbf9c1dda0da7bccf063e25e808be4c386",
+        "commit": "4970bc6a429b",
+        "motor_versao": "5.1.0",
+        "config_hash": "2de566f48b4f3002",
+        "seed": 42,
+        "ano_ini": 2019,
+        "ano_fim": 2022,
+        "pop_size": 8,
+        "n_geracoes_exec": 4,
+        "n_trials": 72,
+        "tempo_total_seg": 91.85
+      },
+      "n_candidatos_total": 64,
+      "n_candidatos_aprovados_treino": 41,
+      "tempo_total_seg": 0,
+      "erro": null
+    }
+  ]
+}
