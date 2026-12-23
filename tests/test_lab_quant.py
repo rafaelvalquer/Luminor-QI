@@ -79,7 +79,7 @@ def test_homologacao_rejeita_sem_operacoes():
         n_trials=10,
     )
     assert not r.aprovada
-    assert "sem_operacoes_no_teste" in r.motivos
+    assert "sem_operacoes_no_teste_final" in r.motivos
 
 
 def test_homologacao_rejeita_retorno_negativo():
