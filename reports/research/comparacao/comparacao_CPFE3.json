@@ -1,0 +1,59 @@
+{
+  "gerado_em": "2026-12-23T12:25:06.017073",
+  "commit": "9322843d7017",
+  "ativo": "CPFE3",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "rsi",
+      [],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "n_std",
+          2.0
+        ],
+        [
+          "window",
+          20
+        ]
+      ]
+    ],
+    "treino_retorno": 0.02061594839385128,
+    "treino_sharpe": 0.3196716591374401,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "reversao_media",
+      [
+        "rsi"
+      ],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "window",
+          47
+        ],
+        [
+          "z",
+          1.0
+        ]
+      ]
+    ],
+    "treino_retorno": 0.03941066114200109,
+    "treino_sharpe": 0.48283111229154535,
+    "teste_retorno": 0.0016984868342091453,
+    "teste_sharpe": 0.6593902887309363,
+    "teste_ops": 4.0,
+    "n_avaliados": 80
+  }
+}

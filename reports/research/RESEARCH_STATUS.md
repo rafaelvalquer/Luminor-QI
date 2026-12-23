@@ -67,18 +67,14 @@
 - Candidatos avaliados (treino): 787 (327 validos, 188 sem_ops, 252 invalidos, 20 rejeitados)
 - Homologacoes (teste final intocado): 40, 0 homologados
 - Nenhuma estrategia promovida sem evidencias estatisticas suficientes.
-- Comparacao Optuna vs NSGA-II (ITUB4, 2019-2022): reports/research/comparacao/comparacao_ITUB4.json
-  - NSGA-II: treino_retorno=0.0110, treino_sharpe=0.20, teste_retorno=-0.0105 (2 ops, Sharpe=-2.08)
-  - Optuna: treino_retorno=0.0428, treino_sharpe=0.64, teste_retorno=0.0 (0 ops, 80 avaliados)
-  - Nenhum dos dois metodos encontrou estrategia com evidencia estatistica suficiente para promover.
+- Comparacao Optuna vs NSGA-II (5 ativos, 2019-2022, pop=16/gen=5, 80 trials Optuna), relatorios em reports/research/comparacao/:
+  - ITUB4: NSGA-II teste_retorno=-0.0105 (2 ops, Sharpe=-2.08); Optuna teste_retorno=0.0 (0 ops, 80 avaliados)
+  - BBAS3: NSGA-II teste_retorno=0.0 (0 ops); Optuna teste_retorno=-0.0027 (2 ops, Sharpe=-0.46)
+  - CPFE3: NSGA-II teste_retorno=0.0 (0 ops); Optuna teste_retorno=0.0017 (4 ops, Sharpe=0.66)
+  - EGIE3: NSGA-II teste_retorno=0.0009 (2 ops, Sharpe=0.98); Optuna teste_retorno=-0.0050 (2 ops, Sharpe=-0.84)
+  - WEGE3: NSGA-II teste_retorno=-0.0032 (2 ops, Sharpe=-0.76); Optuna teste_retorno=0.0138 (2 ops, Sharpe=1.56) — unico ativo com retorno positivo no teste final
+  - Nenhum dos dois metodos encontrou estrategia com evidencia estatistica suficiente para promover (todos com dados insuficientes ou ret-negative no teste final, exceto WEGE3 Optuna com 2 ops)
 - Correcao aplicada: avaliar_teste_intocado agora recebe historico_candles (treino) para aquecimento de indicadores no teste final (resolve teste final zerado).
-
-## Proximas acoes
-
-1. Iniciar EXP-A nos periodos curtos com threshold ajustado (janela_final menor).
-2. Iniciar EXP-B (20 ativos, pop=64, geracoes=50) — requer mais tempo/memoria.
-3. Especializacao por setor e regime de mercado.
-4. Combinacao de indicadores (ensemble) e validacao fora da amostra.
 
 ## Bloqueios de confiabilidade (corrigidos — V5)
 

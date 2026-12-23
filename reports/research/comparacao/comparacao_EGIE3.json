@@ -1,0 +1,57 @@
+{
+  "gerado_em": "2026-12-23T12:29:58.195059",
+  "commit": "9322843d7017",
+  "ativo": "EGIE3",
+  "periodo": "2019-2022",
+  "nsga2": {
+    "melhor_genoma": [
+      "rsi",
+      [],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "n_std",
+          2.0
+        ],
+        [
+          "window",
+          20
+        ]
+      ]
+    ],
+    "treino_retorno": 0.005510221788948444,
+    "treino_sharpe": 0.15532708757741745,
+    "teste_retorno": 0.0009276847680621536,
+    "teste_sharpe": 0.9772567022241627,
+    "teste_ops": 2.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "sma_cross",
+      [
+        "macd"
+      ],
+      [],
+      [],
+      [
+        [
+          "fast",
+          142
+        ],
+        [
+          "slow",
+          15
+        ]
+      ]
+    ],
+    "treino_retorno": 0.008754624646376108,
+    "treino_sharpe": 0.2584298348432136,
+    "teste_retorno": -0.005023316292943281,
+    "teste_sharpe": -0.8449401415625841,
+    "teste_ops": 2.0,
+    "n_avaliados": 80
+  }
+}
