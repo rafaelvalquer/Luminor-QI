@@ -30,9 +30,9 @@ histórico, sem look-ahead e sem dados sintéticos na base real.
 | P14 | Stock Intelligence Engine | TESTADO |
 | P15 | Paper Trading Engine | TESTADO |
 | P16 | Aprendizado Contínuo | TESTADO |
-| P17 | Frontend Completo | PENDENTE |
-| P18 | Segurança e Governança | PENDENTE |
-| P19 | Benchmark e Otimização | PENDENTE |
+| P17 | Frontend Completo | TESTADO |
+| P18 | Segurança e Governança | TESTADO |
+| P19 | Benchmark e Otimização | TESTADO |
 
 ## Escopo atual (prioridade máxima): Real Market Data Collection & Historical Database
 Ver `DATA_COLLECTION_STATUS.md` para o registro de coleta/importação/validação/

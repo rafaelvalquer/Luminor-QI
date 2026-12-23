@@ -1,6 +1,7 @@
 // Cliente HTTP da API do Luminor Quant Lab (P17).
 // Consome os endpoints expostos por `apps/api/routes.py` (prefixo `/api`).
 // Todos os retornos são tipados com base nos modelos de resposta da API.
+// Integra autenticação JWT (P18): injeta Bearer token em requisições autenticadas.
 
 import axios, { type AxiosInstance, type AxiosError } from 'axios'
 
@@ -12,6 +13,15 @@ export const api: AxiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
   timeout: 30000,
+})
+
+// Interceptor de requisição: injeta Bearer token quando houver sessão ativa
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('luminor_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
 })
 
 api.interceptors.response.use(
@@ -172,6 +182,61 @@ export async function runBacktest(req: BacktestRequest): Promise<BacktestRespons
 
 export async function getStockAnalysis(ticker: string): Promise<StockAnalysisDetail> {
   const { data } = await api.get<StockAnalysisDetail>(`/api/stocks/${encodeURIComponent(ticker)}`)
+  return data
+}
+
+// ---------------------------------------------------------------------------
+// Autenticação (P18)
+// ---------------------------------------------------------------------------
+
+export interface LoginRequest {
+  username: string
+  password: string
+}
+
+export interface UserOut {
+  id: string
+  username: string
+  email: string
+  role: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface TokenResponse {
+  access_token: string
+  token_type: string
+  user: UserOut
+}
+
+export async function login(username: string, password: string): Promise<TokenResponse> {
+  const { data } = await api.post<TokenResponse>('/api/auth/login', { username, password })
+  return data
+}
+
+export async function register(
+  username: string,
+  email: string,
+  password: string,
+  role: string,
+): Promise<UserOut> {
+  const { data } = await api.post<UserOut>('/api/auth/register', {
+    username,
+    email,
+    password,
+    role,
+  })
+  return data
+}
+
+export async function getMe(): Promise<UserOut> {
+  const { data } = await api.get<UserOut>('/api/auth/me')
+  return data
+}
+
+export async function listUsers(): Promise<UserOut[]> {
+  const { data } = await api.get<UserOut[]>('/api/auth/users')
   return data
 }
 

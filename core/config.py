@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     # Segurança
     secret_key: str = "dev-secret-key-change-in-production"
     access_token_expire_minutes: int = 30
+    audit_log_path: str = "./logs/audit.jsonl"
 
     class Config:
         """Configuração do Pydantic Settings."""

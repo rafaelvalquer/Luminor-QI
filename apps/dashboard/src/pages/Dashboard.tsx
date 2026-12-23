@@ -1,9 +1,20 @@
 // Dashboard principal (P17) — consome API real: health, opportunities, strategies.
 
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, BarChart, TrendingUp, ShieldAlert, Clock, Settings, Activity, Zap } from 'lucide-react'
+import {
+  LayoutDashboard,
+  BarChart,
+  TrendingUp,
+  ShieldAlert,
+  Clock,
+  Settings,
+  Activity,
+  Zap,
+  LogOut,
+} from 'lucide-react'
 import { useLocation, NavLink } from 'react-router-dom'
 import { useMarketData } from '@/contexts/MarketDataContext'
+import { useAuth } from '@/contexts/AuthContext'
 import { getHealth, listOpportunities, listStrategies, HealthDetailed } from '@/services/api'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -22,6 +33,7 @@ const navItems = [
 
 export default function Dashboard() {
   const { connected, lastUpdate } = useMarketData()
+  const { user, logout } = useAuth()
   const location = useLocation()
   const [health, setHealth] = useState<HealthDetailed | null>(null)
   const [opportunities, setOpportunities] = useState<{ ticker: string; nome: string; score: number; status: string }[]>([])
@@ -113,6 +125,16 @@ export default function Dashboard() {
               Última atualização: {new Date(lastUpdate).toLocaleString('pt-BR')}
             </span>
           )}
+          <button
+            onClick={() => {
+              logout()
+              window.location.href = '/login'
+            }}
+            className="flex items-center gap-1 px-3 py-1.5 text-sm text-foreground hover:bg-accent rounded-md transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            <span className="hidden sm:inline">Sair ({user?.username})</span>
+          </button>
         </div>
       </div>
 

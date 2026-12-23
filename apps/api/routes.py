@@ -1,4 +1,4 @@
-"""API routes (P17 — Frontend Completo).
+"""API routes (P17 — Frontend Completo) com Segurança e Governança (P18).
 
 Endpoints que consomem os motores existentes do core:
 - MotorExecucao (backtest/execução)
@@ -8,6 +8,10 @@ Endpoints que consomem os motores existentes do core:
 
 Todos os endpoints que envolvem dados de mercado aceitam a série como entrada
 (corpo da requisição) — não há dados fictícios servidos como reais.
+
+Endpoints públicos: GET /health, GET /status, POST /auth/login.
+Demais endpoints exigem autenticação JWT (Bearer) com controle de acesso
+baseado em papel (RBAC): VIEWER (leitura), ANALYST (execução), ADMIN (gestão).
 """
 
 from __future__ import annotations
@@ -15,8 +19,9 @@ from __future__ import annotations
 import os
 from typing import Any, Callable, Sequence, cast
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from pydantic import BaseModel, EmailStr, Field
 
 from core.execution import (
     ExecucaoConfig,
@@ -25,6 +30,20 @@ from core.execution import (
 )
 from core.knowledge_engine.engine import KnowledgeEngine
 from core.research.optimizacao import metricas as _metricas
+from core.security.audit import get_audit_logger
+from core.security.auth import (
+    authenticate_user,
+    create_token_for_user,
+    get_password_hash,
+    get_user_store,
+)
+from core.security.dependencies import (
+    AdminUser,
+    AnalystUser,
+    CurrentUser,
+    ViewerUser,
+)
+from core.security.models import User, UserRole
 from core.strategies.strategies import (
     adx_strategy,
     ema_cross,
@@ -42,9 +61,48 @@ router = APIRouter()
 _db_url = os.environ.get("LUMINOR_DB_URL", "sqlite:///data/knowledge.db")
 _knowledge_engine = KnowledgeEngine(db_url=_db_url)
 
+# Logger de auditoria
+_audit = get_audit_logger()
+
+# OAuth2 (senha) para fluxo de login via bearer
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+
 
 # ---------------------------------------------------------------------------
-# Modelos de requisição/resposta
+# Modelos de requisição/resposta — Auth
+# ---------------------------------------------------------------------------
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: dict[str, Any]
+
+
+class UserOut(BaseModel):
+    id: str
+    username: str
+    email: str
+    role: str
+    is_active: bool
+    created_at: str
+    updated_at: str
+
+
+class UserCreate(BaseModel):
+    username: str
+    email: EmailStr
+    password: str = Field(min_length=6)
+    role: UserRole = UserRole.VIEWER
+
+
+# ---------------------------------------------------------------------------
+# Modelos de requisição/resposta — existentes (preservados)
 # ---------------------------------------------------------------------------
 
 
@@ -191,14 +249,97 @@ def _metricas_retorno(retornos: list[float]) -> dict[str, float]:
     }
 
 
+def _audit_log(
+    action: str,
+    resource: str,
+    user: User | None = None,
+    details: dict[str, Any] | None = None,
+    outcome: str = "success",
+) -> None:
+    _audit.log(
+        action=action,
+        resource=resource,
+        user_id=user.id if user else None,
+        username=user.username if user else None,
+        details=details or {},
+        outcome=outcome,
+    )
+
+
 # ---------------------------------------------------------------------------
-# Endpoints
+# Endpoints de autenticação (públicos ou autenticados)
+# ---------------------------------------------------------------------------
+
+
+@router.post("/auth/login", response_model=TokenResponse)
+async def login(req: LoginRequest) -> TokenResponse:
+    """Autentica usuário e retorna token JWT de acesso."""
+    user = authenticate_user(req.username, req.password)
+    if user is None:
+        _audit_log("login_falhou", "auth", details={"username": req.username}, outcome="failure")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Usuário ou senha inválidos",
+        )
+    token = create_token_for_user(user)
+    _audit_log("login", "auth", user=user, outcome="success")
+    return TokenResponse(
+        access_token=token.access_token,
+        token_type=token.token_type,
+        user=user.to_dict(),
+    )
+
+
+@router.post("/auth/register", response_model=UserOut)
+async def register(
+    req: UserCreate,
+    current_user: AdminUser,
+) -> UserOut:
+    """Registra um novo usuário (apenas ADMIN)."""
+    store = get_user_store()
+    if store.get_by_username(req.username):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Usuário já existe")
+    user = User(
+        id="",  # preenchido pelo store
+        username=req.username,
+        email=req.email,
+        hashed_password=get_password_hash(req.password),
+        role=req.role,
+        is_active=True,
+    )
+    # UserStore.add usa _novo_id interno; precisamos definir o id antes de adicionar.
+    store.add(user)
+    _audit_log(
+        "registro_usuario",
+        "users",
+        user=current_user,
+        details={"novo_usuario": user.username, "role": user.role.value},
+        outcome="success",
+    )
+    return UserOut(**user.to_dict())
+
+
+@router.get("/auth/me", response_model=UserOut)
+async def me(current_user: CurrentUser) -> UserOut:
+    """Retorna os dados do usuário autenticado."""
+    return UserOut(**current_user.to_dict())
+
+
+@router.get("/auth/users", response_model=list[UserOut])
+async def list_users(current_user: AdminUser) -> list[UserOut]:
+    """Lista todos os usuários (apenas ADMIN)."""
+    store = get_user_store()
+    return [UserOut(**u.to_dict()) for u in store.list_all()]
+
+
+# ---------------------------------------------------------------------------
+# Endpoints existentes (protegidos por RBAC)
 # ---------------------------------------------------------------------------
 
 
 @router.get("/health", response_model=HealthDetailed)
 async def health() -> HealthDetailed:
-    """Health detalhado com status dos motores."""
+    """Health detalhado com status dos motores (público)."""
     return HealthDetailed(
         status="ok",
         service="Luminor Quant Lab API",
@@ -212,13 +353,15 @@ async def health() -> HealthDetailed:
 
 
 @router.get("/status")
-async def status() -> dict[str, str]:
+async def api_status() -> dict[str, str]:
     return {"status": "operational"}
 
 
 @router.get("/strategies", response_model=list[StrategySummary])
-async def list_strategies() -> list[StrategySummary]:
-    """Lista estratégias registradas no Knowledge Engine."""
+async def list_strategies(
+    current_user: ViewerUser,
+) -> list[StrategySummary]:
+    """Lista estratégias registradas no Knowledge Engine (VIEWER+)."""
     out: list[StrategySummary] = []
     for rec in _knowledge_engine.listar_estrategias():
         s = rec.strategy
@@ -234,12 +377,16 @@ async def list_strategies() -> list[StrategySummary]:
                 estado_homologacao=s.estado_homologacao,
             )
         )
+    _audit_log("listar_estrategias", "knowledge_engine", user=current_user)
     return out
 
 
 @router.get("/strategies/available", response_model=list[str])
-async def available_strategies() -> list[str]:
-    """Lista nomes das estratégias causais disponíveis para backtest."""
+async def available_strategies(
+    current_user: ViewerUser,
+) -> list[str]:
+    """Lista nomes das estratégias causais disponíveis para backtest (VIEWER+)."""
+    _audit_log("listar_estrategias_disponiveis", "strategies", user=current_user)
     return [
         "sma_cross",
         "ema_cross",
@@ -253,8 +400,11 @@ async def available_strategies() -> list[str]:
 
 
 @router.post("/backtest", response_model=BacktestResponse)
-async def run_backtest(req: BacktestRequest) -> BacktestResponse:
-    """Executa um backtest com o MotorExecucao sobre a série de candles informada.
+async def run_backtest(
+    req: BacktestRequest,
+    current_user: AnalystUser,
+) -> BacktestResponse:
+    """Executa um backtest com o MotorExecucao sobre a série de candles informada (ANALYST+).
 
     Não utiliza dados fictícios: a série deve ser fornecida no corpo da requisição.
     """
@@ -275,11 +425,13 @@ async def run_backtest(req: BacktestRequest) -> BacktestResponse:
     )
     motor = MotorExecucao(cfg)
 
-    # Converte para série (ts, close) — o motor normaliza para OHLC internamente
-    series = cast(dict[str, Sequence[tuple[Any, ...]]], {"ATIVO": [(c.ts, c.close) for c in req.candles]})
-    res: ResultadoExecucao = motor.executar(series, cast(Callable[[str, object, float], int], sinal), strategy_id="api", version_id="1")
+    series = cast(
+        dict[str, Sequence[tuple[Any, ...]]], {"ATIVO": [(c.ts, c.close) for c in req.candles]}
+    )
+    res: ResultadoExecucao = motor.executar(
+        series, cast(Callable[[str, object, float], int], sinal), strategy_id="api", version_id="1"
+    )
 
-    # Reconstrói trades do ledger
     trades_out: list[TradeOut] = []
     for t in res.trade_ledger:
         trades_out.append(
@@ -299,7 +451,6 @@ async def run_backtest(req: BacktestRequest) -> BacktestResponse:
             )
         )
 
-    # Retornos diários da equity curve para Sharpe/Sortino/Calmar
     equity = res.patrimonio_serie or [res.caixa_final]
     retornos_diarios: list[float] = []
     for i in range(1, len(equity)):
@@ -333,6 +484,20 @@ async def run_backtest(req: BacktestRequest) -> BacktestResponse:
 
     calmar = (lucro_pct / 100.0 / mdd) if mdd > 0 else 0.0
 
+    _audit_log(
+        "executar_backtest",
+        "backtest",
+        user=current_user,
+        details={
+            "strategy": req.strategy,
+            "params": req.params,
+            "capital_inicial": req.capital_inicial,
+            "num_operacoes": len(res.trade_ledger),
+            "patrimonio_final": res.patrimonio_final,
+        },
+        outcome="success",
+    )
+
     return BacktestResponse(
         capital_inicial=res.capital_inicial,
         caixa_final=res.caixa_final,
@@ -344,7 +509,7 @@ async def run_backtest(req: BacktestRequest) -> BacktestResponse:
         num_operacoes=len(res.trade_ledger),
         win_rate=win_rate,
         profit_factor=m["profit_factor"],
-        payoff=0.0,  # calculado abaixo se houver trades
+        payoff=0.0,
         expectancia=m["expectancia"],
         sharpe=m["sharpe"],
         sortino=m["sortino"],
@@ -356,8 +521,10 @@ async def run_backtest(req: BacktestRequest) -> BacktestResponse:
 
 
 @router.get("/opportunities", response_model=list[OpportunityOut])
-async def list_opportunities() -> list[OpportunityOut]:
-    """Lista oportunidades com base em estratégias registradas e seus últimos backtests.
+async def list_opportunities(
+    current_user: ViewerUser,
+) -> list[OpportunityOut]:
+    """Lista oportunidades com base em estratégias registradas e seus últimos backtests (VIEWER+).
 
     Retorna apenas estratégias com versão promovida (champion) no Knowledge Engine.
     Se não houver estratégias registradas, retorna lista vazia (não inventa dados).
@@ -391,20 +558,22 @@ async def list_opportunities() -> list[OpportunityOut]:
                 preco_stop=None,
             )
         )
+    _audit_log("listar_oportunidades", "opportunities", user=current_user)
     return out
 
 
 @router.get("/stocks/{ticker}")
-async def stock_analysis(ticker: str) -> dict[str, Any]:
-    """Análise de uma ação específica.
+async def stock_analysis(
+    ticker: str,
+    current_user: ViewerUser,
+) -> dict[str, Any]:
+    """Análise de uma ação específica (VIEWER+).
 
     Retorna estratégias registradas para o ticker e métricas da versão recomendada.
     Não inventa preços nem indicadores — apenas o que está no Knowledge Engine.
     """
     estrategias_ticker = [
-        r
-        for r in _knowledge_engine.listar_estrategias()
-        if r.strategy.ativo == ticker
+        r for r in _knowledge_engine.listar_estrategias() if r.strategy.ativo == ticker
     ]
     if not estrategias_ticker:
         raise HTTPException(status_code=404, detail=f"Nenhuma estratégia registrada para {ticker}")
@@ -431,6 +600,7 @@ async def stock_analysis(ticker: str) -> dict[str, Any]:
                 "data_criacao": str(versao.data_criacao),
             }
         resultado["estrategias"].append(entry)
+    _audit_log("analisar_acao", "stocks", user=current_user, details={"ticker": ticker})
     return resultado
 
 

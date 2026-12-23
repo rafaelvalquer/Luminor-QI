@@ -16,6 +16,8 @@ e Paper Trading. Principios:
 """
 from __future__ import annotations
 
+MOTOR_VERSAO = "5.1.0"
+
 import math
 import uuid
 from dataclasses import dataclass

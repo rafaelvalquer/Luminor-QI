@@ -4,9 +4,9 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** V5 — Laboratório Quantitativo Operacional (implementado/testado); próximas: P18  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 473 testes)
-**Última atualização:** 2026-12-23 (suíte: 473 testes passando)
+**Fase atual:** V5 — Laboratório Quantitativo Operacional (implementado/testado); P18 Segurança e Governança implementada/testada; próxima: P19  
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 493 testes)  
+**Última atualização:** 2026-12-23 (suíte: 493 testes passando)
 
 ## Progresso por Fase
 
@@ -34,9 +34,9 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 | P15 | Paper Trading Engine | TESTADO | Execução paper com custos sem duplicidade, defasagem por série, posições, P&L realizado/não realizado, rejeições explícitas. **V5:** delega execução ao motor compartilhado (`core/execution`), patrimônio corrigido (`caixa + Σ qtd×preço_mercado`), multiativo com preço do próprio ativo. |
 ## Infra — Coleta/Banco Real | Coleta real COTAHIST e banco histórico | TESTADO (2000–2026 populado) | Download A2000–A2026 (HTTP/ZIP/CRC/SHA-256/cache), importação→Parquet particionado (22.7M+ registros, 0 erros DQ), 2000/2001 corrigidos (membro ZIP sem extensão), deduplicação por chave única (ticker,data,codbdi,especi) inter-lote, `atualizar_ano` preserva outros anos (substitui só o ano), escrita atômica (.tmp+replace), FATCO=lote (não escala), preços /100 (2 casas implícitas), SSL ativo, `data_referencia` para data futura. Base 2000–2026 disponível para motores. Etapa D (1986–1999) e CVM/BCB/IBGE/eventos: pendentes. |
 | P16 | Aprendizado Contínuo | TESTADO | core/strategy_monitor (models, metrics, detection, health, decisions, runner); Knowledge Engine promoção corrigida; TradeLedger para atribuição de performance; 33 testes P16. Champion/challenger paralelo pendente. |
-| P17 | Frontend Completo | TESTADO | API FastAPI (/health, /api/*) + frontend React+TypeScript+Vite com 9 páginas, tipo TypeScript espelhando Pydantic, build Vite aprovado, lint aprovado, typecheck aprovado |
+| P17 | Frontend Completo | TESTADO | API FastAPI (/health, /api/*) + frontend React+TypeScript+Vite com 9 páginas, tipo TypeScript espelhando Pydantic, build Vite aprovado, lint aprovado, typecheck aprovado. **Integração com auth P18 (2026-12-23):** AuthContext (login/logout/token em localStorage), interceptor axios com Bearer, rota /login e rotas protegidas (redirect para /login quando não autenticado), botão de logout no Dashboard. typecheck/lint/build aprovados. |
 | V5 | Laboratório Quantitativo Operacional | TESTADO | **NSGA-II completo** (Genoma estrutural, invalidacao de fitness, sort_nao_dominado, distancia_crowding, selecionar_nsga2, pesquisa_nsga2, fronteira Pareto). **Homologacao cientifica**: DSR (Deflated Sharpe), PBO via CSCV, correcao multiplos testes Holm. **Benchmark financeiro paralelo** (ProcessPoolExecutor + cache por-processo, BT/s, speedup, eficiencia). **Persistencia concorrente** (SQLite WAL, UNIQUE genoma, BEGIN IMMEDIATE + retry, checkpoints atomicos GERAR/TESTAR/OTIMIZAR/VALIDAR/CLASSIFICAR/REGISTRAR/EVOLUIR). **Orquestrador contínuo** (scripts/laboratorio_quant.py) integra ciclo completo + bateria multi-ativo B3 (ITUB4, BBAS3, PETR4, VALE3, WEGE3) com ranking e evidencia OOS (teste final intocado + B&H referencia). **13 testes novos** (test_lab_quant.py) + **14 testes evolucao** cobrindo semântica corrigida. Suíte: 473 testes passando. ruff/mypy limpos. |
-| P18 | Segurança e Governança | PENDENTE | Não iniciado |
+| P18 | Segurança e Governança | TESTADO | JWT authentication (bcrypt), RBAC (admin/analyst/viewer), audit logging (JSONL), cors endurecido, endpoints /auth/*, middleware de auditoria com X-Audit-Event-Id; 20 testes passando |
 | P19 | Benchmark e Otimização | TESTADO | Benchmark com workers [1, 2, 4, 8, 16, 24, 32], paralelismo via ProcessPoolExecutor, cache de indicadores (evita recomputacao); testes: `test_benchmark.py` |
 
 > Nota: P7 é implementado/consolidado em P4 (não é módulo duplicado). P6 tem dois entregas distintas: "Data Ingestion Engine" (este, TESTADO) e "Especialização por Ação e Setor" (BLOQUEADO por dependência de dados reais).
@@ -52,6 +52,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 > **Pesquisa real V5:** `scripts/pesquisa_real.py` executa walk-forward + Optuna (limiares de momentum/reversão) sobre preços reais do Parquet, otimizando no treino, com teste final intocado, e registra no Knowledge Engine de forma idempotente. Resultado ITUB4/2018–2025: 27 janelas, sharpe de teste negativo e overfitting estimado alto → **resultados negativos preservados** (sem promoção). Teste: `test_research_optimizacao.py`.
 >
 > **Pesquisa evolutiva V5:** `core/research/evolucao.py` implementa algoritmo evolutivo (NSGA-II simplificado) com mutação, cruzamento, penalidade de complexidade, especialização por contexto (ativo/setor/regime), combinação de indicadores (ensemble) e split walk-forward intocado (teste final nunca alimenta a seleção). `scripts/orquestrador_pesquisa.py` executa o ciclo GERAR→TESTAR→OTIMIZAR→VALIDAR→CLASSIFICAR→REGISTRAR→EVOLUIR com checkpoint/retomada idempotente. Testes: `test_evolucao.py`, `test_orquestrador_pesquisa.py`.
+>
+> **Frontend integrado com auth P18 (2026-12-23):** `apps/dashboard` agora implementa autenticação JWT: `src/contexts/AuthContext.tsx` (estado, login/logout, token em localStorage), interceptor de requisição no `src/services/api.ts` (Bearer), rota `/login` (`src/pages/Login.tsx`), rotas protegidas via `ProtectedRoute` (redirect para `/login` quando não autenticado) em `src/App.tsx`, e botão de logout no `Dashboard.tsx`. Validação: typecheck, lint e build Vite aprovados.
 
 ## Bloqueios Atuais
 
@@ -99,11 +101,11 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 473/473 (backend) — indicador de regressão, NÃO de cobertura %
-- Linhas de código Python: ~7.000 (backend)
+- Testes aprovados: 493/493 (backend) — indicador de regressão, NÃO de cobertura %
+- Linhas de código Python: ~7.000 (backend) + ~1.200 (segurança P18)
 - Linhas de código TypeScript/React: ~1.500 (frontend)
 - Experimentos registrados e executados: 1 de 72 (ITUB4 2018–2025, resultados negativos preservados — sem promoção)
-- Fases TESTADO/VALIDADO: P0–P17 (P7 consolidado em P4); V5 Laboratório Quantitativo Operacional TESTADO (NSGA-II completo, homologação DSR/PBO/Holm, benchmark paralelo, persistência concorrente, orquestrador contínuo, bateria multi-ativo ITUB4/BBAS3/PETR4/VALE3/WEGE3); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P18–P19 PENDENTE
+- Fases TESTADO/VALIDADO: P0–P18 (P7 consolidado em P4); V5 Laboratório Quantitativo Operacional TESTADO; P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P19 TESTADO
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
@@ -113,6 +115,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Próximos Passos Imediatos
 
-1. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado)
+1. Fase P19+ (Benchmark e Otimização — TESTADO; pode ser expandido com benchmark integrado)
 2. Conectar Knowledge Engine persistence a PostgreSQL real quando banco disponível (atualmente SQLite file-based via LUMINOR_DB_URL)
-3. Fase P18+ (Segurança e Governança, Benchmark e Otimização)
+3. Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado)
+4. Homologação com dados históricos REAIS: aguarda arquivo COTAHIST legítimo (B3) fornecido pelo usuário
+5. Iniciar ciclos de expansão no laboratório (P19): benchmark integrado, Nuva/Rust, otimização de perf
