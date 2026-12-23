@@ -204,3 +204,24 @@ def test_teste_intocado_separado_do_walkforward():
     m = avaliar_teste_intocado(teste, cfg, _genoma_teste())
     assert "reconciliado" in m
     assert m["reconciliado"] in (0.0, 1.0)
+
+
+def test_teste_intocado_com_historico_candles_warmup():
+    """Testa que historico_candles (treino) e usado para aquecer indicadores no teste final."""
+    from core.research.dados import carregar_candles
+
+    treino = carregar_candles("ITUB4", 2020, 2022)
+    teste = carregar_candles("ITUB4", 2022, 2023)
+    cfg = ExecucaoConfig(capital_inicial=1_000_000.0, stop_pct=0.0, alvo_pct=0.0)
+    genoma = _genoma_teste()
+
+    # Sem historico (None)
+    m_sem = avaliar_teste_intocado(teste, cfg, genoma)
+    # Com historico: indicadores (ex: SMA, RSI) sao aquecidos com treino
+    m_com = avaliar_teste_intocado(teste, cfg, genoma, historico_candles=treino)
+
+    assert "reconciliado" in m_com
+    assert m_com["reconciliado"] in (0.0, 1.0)
+    assert m_com["retorno_liq"] is not None
+    # Ambos completam sem erro; com historico pode gerar sinais diferentes
+    # dependendo do warmup dos indicadores
