@@ -367,107 +367,154 @@ def _sharpe(returns: np.ndarray, periodo: int = 252) -> float:
     return float(np.mean(r) / den * math.sqrt(periodo))
 
 
-def cscv(returns_matrix: np.ndarray, n_splits: int = 16, n_groups: int = 2,
-         seed: int = 42) -> dict:
-    """Combinatorial Symmetric Cross-Validation (CSCV) — López de Prado.
+def cscv(returns_matrix: np.ndarray, n_splits: int = 10, seed: int = 42) -> dict:
+    """Combinatorial Symmetric Cross-Validation (CSCV) — López de Prado (2018).
 
-    returns_matrix: (T, N) retornos de N estrategias ao longo de T periodos.
-    Divide o tempo em n_splits blocos, combina grupos (2^n_splits combinações),
-    calcula a probabilidade de a estrategia "melhor" na amostra de treino tambem
-    ser melhor na de teste (PBO base). Retorna indicadores de overfitting.
+    Metodologia original:
+      - numero PAR de blocos (default 10 -> 5 treino / 5 teste);
+      - todas as combinacoes C(n_splits, n_splits/2) de blocos de treino (o resto
+        e teste), particoes simetricas;
+      - para cada combinacao: seleciona a melhor estrategia no TREINO (Sharpe) e
+        calcula seu RANKING relativo no TESTE;
+      - PBO = probabilidade de a estrategia escolhida no treino ter desempenho
+        abaixo da MEDIANA no teste (via transformacao logit do rank relativo);
+      - nao usa apenas "melhor treino == melhor teste".
+    returns_matrix: (T, N).
     """
-    import itertools
-    import numpy as np
+    import math
+    from statistics import NormalDist
     X = np.asarray(returns_matrix, dtype=float)
+    if X.ndim == 1:
+        X = X.reshape(-1, 1)
     T, N = X.shape
-    if T < n_splits * 2 or N < 2:
-        return {"erro": "amostrar_insuficiente"}
+    if N < 2:
+        return {"erro": "menos_de_2_estrategias"}
+    if n_splits % 2 != 0:
+        n_splits += 1  # par
+    half = n_splits // 2
+    if T < n_splits * 3:
+        return {"erro": "amostral_insuficiente_para_blocos"}
     boundaries = np.linspace(0, T, n_splits + 1).astype(int)
     blocos = [X[boundaries[i]:boundaries[i + 1]] for i in range(n_splits)]
-    # seleciona a estrategia de melhor Sharpe em cada bloco de teste
-    def melhor_sharpe(sub):
-        sh = [_sharpe(sub[:, j]) for j in range(N)]
-        sh = [s if np.isfinite(s) else -1e9 for s in sh]
-        return int(np.argmax(sh))
-    # para cada combinacao de metades (grupos), treino=1 grupo, teste=outro
-    # usa "conjuntos de blocos": dividir n_splits em 2 metades complementares
-    resultados = []
-    # modelo simplificado: para cada particao em 2 grupos de blocos (via bit mask)
-    for mask in range(1, 2 ** n_splits - 1):
-        treino_idx = [i for i in range(n_splits) if (mask >> i) & 1]
-        teste_idx = [i for i in range(n_splits) if not ((mask >> i) & 1)]
-        if not treino_idx or not teste_idx:
-            continue
+
+    def sharpe_cols(sub):
+        return np.array([_sharpe(sub[:, j]) for j in range(N)])
+
+    # combinacoes de metade dos blocos para treino
+    from itertools import combinations
+    combos = list(combinations(range(n_splits), half))
+    ranks_teste_med = []
+    for combo in combos:
+        treino_idx = list(combo)
+        teste_idx = [i for i in range(n_splits) if i not in combo]
         treino = np.vstack([blocos[i] for i in treino_idx])
         teste = np.vstack([blocos[i] for i in teste_idx])
         if len(treino) < 10 or len(teste) < 5:
             continue
-        b_treino = melhor_sharpe(treino)
-        b_teste = melhor_sharpe(teste)
-        resultados.append((b_treino, b_teste))
-    if not resultados:
-        return {"erro": "sem_combinacoes"}
-    res = np.array(resultados)
-    # probabilidade de a melhor do treino NAO ser a do teste (indicador de IO)
-    # PBO aproximado: fracao de combinacoes onde a estratégia do treino nao e a top do teste
-    # (usamos rank/indicador binario: a selecionada no treino eh a do teste)
-    mesma = np.mean(res[:, 0] == res[:, 1])
+        sh_t = sharpe_cols(treino)
+        sh_e = sharpe_cols(teste)
+        sh_t = np.where(np.isfinite(sh_t), sh_t, -1e9)
+        sh_e = np.where(np.isfinite(sh_e), sh_e, -1e9)
+        best = int(np.argmax(sh_t))  # melhor no treino
+        # rank relativo da melhor do treino no teste (1 = melhor)
+        order = np.argsort(-sh_e)
+        rank = int(np.where(order == best)[0][0]) + 1
+        # performance relativa: (N - rank)/N em [0,1]; mediana = 0.5
+        rel = (N - rank) / N
+        ranks_teste_med.append(rel)
+    if not ranks_teste_med:
+        return {"erro": "sem_combinacoes_validas"}
+    rel = np.array(ranks_teste_med)
+    # PBO: fracao com rel < 0.5 (abaixo da mediana no teste) -> estatistica;
+    # e logit(rel) agregado no mean (Bailey-LdP usam logit do rank). 
+    logit = np.log(np.clip(rel, 1e-6, 1 - 1e-6) / (1 - np.clip(rel, 1e-6, 1 - 1e-6)))
+    pbo = float(np.mean(rel < 0.5))
     return {
-        "n_combinacoes": int(len(res)),
-        "prob_mesma_melhor": float(mesma),
-        "pbo_estimado": float(1.0 - mesma),
-        "n_estrategias": int(N),
+        "n_combinacoes": int(len(rel)),
         "n_blocos": int(n_splits),
+        "n_estrategias": int(N),
+        "pbo": pbo,  # prob. de estar abaixo da mediana no teste (proxy de overfit)
+        "logit_medio": float(np.mean(logit)),
+        "rel_medio": float(np.mean(rel)),
     }
 
 
 def pbo(returns_matrix: np.ndarray, n_splits: int = 10, seed: int = 42) -> dict:
-    """Probability of Backtest Overfitting (PBO) via CSCV simplificado."""
-    r = cscv(returns_matrix, n_splits=n_splits, n_groups=2, seed=seed)
-    if "pbo_estimado" in r:
-        return {"pbo": r["pbo_estimado"],
-                "prob_mesma_melhor": r.get("prob_mesma_melhor"),
-                "n_combinacoes": r["n_combinacoes"]}
+    """Probability of Backtest Overfitting via CSCV (retorno = pbo do cscv)."""
+    r = cscv(returns_matrix, n_splits=n_splits, seed=seed)
+    if "pbo" in r:
+        return {"pbo": r["pbo"], "logit_medio": r.get("logit_medio"),
+                "n_combinacoes": r.get("n_combinacoes"),
+                "n_estrategias": r.get("n_estrategias")}
     return {"pbo": float("nan"), "motivo": r.get("erro", "nao_computavel")}
 
 
 def deflated_sharpe_ratio(returns: np.ndarray, n_observacoes: int | None = None,
                          n_strategias_testeadas: int = 1, periodo: int = 252,
-                         sr_variancia: float | None = None) -> dict:
-    """Deflated Sharpe Ratio (Bailey & López de Prado 2014).
+                         sr_variacao: np.ndarray | None = None) -> dict:
+    """Deflated Sharpe Ratio (Bailey & Lopez de Prado 2014) — versao corrigida.
 
-    Ajusta o Sharpe por numero de estrategias testadas e nao observacoes,
-    corrigindo o viés de selecao (max de N Sharpe). SR variancia pode ser
-    estimada; se nula, usa aproximacao padrao.
+    DSR = Phi( (SR - SR0) * sqrt(T-1) / sqrt(1 - g3*SR + ((g4-1)/4)*SR^2 ) )
+
+    onde SR e o sharpe (mesma frequencia de `periodo`), g3/g4 sao assimetria/
+    curtura (não excedentes) dos retornos, T = nº observacoes, e SR0 e o
+    sharpe maximo esperado sob H0 para N estrategias testadas:
+        SR0 = sqrt(VAR(SR)) * [ (1-gamma) Z^-1(1 - 1/N) + gamma Z^-1(1 - 1/(N e)) ]
+    com VAR(SR) estimada (por sr_variacao se fornecida, senao a variancia
+    teorica padrao). DSR e uma PROBABILIDADE em [0, 1] (nao um t-stat).
+    sr_variacao: array com os Sharpes das estrategias testadas (para estimar
+    VAR(SR) empiricamente); se None, usa aproximacao.
     """
     import math
+    from statistics import NormalDist
     r = np.asarray(returns, dtype=float)
     r = r[np.isfinite(r)]
     T = len(r) if n_observacoes is None else int(n_observacoes)
     if T < 3:
         return {"erro": "amostrar_insuficiente"}
-    sr = float(np.mean(r) / np.std(r, ddof=1) * math.sqrt(periodo))  # Sharpe por periodo * sqrt
-    if sr_variancia is None:
-        # variancia aproximada de Sharpe sob N tentativas (Bailey)
-        sr_variancia = ((4.0 - (math.pi / 2.0)) / 1.0) / max(T - 1, 1)
-    # numero de tentativas efetivo (N) e prefator
+    mu = float(np.mean(r))
+    sigma = float(np.std(r, ddof=1))
+    if sigma == 0:
+        return {"erro": "variancia_zero"}
+    # sharpe na frequencia do periodo (nao anualizar para a formula; usar consistente)
+    sr_periodo = mu / sigma
+    # assimetria e curtura (não excedentes) dos retornos
+    z = (r - mu) / sigma
+    g3 = float(np.mean(z ** 3))
+    g4 = float(np.mean(z ** 4))
+    # variancia dos Sharpes entre estrategias
     N = max(int(n_strategias_testeadas), 1)
-    # esperanca do maximo de N SR normais (aproximacao)
-    from statistics import NormalDist
-    # E[max] aproximado via ordem (usamos gamma aproximado); mantem simples:
-    # DSR = (sr - sr0) / sqrt(var_sr) onde sr0 ~ esperanca do maximo
-    # aproximacao: sr0 = (1-gamma)*Zinv(1-1/N) + gamma*Zinv(1-1/(N*e))
-    gamma = 0.5772156649  # Euler-Mascheroni
+    if sr_variacao is not None:
+        sr_arr = np.asarray(sr_variacao, dtype=float)
+        sr_arr = sr_arr[np.isfinite(sr_arr)]
+        var_sr = float(np.var(sr_arr, ddof=1)) if len(sr_arr) > 1 else (1.0 / max(T - 1, 1))
+    else:
+        # aproximacao: VAR(SR) ~ (1 + SR^2/2) / T (para SR pequeno)
+        var_sr = (1.0 + sr_periodo ** 2 / 2.0) / max(T - 1, 1)
+    var_sr = max(var_sr, 1e-12)
+    gamma = 0.5772156649
     nd = NormalDist()
-    z1 = nd.inv_cdf(1 - 1.0 / N) if N > 1 else 0.0
-    z2 = nd.inv_cdf(1 - 1.0 / (N * math.e)) if N > 1 else 0.0
-    sr0 = (1 - gamma) * z1 + gamma * z2
-    # desvio padrao do SR estimado
-    var_sr = sr_variancia if sr_variancia and sr_variancia > 0 else (1.0 / max(T - 1, 1))
-    denom = math.sqrt(var_sr)
-    dsr = (sr - sr0) / denom if denom > 0 else float("nan")
-    return {"sharpe": sr, "sr_esperanca_max": float(sr0), "dsr": float(dsr),
-            "n_testeadas": N, "n_observacoes": T}
+    if N > 1:
+        z1 = nd.inv_cdf(1 - 1.0 / N)
+        z2 = nd.inv_cdf(1 - 1.0 / (N * math.e))
+    else:
+        z1 = z2 = 0.0
+    sr0 = math.sqrt(var_sr) * ((1 - gamma) * z1 + gamma * z2)
+    # denominador da definicao (ajuste por assimetria/curtura)
+    denom_in = 1.0 - g3 * sr_periodo + (g4 - 1.0) / 4.0 * sr_periodo ** 2
+    denom_in = max(denom_in, 1e-12)
+    # z-score do DSR (usar sr_periodo; sqrt(T-1))
+    z_score = (sr_periodo - sr0) * math.sqrt(T - 1) / math.sqrt(denom_in)
+    dsr = float(nd.cdf(z_score))
+    return {
+        "sharpe_periodo": sr_periodo,
+        "sharpe_anualizado": sr_periodo * math.sqrt(periodo),
+        "sr_esperanca_max": float(sr0),
+        "dsr_probabilidade": min(1.0, max(0.0, dsr)),  # em [0,1]
+        "assimetria": g3, "curtura": g4,
+        "n_testeadas": N, "n_observacoes": T,
+        "z_score": float(z_score),
+    }
 
 
 def stationary_bootstrap_sharpe_ci(returns: np.ndarray, expected_block: float = 10.0,

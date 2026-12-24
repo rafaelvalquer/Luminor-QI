@@ -15,13 +15,14 @@ def _matrix(n_strat=5, T=500, seed=0):
 
 def test_cscv_estrutura():
     r = cscv(_matrix(), n_splits=10)
-    assert "n_combinacoes" in r and "pbo_estimado" in r
-    assert r["n_combinacoes"] > 0
-    assert 0.0 <= r["pbo_estimado"] <= 1.0
+    assert "n_combinacoes" in r and "pbo" in r
+    # 10 blocos -> C(10,5)=252 combinacoes simetricas
+    assert r["n_combinacoes"] == 252
+    assert 0.0 <= r["pbo"] <= 1.0
 
 
 def test_cscv_poucos_dados_erro():
-    r = cscv(np.random.default_rng(0).normal(size=(8, 3)), n_splits=10)  # T < 2*n_splits
+    r = cscv(np.random.default_rng(0).normal(size=(8, 3)), n_splits=10)  # T < 3*n_splits
     assert "erro" in r
     r2 = cscv(_matrix(n_strat=1, T=200), n_splits=10)  # N < 2
     assert "erro" in r2
@@ -30,16 +31,27 @@ def test_cscv_poucos_dados_erro():
 def test_pbo_wrapper():
     r = pbo(_matrix(), n_splits=8)
     assert "pbo" in r
-    assert np.isfinite(r["pbo"]) or r["pbo"] != r["pbo"]  # nan ou valor
+    assert 0.0 <= r["pbo"] <= 1.0
 
 
-def test_dsr_defla():
+def test_dsr_probabilidade_0_1_e_defla():
     rng = np.random.default_rng(1)
-    good = 0.0008 + rng.normal(0, 0.01, 600)
-    out = deflated_sharpe_ratio(good, n_strategias_testeadas=50)
-    assert "dsr" in out and "sharpe" in out
-    # com muitas estrategias testadas, o DSR tende a ser mais baixo que o Sharpe
-    assert out["dsr"] <= out["sharpe"] + 1e-9
+    good = 0.0008 + rng.normal(0, 0.01, 1000)
+    d1 = deflated_sharpe_ratio(good, n_strategias_testeadas=1)
+    d500 = deflated_sharpe_ratio(good, n_strategias_testeadas=500)
+    assert 0.0 <= d1["dsr_probabilidade"] <= 1.0
+    assert 0.0 <= d500["dsr_probabilidade"] <= 1.0
+    # mais estrategias testadas -> DSR deflacionado (menor ou igual)
+    assert d500["dsr_probabilidade"] <= d1["dsr_probabilidade"] + 1e-12
+    assert "assimetria" in d1 and "curtura" in d1
+
+
+def test_dsr_empirica_variancia():
+    rng = np.random.default_rng(3)
+    good = 0.0008 + rng.normal(0, 0.01, 800)
+    srs = [0.0008 + rng.normal(0, 0.01, 800) for _ in range(30)] + [good]
+    out = deflated_sharpe_ratio(good, n_strategias_testeadas=30, sr_variacao=srs)
+    assert 0.0 <= out["dsr_probabilidade"] <= 1.0
 
 
 def test_dsr_curta_erro():

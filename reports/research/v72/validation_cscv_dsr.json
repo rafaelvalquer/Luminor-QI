@@ -1,0 +1,35 @@
+{
+  "melhor": "momentum_60",
+  "sharpe": {
+    "momentum_60": 2.3118949560423827,
+    "sma_20_60": -0.03816122139476374,
+    "reversao_20": -2.780545124490674,
+    "mom_risco_60": 2.302076665868992
+  },
+  "dsr": {
+    "sharpe_periodo": 0.14563569311887495,
+    "sharpe_anualizado": 2.3118949560423827,
+    "sr_esperanca_max": 0.027428474425964716,
+    "dsr_probabilidade": 0.9999981949705856,
+    "assimetria": 0.5597137094441549,
+    "curtura": 10.364798501416201,
+    "n_testeadas": 4.0,
+    "n_observacoes": 1488.0,
+    "z_score": 4.632654988394747
+  },
+  "cscv": {
+    "n_combinacoes": 252,
+    "n_blocos": 10,
+    "n_estrategias": 4,
+    "pbo": 0.0,
+    "logit_medio": 1.0986122886681096,
+    "rel_medio": 0.75
+  },
+  "stationary_bootstrap": {
+    "sharpe": 2.3118949560423827,
+    "ic_inferior": 2.020008288924819,
+    "ic_superior": 2.6494109175040883,
+    "n_bootstrap": 400
+  },
+  "sobrevive": true
+}

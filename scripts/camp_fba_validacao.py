@@ -90,15 +90,15 @@ def main() -> int:
     # holm sobre os Sharpe (como p-valores proxy nao valido) -> apenas informativo:
     print(f"\nSharpe por estrategia: { {k: round(float(v),2) for k,v in sharpe.items()} }")
     print(f"melhor: {best}")
-    print(f"DSR (N={len(R.columns)} testadas): sharpe={dsr.get('sharpe'):.2f} "
-          f"esperanca_max={dsr.get('sr_esperanca_max'):.2f} DSR={dsr.get('dsr'):.2f}")
-    print(f"CSCV: combinacoes={cv.get('n_combinacoes')} PBO~{cv.get('pbo_estimado'):.2f}")
+    print(f"DSR (N={len(R.columns)} testadas): sharpe_anual={dsr.get('sharpe_anualizado'):.2f} "
+          f"esperanca_max={dsr.get('sr_esperanca_max'):.2f} DSR_prob={dsr.get('dsr_probabilidade'):.4f}")
+    print(f"CSCV: combinacoes={cv.get('n_combinacoes')} PBO={cv.get('pbo'):.3f}")
     print(f"Stationary bootstrap Sharpe {best}: IC95=[{sb.get('ic_inferior'):.2f}, "
           f"{sb.get('ic_superior'):.2f}]")
 
-    sobrevive = (dsr.get("dsr") is not None and np.isfinite(dsr.get("dsr", np.nan))
-                 and dsr["dsr"] > 0 and cv.get("pbo_estimado", 1) < 0.5)
-    print(f"\nSobrevive a DSR>0 e PBO<0.5? {sobrevive}")
+    sobrevive = (dsr.get("dsr_probabilidade") is not None
+                 and dsr["dsr_probabilidade"] > 0.95 and cv.get("pbo", 1) < 0.5)
+    print(f"\nSobrevive (DSR_prob>0.95 e PBO<0.5)? {sobrevive}")
 
     doc = os.path.join(args.out, "VALIDATION_CSCV_DSR.md")
     with open(doc, "w", encoding="utf-8") as fh:
@@ -106,9 +106,12 @@ def main() -> int:
         fh.write("Dados: preco bruto (sem proventos/eventos) — limitacao registrada.\n\n")
         fh.write(f"- Estrategias (N={len(R.columns)}): {list(R.columns)}\n")
         fh.write(f"- Melhor por Sharpe: {best} (Sharpe {sharpe.max():.2f})\n")
-        fh.write(f"- DSR: sharpe={dsr.get('sharpe'):.2f}, esperanca_max(N testadas)="
-                 f"{dsr.get('sr_esperanca_max'):.2f}, DSR={dsr.get('dsr'):.2f}\n")
-        fh.write(f"- CSCV: combinacoes={cv.get('n_combinacoes')}, PBO~={cv.get('pbo_estimado'):.3f}\n")
+        fh.write(f"- DSR: sharpe_anual={dsr.get('sharpe_anualizado'):.2f}, "
+                 f"esperanca_max(N testadas)={dsr.get('sr_esperanca_max'):.2f}, "
+                 f"DSR_prob={dsr.get('dsr_probabilidade'):.4f} (skew={dsr.get('assimetria'):.2f}, "
+                 f"kurt={dsr.get('curtura'):.2f})\n")
+        fh.write(f"- CSCV: combinacoes={cv.get('n_combinacoes')}, PBO={cv.get('pbo'):.3f}, "
+                 f"logit_medio={cv.get('logit_medio'):.3f}\n")
         fh.write(f"- Stationary bootstrap Sharpe IC95: [{sb.get('ic_inferior'):.2f}, "
                  f"{sb.get('ic_superior'):.2f}]\n")
         fh.write(f"- Sobrevive (DSR>0 e PBO<0.5)? {sobrevive}\n")
