@@ -1,0 +1,92 @@
+[
+  {
+    "estrategia": "sma_cross",
+    "retorno": -0.6508842952638529,
+    "sharpe": -1.0037803910419358,
+    "maxdd": -0.7192338140136303
+  },
+  {
+    "estrategia": "ema_cross",
+    "retorno": -0.7014227702018513,
+    "sharpe": -1.1312961401886457,
+    "maxdd": -0.7308851382733507
+  },
+  {
+    "estrategia": "rsi",
+    "retorno": -0.8349144347001776,
+    "sharpe": -3.2760902719155682,
+    "maxdd": -0.8410971877791802
+  },
+  {
+    "estrategia": "momentum",
+    "retorno": -0.9349389940483239,
+    "sharpe": -2.5764768578738524,
+    "maxdd": -0.9390328718634218
+  },
+  {
+    "estrategia": "reversao_media",
+    "retorno": -0.9708028639022265,
+    "sharpe": -4.8633613771462105,
+    "maxdd": -0.9712303249993248
+  },
+  {
+    "estrategia": "breakout",
+    "retorno": -0.43339050704061943,
+    "sharpe": -2.3972964784239053,
+    "maxdd": -0.4358143222691384
+  },
+  {
+    "estrategia": "bollinger",
+    "retorno": -0.9181007936041891,
+    "sharpe": -3.1197746294723374,
+    "maxdd": -0.9255677784577468
+  },
+  {
+    "estrategia": "adx",
+    "retorno": -0.337331034546289,
+    "sharpe": -0.8378825598624208,
+    "maxdd": -0.37104924386229376
+  },
+  {
+    "estrategia": "macd",
+    "retorno": -0.8554589048317102,
+    "sharpe": -1.9465073947066018,
+    "maxdd": -0.89046018631643
+  },
+  {
+    "estrategia": "combinada",
+    "retorno": -0.9618892424709851,
+    "sharpe": -3.772263751459614,
+    "maxdd": -0.9646053277913452
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "retorno": -0.9700819726225347,
+    "sharpe": -6.423853277801482,
+    "maxdd": -0.9708677700935254
+  },
+  {
+    "estrategia": "supertrend",
+    "retorno": 0.27717436862627687,
+    "sharpe": 14.663643331744696,
+    "maxdd": -0.004113179576310411
+  },
+  {
+    "estrategia": "turtle_trading",
+    "retorno": -0.9950205514438366,
+    "sharpe": -7.910887452197986,
+    "maxdd": -0.9951275079315388
+  },
+  {
+    "estrategia": "median_cross",
+    "retorno": -0.8645256410090705,
+    "sharpe": -2.0840562885486644,
+    "maxdd": -0.8729926890126134
+  },
+  {
+    "estrategia": "pullback_ema21",
+    "retorno": -0.9338298629689493,
+    "sharpe": -6.229457393673543,
+    "maxdd": -0.9347451234433112
+  }
+]
