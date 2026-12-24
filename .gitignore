@@ -45,3 +45,4 @@ storage/_tmp_*
 *.txt
 !tests/**/*.txt
 !reports/data/
+!docs/data/
