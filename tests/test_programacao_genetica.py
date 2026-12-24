@@ -69,12 +69,36 @@ def test_avaliar_expressao():
     assert res["correlacao"] > 0.99
 
 
+def test_cruzar_arvores_mistura():
+    rng = random.Random(42)
+    a = gerar_arvore_aleatoria(["x", "y"], 3, rng)
+    b = gerar_arvore_aleatoria(["x", "y"], 3, rng)
+    str_a = str(a)
+    str_b = str(b)
+    f1, f2 = cruzar_arvores(a, b, random.Random(7))
+    s1 = str(f1)
+    s2 = str(f2)
+    # filhos devem diferir dos pais (material genetico trocado)
+    assert s1 != str_a or s2 != str_b
+    # filhos devem ser avaliaveis
+    dados = {"x": np.array([1.0, 2.0, 3.0]), "y": np.array([4.0, 5.0, 6.0])}
+    y = np.array([1.0, 2.0, 3.0])
+    r1 = avaliar_expressao(f1, dados, y)
+    r2 = avaliar_expressao(f2, dados, y)
+    assert np.isfinite(r1["fitness"])
+    assert np.isfinite(r2["fitness"])
+
+
 def test_pesquisa_genetica_basica():
     rng = np.random.default_rng(42)
-    x = rng.normal(0, 1, size=100)
-    y = 2 * x + 1  # relação linear simples
+    x = rng.normal(0, 1, size=200)
+    y = 2 * x + rng.normal(0, 0.1, size=200)
     dados = {"x": x}
     res = pesquisa_genetica(dados, y, ["x"], pop_size=20, geracoes=5, semilla=42)
+    assert "melhor_expressao" in res
+    assert "melhor_correlacao" in res
+    assert res["melhor_correlacao"] > 0.9
+    assert len(res["historico"]) == 5
     assert "melhor_expressao" in res
     assert "melhor_correlacao" in res
     assert res["melhor_correlacao"] > 0.9

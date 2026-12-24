@@ -120,9 +120,81 @@ def mutar_arvore(no: No, variaveis: list[str], rng: random.Random, taxa: float =
     return no
 
 
-def cruzar_arvores(a: No, b: No, rng: random.Random) -> tuple[No, No]:
+def _coletar_nos(no: No) -> list[No]:
+    """Coleta todos os nos da arvore (incluindo raiz)."""
+    nos = [no]
+    if no.esquerda is not None:
+        nos.extend(_coletar_nos(no.esquerda))
+    if no.direita is not None:
+        nos.extend(_coletar_nos(no.direita))
+    return nos
+
+
+def _profundidade(no: No) -> int:
+    if no is None:
+        return 0
+    esq = _profundidade(no.esquerda) if no.esquerda is not None else 0
+    dir_ = _profundidade(no.direita) if no.direita is not None else 0
+    return 1 + max(esq, dir_)
+
+
+def _substituir(no_pai: No, alvo: No, novo: No) -> bool:
+    """Substitui o no alvo por novo na subarvore de no_pai. Retorna True se feito."""
+    if no_pai.esquerda is alvo:
+        no_pai.esquerda = novo
+        return True
+    if no_pai.direita is alvo:
+        no_pai.direita = novo
+        return True
+    if no_pai.esquerda is not None and _substituir(no_pai.esquerda, alvo, novo):
+        return True
+    if no_pai.direita is not None and _substituir(no_pai.direita, alvo, novo):
+        return True
+    return False
+
+
+def cruzar_arvores(a: No, b: No, rng: random.Random, max_prof: int = 6) -> tuple[No, No]:
     filho1 = copy.deepcopy(a)
     filho2 = copy.deepcopy(b)
+
+    nos1 = _coletar_nos(filho1)
+    nos2 = _coletar_nos(filho2)
+
+    # Seleciona subarvores para troca
+    alvo1 = rng.choice(nos1)
+    alvo2 = rng.choice(nos2)
+
+    # Protecao: nao trocar a raiz inteira se resultar em profundidade excessiva
+    sub1 = copy.deepcopy(alvo1)
+    sub2 = copy.deepcopy(alvo2)
+
+    if _profundidade(sub2) + (_profundidade(filho1) - _profundidade(alvo1)) > max_prof:
+        # Nao troca; apenas muta constante
+        pass
+    else:
+        # Tenta substituir alvo1 por sub2 em filho1
+        if alvo1 is filho1:
+            filho1 = sub2
+        else:
+            # encontra pai
+            _substituir(filho1, alvo1, sub2)
+
+    if _profundidade(sub1) + (_profundidade(filho2) - _profundidade(alvo2)) > max_prof:
+        pass
+    else:
+        if alvo2 is filho2:
+            filho2 = sub1
+        else:
+            _substituir(filho2, alvo2, sub1)
+
+    # Mutacao de constantes
+    for no in _coletar_nos(filho1):
+        if no.tipo == "const" and rng.random() < 0.3:
+            no.valor += rng.uniform(-0.5, 0.5)
+    for no in _coletar_nos(filho2):
+        if no.tipo == "const" and rng.random() < 0.3:
+            no.valor += rng.uniform(-0.5, 0.5)
+
     return filho1, filho2
 
 
