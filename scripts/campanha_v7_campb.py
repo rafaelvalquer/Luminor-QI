@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from core.macro.client import fetch_sgs, limiacao_vintages
+from core.macro.client import SERIES, fetch_sgs, limiacao_vintages
 from core.macro.regimes import regimes_causais
 from core.research.dados import carregar_candles
 
