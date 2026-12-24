@@ -35,6 +35,27 @@ Conclusão: em períodos de queda as estratégias perdem menos que B&H, mas toda
 - Resultado: 0 PROMISSORA, 66 EXPLORATORIA (vencem B&H em alguns períodos mas não passam no filtro rigoroso), 0 DESCARTADA.
 - Nenhuma hipótese apresentou edge estatístico reproduzível em todos os períodos testados.
 
+### QDL-H — Novas hipóteses derivadas do conhecimento acumulado (H-26 a H-28)
+- H-26 (momentum + volume relativo): 0 retornos (sem sinal acionado), Sharpe 0.
+- H-27 (momentum ajustado por assimetria): 2020 +0.0160, mas Sharpe -0.01; não passa filtro.
+- H-28 (reversão com limiar de z adaptativo): retorno negativo (Sharpe -0.84) em todos os períodos.
+- 0 hipóteses PROMISSORA; nenhuma sobrevive ao filtro de seletividade.
+
+### QDL-F — Inteligência adaptativa (AdaptiveStrategyEngine, 4 ativos, 3 períodos)
+- Nenhuma versão adaptativa supera consistentemente as componentes ou o B&H.
+- Filtros conservadores (adapt_02/03) geram 0 operações; adapt_01 (3 componentes) negativo na maioria dos períodos.
+
+### QDL-G — Portfólio igual-peso de 4 componentes (5 ativos)
+- 2008-2009: perde menos que B&H médio (-0.0070 vs -0.1405), mas ambos negativos.
+- 2020: +0.0072 vs B&H +0.2470 (abaixo); 2025-2026: -0.0233 vs -0.0065 (abaixo).
+- Sem edge reproduzível; diversificação só reduz perda em crise.
+
+### QDL-R — Robustez e sensibilidade (5 ativos, 3+ períodos)
+- Custos elevados (0.5%+): nenhuma estratégia fica positiva; a maioria vira negativa/fragil.
+- Sensibilidade a parâmetros: resultados estáveis em torno de zero, sem limiar positivo robusto.
+- Walk-forward (treino 2010-2014 → teste): treino negativo para todas; teste apenas adaptativo ~0.0007.
+- Nenhuma estratégia é robusta; não há o que robustecer.
+
 ## Motivos de não homologação (por família)
 
 | Família | Motivo principal |
@@ -57,4 +78,14 @@ Conclusão: em períodos de queda as estratégias perdem menos que B&H, mas toda
 
 ## Decisão
 
-Não há estratégias homologadas. Conforme as regras de execução, não se reduziram critérios científicos. Os resultados negativos estão preservados. Próximo passo: formular novas hipóteses (QDL-H), possivelmente focando em (a) pares com preço de ambos os ativos no motor multi-ativo, (b) períodos de crise específicos, (c) combinações de sinais com filtros mais seletivos.
+Não há estratégias homologadas. Conforme as regras de execução, não se reduziram critérios científicos. Os resultados negativos estão preservados. Próximo passo: formular novas hipóteses (QDL-H) e testes de robustez (QDL-R), possivelmente focando em (a) pares com preço de ambos os ativos no motor multi-ativo, (b) períodos de crise específicos, (c) combinações de sinais com filtros mais seletivos, (d) dados de volume de verdade (hoje proxy via volatilidade) e dados multi-ativo para spreads.
+
+## Status da busca (ETAPA 3/4/6 — itens 4, 5, 11-16)
+
+- Hipóteses automáticas (QDL-C, H-17..H-25): testadas, 0 promissoras.
+- Hipóteses novas (QDL-H, H-26..H-28): testadas, 0 promissoras.
+- Inteligência adaptativa (QDL-F): testada, sem edge.
+- Portfólio (QDL-G): testado, sem edge.
+- Robustez/sensibilidade/walk-forward (QDL-R): testado, nenhuma estratégia robusta.
+
+Resultado global após QDL-A..R: 0 estratégias homologadas, 0 edge reproduzível em 6 períodos e 20+ ativos. A ausência de edge é o resultado científico consolidado.

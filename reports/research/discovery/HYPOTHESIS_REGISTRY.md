@@ -32,9 +32,21 @@
 | H-23 | z-score extremo (2.0) + vol controlada → reversão condicional | QDL-C (nova) | 6 | 2008-2009, 2020, 2025-2026 | Vence B&H em alguns períodos mas não passa filtro de seletividade | Não |
 | H-24 | z-score extremo (2.5) + vol controlada → reversão condicional | QDL-C (nova) | 6 | 2008-2009, 2020, 2025-2026 | Vence B&H em alguns períodos mas não passa filtro de seletividade | Não |
 | H-25 | OU half-life curto (< 30) + |z| > 2 → reversão na direção da média | QDL-C (nova) | 6 | 2008-2009, 2020, 2025-2026 | Quase sempre 0 ops ou retorno negativo; não passa filtro | Não |
+| H-26 | Momentum confirma-se com volume/variação relativa elevada (vol_rel>1) e vol < 4% | QDL-H (nova) | 5 | 2008-2009, 2020, 2025-2026 | 0 retornos (sem sinal acionado); Sharpe 0 | Não |
+| H-27 | Momentum ajustado por assimetria recente (skew>0.5 reforça, skew<-0.5 inverte) | QDL-H (nova) | 5 | 2008-2009, 2020, 2025-2026 | 2020 +0.0160 mas Sharpe -0.01; não passa filtro | Não |
+| H-28 | Reversão com limiar de z adaptativo (z>3 em vol alta, z>2 em vol normal) | QDL-H (nova) | 5 | 2008-2009, 2020, 2025-2026 | Retorno negativo (Sharpe -0.84); não passa filtro | Não |
+
+## Testes de infraestrutura e robustez (não são hipóteses de sinal)
+
+| ID | Teste | Ativos | Período | Resultado | Edge reproduzível? |
+|----|-------|--------|---------|-----------|---------------------|
+| QDL-F | Inteligência adaptativa (AdaptiveStrategyEngine, 4 componentes + filtros) | 4 | 2008-2009, 2020, 2025-2026 | Nenhuma adaptativa supera consistentemente componentes/B&H; filtros conservadores geram 0 ops | Não |
+| QDL-G | Portfólio igual-peso de 4 componentes | 5 | 2008-2009, 2020, 2025-2026 | 2008-2009 perde menos que B&H médio; 2020/2025-2026 abaixo de B&H médio; sem edge | Não |
+| QDL-R | Robustez: custos elevados (0.5%+), sensibilidade a parâmetros, walk-forward 2010-2014→teste | 5 | 2010-2014, 2015-2018, 2008-2009, 2020, 2025-2026 | Nenhuma estratégia robusta; só momento_risco/adaptativo marginais em 2020; walk-forward negativo no treino | Não |
 
 ## Regras do registro
 
 - Hipóteses repetidas não são reexecutadas sem justificativa científica.
 - Todas as hipóteses acima foram testadas com dados reais, motor MotorExecucao, custos e slippage reais.
-- Nenhuma hipótese atingiu critério de homologação (edge estatístico fora da amostra + robustez).
+- Nenhuma hipótese chegou a critério de homologação (edge estatístico fora da amostra + robustez).
+- Novas hipóteses (H-26..H-28) e testes de infraestrutura (QDL-F/G/R) foram registrados em QDL-H/QDL-R; continuam sem edge reproduzível.

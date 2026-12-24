@@ -137,6 +137,13 @@
 | QDL-C | 6 (ITUB4, WEGE3, PETR4, VALE3, BBAS3, BBDC4) | 2008-2009, 2020, 2025-2026 | 12 hipóteses geradas automaticamente | 0 promissoras (filtro seletividade 0/3) | CONCLUÍDA |
 | QDL-D | 8 (GP) | treino 2010-2014 / teste 2015-2018 | GP (regressão simbólica) | Correlação treino 0.04-0.10; não generaliza | CONCLUÍDA |
 | QDL-E | 3 (ITUB4, PETR4, VALE3) | 2008-2009, 2020, 2025-2026 | 3 híbridas com ablação | 0 valor incremental vs componentes | CONCLUÍDA |
+| QDL-F | 4 (ITUB4, PETR4, VALE3, WEGE3) | 2008-2009, 2020, 2025-2026 | 4 componentes + 3 variantes adaptativas | 0 adaptativa supera consistentemente; filtros conservadores 0 ops | CONCLUÍDA |
+| QDL-G | 5 (ITUB4, BBAS3, PETR4, WEGE3, VALE3) | 2008-2009, 2020, 2025-2026 | Portfólio igual-peso 4 componentes | 2008-2009 perde menos que B&H; 2020/2025-2026 abaixo de B&H; sem edge | CONCLUÍDA |
+| QDL-H | 5 (ITUB4, BBAS3, PETR4, WEGE3, VALE3) | 2008-2009, 2020, 2025-2026 | H-26 (volume/momentum), H-27 (assimetria), H-28 (z vol-condicional) | 0 promissoras (H-26 0 ops; H-27 marginal; H-28 negativo) | CONCLUÍDA |
+| QDL-R | 5 (ITUB4, BBAS3, PETR4, WEGE3, VALE3) | 2010-2014, 2015-2018, 2008-2009, 2020, 2025-2026 | Robustez: custos 0.5%+, sensibilidade a parâmetros, walk-forward | Nenhuma estratégia robusta; walk-forward negativo no treino | CONCLUÍDA |
+
+- Scripts: scripts/campanha_qdl_a.py, scripts/campanha_qdl_d.py, scripts/campanha_qdl_c.py, scripts/campanha_qdl_f.py, scripts/campanha_qdl_g.py, scripts/campanha_qdl_h.py, scripts/campanha_qdl_r.py; core/research/hipoteses_novas.py.
+- Relatórios: reports/research/qdl-a/, qdl-b/, qdl-c/, qdl-d/, qdl-e/, qdl-f/, qdl-g/, qdl-h/, qdl-r/.
 
 - Módulo: core/research/estrategias_v6.py (15 famílias causais, MotorExecucao).
 - Scripts: scripts/campanha_qdl_a.py, scripts/campanha_qdl_d.py.
@@ -144,4 +151,9 @@
 - Documentação obrigatória (ETAPA 8): reports/research/discovery/ (DISCOVERY_STATUS, HYPOTHESIS_REGISTRY, STRATEGY_RANKING, NEGATIVE_RESULTS, GENERATION_EVOLUTION, MATHEMATICAL_DISCOVERIES, SCIENTIFIC_VALIDATION).
 - Estratégias homologadas: 0 (não se reduzem critérios científicos).
 - Resultado científico: não há edge estatístico reproduzível fora da amostra nas abordagens testadas; resultados negativos preservados.
+- **QDL-H**: novas hipóteses H-26 (volume/momentum), H-27 (assimetria), H-28 (z vol-condicional) testadas em 5 ativos × 3 períodos; 0 promissoras (H-26 0 ops, H-27 marginal, H-28 negativo).
+- **QDL-F**: inteligência adaptativa (AdaptiveStrategyEngine, 4 ativos); nenhuma versão supera consistentemente componentes/B&H.
+- **QDL-G**: portfólio igual-peso de 4 componentes (5 ativos); sem edge reproduzível; diversificação só reduz perda em crise.
+- **QDL-R**: robustez/sensibilidade/walk-forward; nenhuma estratégia robusta sob custos elevados ou entre períodos.
+- Documentação ETAPA 7-8 atualizada (HYPOTHESIS_REGISTRY com H-26..H-28, NEGATIVE_RESULTS com QDL-F/G/R/H).
 
