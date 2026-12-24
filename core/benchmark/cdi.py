@@ -87,6 +87,36 @@ def curva_cdi(
     return pd.Series(out, index=s.index, name=f"patrimonio_{cenario.nome}")
 
 
+def verificar_serie_cdi(taxas_aa: pd.Series, ancoras: dict[int, tuple[float, float]] | None = None
+                     ) -> dict:
+    """Verifica se uma serie de taxas e plausivel como CDI/Selic diario.
+
+    ancoras: {ano: (min_esperado, max_esperado)} (media anual). Default usa
+    historicos conhecidos (~14% em 2015, ~13.7% em 2023). Se fora de faixa,
+    marca nao_verificado (ex.: placeholder ~4-5%).
+    """
+    if ancoras is None:
+        ancoras = {2015: (0.10, 0.25), 2023: (0.10, 0.25)}
+    s = pd.Series(taxas_aa).dropna()
+    if len(s) == 0:
+        return {"verificado": False, "motivo": "serie_vazia"}
+    idx = pd.DatetimeIndex(pd.to_datetime(s.index))
+    detalhe = {}
+    ok = True
+    for ano, (lo, hi) in ancoras.items():
+        m = idx.year == ano
+        if not m.any():
+            detalhe[ano] = {"sem_dados": True}
+            ok = False
+            continue
+        media = float(s[m].mean())
+        dentro = lo <= media <= hi
+        detalhe[ano] = {"media": media, "faixa": (lo, hi), "dentro": dentro}
+        if not dentro:
+            ok = False
+    return {"verificado": ok, "detalhe": detalhe}
+
+
 def curva_cdi_multi_cenarios(
     taxas_aa: pd.Series,
     cenarios: dict[str, CenarioCDI] | None = None,

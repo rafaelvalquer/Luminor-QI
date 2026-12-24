@@ -101,6 +101,83 @@ def test_expected_shortfall_omega():
     assert omega(r) == pytest.approx(0.13 / 0.07)
 
 
+from core.benchmark.buyhold import simular_buyhold, BuyHoldConfig
+from core.benchmark.ibov import curva_e_metricas, carregar_ibov, FonteIndisponivel
+
+
+def test_buyhold_constante_sem_proventos():
+    # preco constante, sem custo/proventos -> patrimonio constante = capital
+    idx = pd.bdate_range("2020-01-01", periods=10)
+    precos = pd.DataFrame({"A": [100.0] * 10}, index=idx)
+    r = simular_buyhold(precos, BuyHoldConfig(capital_inicial=1_000_000.0))
+    assert r["reconciliado"] is True
+    assert r["patrimonio"].iloc[-1] == pytest.approx(1_000_000.0, rel=1e-9)
+    assert r["retorno_acumulado"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_buyhold_com_provento_caixa_vs_reinvest():
+    # preco cai/mas provento gera mesmo patrimonio final no total (reinvest ou caixa)
+    idx = pd.to_datetime(["2020-01-02", "2020-01-03", "2020-01-06"])
+    precos = pd.DataFrame({"A": [100.0, 100.0, 120.0]}, index=idx)
+    # provento de 10 por acao no segundo dia
+    def prov(data):
+        return (10.0, 100.0) if data == idx[1] else None
+    caixa = simular_buyhold(precos, BuyHoldConfig(capital_inicial=100_000.0,
+        reinvestir_proventos=False, proventos=prov))
+    reinvest = simular_buyhold(precos, BuyHoldConfig(capital_inicial=100_000.0,
+        reinvestir_proventos=True, proventos=prov))
+    assert caixa["reconciliado"] and reinvest["reconciliado"] is True
+    # com preco subindo apos o provento, reinvestir gera mais patrimonio que caixa
+    # (provento virou acao e aprecicou). Nao devem ser forçados iguais.
+    assert reinvest["patrimonio"].iloc[-1] > caixa["patrimonio"].iloc[-1]
+    # ambos preservam a contabilidade (reconciliados)
+    assert caixa["patrimonio"].iloc[-1] == pytest.approx(130_000.0, rel=1e-9)
+    assert reinvest["patrimonio"].iloc[-1] == pytest.approx(132_000.0, rel=1e-9)
+
+
+def test_buyhold_dupla_contabilizacao_ausente():
+    # usar serie de preco + provento em caixa NAO deve somar provento duas vezes
+    idx = pd.to_datetime(["2020-01-02", "2020-01-03"])
+    precos = pd.DataFrame({"A": [100.0, 100.0]}, index=idx)
+    def prov(data):
+        return (10.0, 100.0) if data == idx[1] else None
+    r = simular_buyhold(precos, BuyHoldConfig(capital_inicial=100_000.0,
+        reinvestir_proventos=False, proventos=prov))
+    # 1 acao comprada com ~100k: qtd=1000; provento=10*1000=10000 em caixa
+    # patrimonio final = 1000*100 + 10000 = 110000 (nao 120000)
+    assert r["patrimonio"].iloc[-1] == pytest.approx(110_000.0, rel=1e-9)
+
+
+from core.benchmark import verificar_serie_cdi
+
+
+def test_verificar_serie_cdi_bloqueia_placeholder():
+    # placeholder ~5% em 2015/2023 -> nao verificado
+    idx = pd.to_datetime(["2015-03-02", "2023-03-02", "2023-06-02"])
+    s = pd.Series([0.05, 0.05, 0.05], index=idx)
+    assert verificar_serie_cdi(s)["verificado"] is False
+
+
+def test_verificar_serie_cdi_aceita_realista():
+    idx = pd.to_datetime(["2015-03-02", "2023-03-02"])
+    s = pd.Series([0.14, 0.137], index=idx)
+    assert verificar_serie_cdi(s)["verificado"] is True
+
+
+def test_ibov_curva_e_metricas():
+    idx = pd.bdate_range("2020-01-01", periods=300)
+    rets = pd.Series(0.0005, index=idx)  # retorno constante
+    out = curva_e_metricas(rets)
+    assert out["retorno_acumulado"] == pytest.approx(1.0005 ** 300 - 1, rel=1e-9)
+    assert "curva_patrimonio" in out
+    assert out["curva_patrimonio"].iloc[0] == pytest.approx(1.0005)
+
+
+def test_ibov_sem_fonte_leva_erro():
+    with pytest.raises(FonteIndisponivel):
+        carregar_ibov()
+
+
 def test_medir_tudo_completo():
     rng = np.random.default_rng(2)
     r = rng.normal(0.001, 0.012, 500)

@@ -27,6 +27,22 @@ documentação oficial.
 série **12**. A meta Selic **não** deve ser tratada como rentabilidade efetivamente
 recebida nem como taxa diária de CDI.
 
+## Verificacao de identidade por âncoras históricas (evidência)
+
+Código | 2015 média | 2023 média | 2024 média | Histórico conhecido | Veredito
+|---|---|---|---|---|---|
+| 11 | 4.98% | 4.92% | 4.08% | Selic efetiva: ~14% (2015), ~13.7% (2023), ~11.7% (2024) | **INCOMPATÍVEL** — não é Selic efetivo neste ambiente
+| 12 | 4.97% | 4.92% | 4.08% | CDI: ~14% (2015), ~13.7% (2023), ~11.7% (2024) | **INCOMPATÍVEL** — não é CDI neste ambiente
+| 432 | 13.47% | ~13% | ~11.75% | Meta Selic: 11.75→14.25 (2015), 13.75 (2023), 11.75 (2024) | **CONFIRMADO** — Meta Selic (% a.a.)
+
+Conclusão crítica: as séries diárias **11 e 12 retornam uma série ~4-5% constante**
+(incompatível com a história de Selic/CDI), enquanto **432 retorna corretamente a
+Meta Selic**. Portanto:
+- **432 = Meta Selic** (correto, usar como referência macro de meta, NÃO como retorno recebido).
+- **11/12 (Selic/CDI diário) NÃO são confiáveis nesta obtenção** → benchmark CDI e
+  taxa diária de Selic ficam **BLOQUEADOS/não verificados** até fonte correta.
+- Não usar 11/12 como CDI/Selic sem correção; não reportar a curva CDI (56%) como real.
+
 ## Cobertura e hash (dados 2015-2026)
 
 Gerados em 2026-12-24 via `api.bcb.gov.br/dados/serie/bcdata.sgs.<code>/dados`

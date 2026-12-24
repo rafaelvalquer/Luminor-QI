@@ -10,12 +10,15 @@ from .metrics import (medir_tudo, alfa_beta, sharpe, sortino, max_drawdown,
     cagr, retorno_acumulado, tracking_error, information_ratio, expected_shortfall,
     ulcer_index, recovery_factor, omega, capture_ratios, treynor, downside_deviation)
 from .cdi import (curva_cdi, curva_cdi_multi_cenarios, CenarioCDI,
-    CENARIOS_PADRAO, fator_diario)
+    CENARIOS_PADRAO, fator_diario, verificar_serie_cdi)
+from .ibov import curva_e_metricas, carregar_ibov, FonteIndisponivel
+from .buyhold import simular_buyhold, BuyHoldConfig
 
 __all__ = [
     "medir_tudo", "alfa_beta", "sharpe", "sortino", "max_drawdown", "cagr",
     "retorno_acumulado", "tracking_error", "information_ratio", "expected_shortfall",
     "ulcer_index", "recovery_factor", "omega", "capture_ratios", "treynor",
     "downside_deviation", "curva_cdi", "curva_cdi_multi_cenarios", "CenarioCDI",
-    "CENARIOS_PADRAO", "fator_diario",
+    "CENARIOS_PADRAO", "fator_diario", "verificar_serie_cdi", "curva_e_metricas", "carregar_ibov",
+    "FonteIndisponivel", "simular_buyhold", "BuyHoldConfig",
 ]
