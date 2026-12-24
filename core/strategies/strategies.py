@@ -186,7 +186,114 @@ def combinada(precos: Sequence[float], i: int, modo: str = "sma+rsi") -> int:
     return 1 if voto > 0 else (-1 if voto < 0 else 0)
 
 
-# Registro de estrategias
+# --- Donchian Channel Breakout ---
+def donchian_breakout(precos: Sequence[float], i: int, window: int = 20) -> int:
+    """Rompimento do canal Donchian (maxima/minima de N periodos)."""
+    if i < window:
+        return 0
+    janela = precos[: i + 1]
+    arr = np.asarray(janela, dtype=float)
+    hi = np.max(arr[-window:])
+    lo = np.min(arr[-window:])
+    close = arr[-1]
+    if close >= hi:
+        return 1
+    if close <= lo:
+        return -1
+    return 0
+
+
+# --- Supertrend ---
+def supertrend(precos: Sequence[float], i: int, window: int = 10, mult: float = 3.0) -> int:
+    """Supertrend simplificado (usa ATR e close)."""
+    if i < window + 1:
+        return 0
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    atr_val = atr(arr, arr, arr, window=window)
+    if atr_val is None or len(atr_val) == 0:
+        return 0
+    a = float(atr_val[-1])
+    if not math.isfinite(a) or a <= 0:
+        return 0
+    hl2 = (arr[-1] + arr[-2]) / 2  # proxy high/low
+    upper = hl2 + mult * a
+    lower = hl2 - mult * a
+    close = arr[-1]
+    if close > upper:
+        return 1
+    if close < lower:
+        return -1
+    return 0
+
+
+# --- Turtle Trading (Donchian 20/55 + ATR sizing) ---
+def turtle_trading(precos: Sequence[float], i: int, entry_w: int = 20, exit_w: int = 10) -> int:
+    """Turtle Trading: entrada no rompimento de 20d, saida no rompimento de 10d."""
+    if i < entry_w:
+        return 0
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    entry_hi = np.max(arr[-entry_w:])
+    entry_lo = np.min(arr[-entry_w:])
+    close = arr[-1]
+    if close >= entry_hi:
+        return 1
+    if close <= entry_lo:
+        return -1
+    # exit signal: rompimento do canal de saida
+    if i >= exit_w:
+        exit_hi = np.max(arr[-exit_w:])
+        exit_lo = np.min(arr[-exit_w:])
+        if close <= exit_lo:
+            return -1
+        if close >= exit_hi:
+            return 1
+    return 0
+
+
+# --- Median Crossover ---
+def median_cross(precos: Sequence[float], i: int, fast: int = 9, slow: int = 21) -> int:
+    """Cruzamento de mediana movel."""
+    from core.technical_engine.indicators import median_ma
+    if i < slow:
+        return 0
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    f = median_ma(arr, fast)
+    s = median_ma(arr, slow)
+    if len(f) == 0 or len(s) == 0:
+        return 0
+    fv, sv = float(f[-1]), float(s[-1])
+    if not (math.isfinite(fv) and math.isfinite(sv)):
+        return 0
+    return 1 if fv > sv else (-1 if fv < sv else 0)
+
+
+# --- Pullback EMA 21 ---
+def pullback_ema21(precos: Sequence[float], i: int) -> int:
+    """Pullback na EMA 21 em tendencia de alta (preco acima da EMA 50)."""
+    if i < 50:
+        return 0
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    ema21 = ema(arr, 21)
+    ema50 = ema(arr, 50)
+    if len(ema21) == 0 or len(ema50) == 0:
+        return 0
+    e21, e50 = float(ema21[-1]), float(ema50[-1])
+    close = arr[-1]
+    if not (math.isfinite(e21) and math.isfinite(e50)):
+        return 0
+    # tendencia de alta: close > ema50
+    if close > e50:
+        # pullback: close tocou ema21 (dentro de 1%)
+        if abs(close - e21) / e21 < 0.01:
+            return 1
+    # tendencia de baixa: close < ema50
+    if close < e50:
+        if abs(close - e21) / e21 < 0.01:
+            return -1
+    return 0
+
+
+# --- Registro de estrategias ---
 ESTRATEGIAS: dict[str, Callable[..., int]] = {
     "sma_cross": sma_cross,
     "ema_cross": ema_cross,
@@ -198,6 +305,11 @@ ESTRATEGIAS: dict[str, Callable[..., int]] = {
     "adx": adx_strategy,
     "macd": macd_strategy,
     "combinada": combinada,
+    "donchian_breakout": donchian_breakout,
+    "supertrend": supertrend,
+    "turtle_trading": turtle_trading,
+    "median_cross": median_cross,
+    "pullback_ema21": pullback_ema21,
 }
 
 
@@ -208,5 +320,6 @@ def lista_estrategias() -> list[str]:
 __all__ = [
     "sma_cross", "ema_cross", "rsi_strategy", "momentum", "reversao_media",
     "breakout", "estrategia_bollinger", "adx_strategy", "macd_strategy", "combinada",
+    "donchian_breakout", "supertrend", "turtle_trading", "median_cross", "pullback_ema21",
     "ESTRATEGIAS", "lista_estrategias",
 ]
