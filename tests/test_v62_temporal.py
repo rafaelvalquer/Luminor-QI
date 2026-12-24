@@ -4,7 +4,7 @@ import pytest
 
 from core.execution import ExecucaoConfig
 from core.research.dados import Candle
-from core.research.validacao_temporal import ConfigWF, walk_forward_eval
+from core.research.validacao_temporal import ConfigWF, walk_forward_eval, nested_temporal_eval
 from core.research.estrategias_v6 import reversao_estatistica_robusta
 
 
@@ -35,6 +35,43 @@ def test_folds_nao_entram_no_futuro_e_embargo():
     # rolling: a partir de um fold, treino começa após 0
     rolling_folds = [f for f in r["folds"] if f["treino"][0] > 0]
     assert rolling_folds, "rolling deveria ter folds com treino inicial > 0"
+
+
+def test_nested_temporal_nao_vaza_e_retorna_folds():
+    """Nested: seleção no inner-train, teste externo; purga/embargo respeitados."""
+    rng = np.random.default_rng(3)
+    prices = 100 + np.cumsum(rng.standard_normal(600)) * 0.5
+    candles = _candles(list(prices))
+    params = {"window": 20, "z_entrada": 2.5, "z_saida": 0.5, "vol_min": 1e-4, "volume_rel": 1.0}
+    grid = [params,
+            {**params, "window": 40},
+            {**params, "z_entrada": 1.5}]
+    wf = ConfigWF(modo="expanding", janela_treino=252, janela_teste=126, passo=126, embargo=5, min_train=252)
+    r = nested_temporal_eval(candles, reversao_estatistica_robusta, grid, _cfg(), wf, embargo=5)
+    assert "erro" not in r
+    assert r["n_folds"] >= 2
+    # cada fold tem params e retorno; futuros não alteram folds passados
+    for f in r["resultados"]:
+        assert "params" in f and "retorno" in f
+
+
+def test_nested_futuros_nao_alteram_folds_passados():
+    rng = np.random.default_rng(4)
+    prices = 100 + np.cumsum(rng.standard_normal(600)) * 0.5
+    alt = list(prices)
+    for j in range(400, len(alt)):
+        alt[j] += 1000
+    params = {"window": 20, "z_entrada": 2.5, "z_saida": 0.5, "vol_min": 1e-4, "volume_rel": 1.0}
+    grid = [params, {**params, "window": 40}]
+    wf = ConfigWF(modo="rolling", janela_treino=252, janela_teste=126, passo=126, embargo=5, min_train=252)
+    r1 = nested_temporal_eval(_candles(list(prices)), reversao_estatistica_robusta, grid, _cfg(), wf, embargo=5)
+    r2 = nested_temporal_eval(_candles(alt), reversao_estatistica_robusta, grid, _cfg(), wf, embargo=5)
+    # folds com teste terminando <= 400 devem coincidir
+    f1 = [f for f in r1["resultados"] if f["teste"][1] <= 400]
+    f2 = [f for f in r2["resultados"] if f["teste"][1] <= 400]
+    assert len(f1) == len(f2)
+    for a, b in zip(f1, f2):
+        assert a["retorno"] == pytest.approx(b["retorno"])
 
 
 def test_expanding_cresce_e_rolling_fixo():

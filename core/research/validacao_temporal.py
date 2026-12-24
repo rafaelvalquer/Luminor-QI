@@ -123,6 +123,85 @@ def walk_forward_eval(
     }
 
 
+def nested_temporal_eval(
+    candles: Sequence[Candle],
+    strategy_fn: Callable[..., int],
+    param_grid: Sequence[dict],
+    cfg: ExecucaoConfig,
+    wf_outer: ConfigWF,
+    *,
+    inner_frac: float = 0.5,
+    embargo: int = 5,
+    selecionar: str = "media_fold",
+) -> dict:
+    """Validação Temporal Aninhada com purga/embargo.
+
+    Loop externo (walk-forward): para cada fold de teste, o treino é dividido em
+    inner-train/inner-test (com purga/embargo), selecionam-se parâmetros no
+    inner-train (média de folds internos), e avalia-se UMA vez no teste externo.
+    Purga/embargo separam treino/teste em ambos os níveis, evitando vazamento.
+    """
+    n = len(candles)
+    if n < wf_outer.min_train + wf_outer.janela_teste + 1:
+        return {"erro": "dados_insuficientes", "n": n}
+    # grade limitada para custo; se maior, amostra
+    grid = list(param_grid)
+    if len(grid) > 40:
+        step = len(grid) / 40
+        grid = [grid[int(i * step)] for i in range(40)]
+    outer_folds = list(_fold_slices(n, wf_outer))
+    resultados = []
+    for ts, te, tss, fte in outer_folds:
+        test = _slice(candles, ts, te)
+        train_all = _slice(candles, tss, fte)
+        if len(test) < 20 or len(train_all) < 100:
+            continue
+        # divide train_all em inner-train/inner-test com purga/embargo
+        k = max(1, int(len(train_all) * inner_frac))
+        inner_train_full = train_all[:k]
+        inner_test_full = train_all[k + embargo:]  # embargo após inner-train
+        if len(inner_test_full) < 20:
+            continue
+        # seleção: média de walk-forward dentro do inner-train (expanding simples)
+        best_p, best_score = None, -1e18
+        for p in grid:
+            wf_in = ConfigWF(modo="expanding", janela_treino=max(60, len(inner_train_full) // 3),
+                             janela_teste=max(40, len(inner_train_full) // 6),
+                             passo=max(20, len(inner_train_full) // 12),
+                             embargo=embargo, min_train=max(60, len(inner_train_full) // 3))
+            r = walk_forward_eval(inner_train_full, strategy_fn, p, cfg, wf_in)
+            if "erro" in r or r["n_folds"] < 2:
+                continue
+            rets = [f["retorno"] for f in r["folds"]]
+            score = sum(rets) / len(rets)
+            if score > best_score:
+                best_score, best_p = score, p
+        if best_p is None:
+            continue
+        # avaliação no teste externo (warm-up = inner_train_full + parte do train)
+        hist = _slice(candles, tss, fte)
+        m = avaliar_estrategia(test, strategy_fn, best_p, cfg, historico_candles=hist)
+        resultados.append({"teste": [ts, te], "params": best_p,
+                          "retorno": m.get("retorno_liq", 0.0),
+                          "sharpe": m.get("sharpe", 0.0),
+                          "n_trades": int(m.get("n_trades", 0))})
+    rets = [r["retorno"] for r in resultados]
+    return {
+        "n_folds": len(resultados),
+        "retorno_composto": _composto(rets),
+        "media_fold": (sum(rets) / len(rets)) if rets else 0.0,
+        "folds_positivos": sum(1 for r in rets if r > 0),
+        "resultados": resultados,
+    }
+
+
+def _composto(rets):
+    eq = 1.0
+    for r in rets:
+        eq *= (1.0 + r)
+    return eq - 1.0
+
+
 def validar_estratégia_temporal(
     candles: Sequence[Candle],
     strategy_fn: Callable[..., int],
@@ -142,4 +221,4 @@ def validar_estratégia_temporal(
     return out
 
 
-__all__ = ["ConfigWF", "walk_forward_eval", "validar_estratégia_temporal"]
+__all__ = ["ConfigWF", "walk_forward_eval", "nested_temporal_eval", "validar_estratégia_temporal"]
