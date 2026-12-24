@@ -51,6 +51,20 @@ corrigido, custos explicitados, exposição/turnover, classificação com consis
 
 Ver: `reports/research/v62/qdl_v62/qdl_v62_resultados.{json,csv,md}`.
 
+## 3b. Validação temporal e otimização (ETAPAS 6/7/18)
+
+- Validação temporal (`validacao_temporal/`): 180 configs expanding/rolling com
+  embargo, min_train 126/252/504, janela de teste 126, sobre 6 ativos e 5
+  estratégias + H-26-volume. Resultado: 0 configs com OOS>0; 0 sobrevivendo a
+  custos caros; 22-24 configs por estratégia batem B&H (perdem menos), mas todas
+  com OOS<0. Tests de look-ahead no walk-forward aprovados.
+- Otimização (`otimizacao/`): Optuna TPE vs aleatório, 25 trials cada, seleção
+  só no treino (2010-2018), OOS único (2019-2026), penalidade de sensibilidade
+  ±20% e turnover. momentum_risco melhorou OOS vs default/control (ITUB4
+  −0,107→−0,053; PETR4 −0,133→−0,046) mas permanece negativo e não sobrevive a
+  custos caros; reversao_adaptativa best converteu para 0 trades. Nenhuma
+  PROMISSORA.
+
 ## 4. Correções de experimentos (item 14)
 
 - H-26: reavaliada com volume real (`voltot`), não proxy → DESCARTADA.
