@@ -32,17 +32,23 @@ composto não sobreposto; guard de amostra.
     (significativo) MAS `estavel_2saes=False` → **EXPLORATÓRIA** (não promovido).
   - `preco:momentum_20` H5/H60: IC ~0, marginal → EXPLORATÓRIA/DESCARTADA.
   - `low_vol_20`/`vol_60`: IC negativo significativo (t −3 a −8, Holm 0) → DESCARTADA.
-  - interação momentum×low-vol ~0 → DESCARTADA.
+  - interações/ablação ampliadas (3 pares de preço + macro×momentum):
+    - interação `low_vol_20 × vol_60`: H20 IC +0,0245 t=4,59 Holm 7,9e-05 2-saes True;
+      H60 IC +0,0383 t=7,03 Holm 4,8e-11 2-saes True → **PROMISSORA** (cruzar/engine OOS).
+      Cautela: ambos são medidas de volatilidade → pode ser efeito não-linear de volatilidade, não interação ortogonal.
+    - `momentum_126 × low_vol_60`: H20/H60 IC negativo sig. (t −5,9/−8,0) → DESCARTADA.
+    - `momentum_20 × low_vol_20` e `low_vol_20 × vol_60` (H5/H60): ~0 / marginal → EXPLORATÓRIA.
+    - macro×momentum_20: alinhamento macro causal (T>0) agora funciona; H5 DESCRITADA (t −2,9), H60 EXPLORATÓRIA (t=2,4 instável).
   - macro nível: IC +0,009, t=0,4 (não sig.) → EXPLORATÓRIA.
-  - **Nenhum PROMISSORA** (exige IC>0, sig. Holm e 2-metades estáveis).
-- Limitação: interações limitadas (uma), e sem ML/GP; fundamentoais pendentes.
+  - Resultado: **1 PROMISSORA** (interação low_vol_20×vol_60, H20/H60); restante EXPLORATÓRIA/DESCARTADA. Nenhum fator HOMOLOGADO.
+- Limitação: interações/ablação ampliadas e ML/GP ainda pendentes; fundamentoais pendentes; cautela de collinearidade (fatores de vol correlacionados).
 
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
   pendentes de dados/fatores e infraestrutura. Execução progressiva após validação.
 
 ## 6. Classificação / homologação
-- Nenhuma estratégia/fator HOMOLOGADO ou PROMISSORA consolidado em V7.
+- Nenhuma estratégia HOMOLOGADO em V7. **1 fator PROMISSORA consolidado** (interação low_vol_20×vol_60, H20/H60) aguardando OOS/engine; restante EXPLORATÓRIA/DESCARTADA.
 - Resultados negativos/bloqueios preservados (`NEGATIVE_RESULTS.md`,
   `HYPOTHESIS_REGISTRY.md`, `MATHEMATICAL_DISCOVERIES.md`, `DATA_COVERAGE.md`).
 
@@ -50,5 +56,7 @@ composto não sobreposto; guard de amostra.
 - Scripts: `scripts/campanha_v7_campb.py`; testes `test_fundamental_pit.py`,
   `test_macro_regimes.py`; suíte completa.
 - Próximos: (a) validar/obtiver CVM (se permitido) → CAMP-A e fundamentais;
-  (b) inferência formal + interações/ablação; (c) integrar fatores ao
-  MotorExecucao; (d) macro/portfólio/ML/GP conforme fases.
+  (b) inferência formal + interações/ablação **feito** (ampliado); (c) cruzar a
+  PROMISSORA low_vol_20×vol_60 com MotorExecucao (OOS) e testar rolagem/multívia
+  para confirmar antes de qualquer promoção; (d) integrar fatores ao MotorExecucao;
+  (e) macro/portfólio/ML/GP conforme fases.
