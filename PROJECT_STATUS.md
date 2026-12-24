@@ -140,3 +140,5 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 - Suite: 700 passed, 4 failed (apenas PostgreSQL integracao, servidor offline)
 
 V7.2 hardening: backtest_causal (lag, exposicao 1x, custos, caixa, reconciliacao) + corrige look-ahead/dobra exposicao/pct_change duplo/bfill; DSR prob 0-1 (skew/kurt/VAR) e CSCV 5v5 relativo/logit; gate_cientifico + tests/scientific_integrity (17 testes); FBB 3 cenarios A invalido/B/C (momentum60 +386->+4->-33), OVS +296/927 marcados INVALIDO; suite 729 pass 4 PG esperadas
+
+V7.3 APM Lab: MotorExecucao ganha gestor= e processar_parcial; core/research/position_management (policies+gestor+metrics); testes APM 7/7. CAMP-APM-B paralelo (25 tarefas/16 workers, MotorExecucao gestor): baseline -17.1%, scaleout_50 +6.8%, recovery_50 -0.8%, trailing_5 -75% (churn, investigar); todos reconciliados; triage custos=0/sem OOS. Orquestrador paralelo: run_orquestrado/comparar_1_8_16 (orcamento global, thread limits=1, dedupe, isola falha, retry); verif 1/8/16 equivalencia True; testes orquestrador 8/8. Suite 745 pass 4 PG offline.

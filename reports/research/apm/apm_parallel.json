@@ -1,0 +1,51 @@
+{
+  "resumo": {
+    "baseline_sem_gestao": {
+      "n_ativos": 5,
+      "acc_medio": -0.17111987058702427,
+      "reconciliados": 5,
+      "vendas_parciais": 0
+    },
+    "recovery_50": {
+      "n_ativos": 5,
+      "acc_medio": -0.00826551625829972,
+      "reconciliados": 5,
+      "vendas_parciais": 3
+    },
+    "scaleout_50_3_6": {
+      "n_ativos": 5,
+      "acc_medio": 0.0678044599112521,
+      "reconciliados": 5,
+      "vendas_parciais": 10
+    },
+    "trailing_5": {
+      "n_ativos": 5,
+      "acc_medio": -0.7508287351093619,
+      "reconciliados": 5,
+      "vendas_parciais": 0
+    },
+    "trailing_breakeven": {
+      "n_ativos": 5,
+      "acc_medio": -0.7508287351093619,
+      "reconciliados": 5,
+      "vendas_parciais": 0
+    }
+  },
+  "metricas": {
+    "n_tarefas": 25,
+    "n_ok": 25,
+    "n_falhas": 0,
+    "n_workers": 16,
+    "tempo_total_s": 3.39,
+    "tarefas_validas_min": 442.414,
+    "plataforma": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "deduplicados": 0
+  },
+  "falhas": []
+}
