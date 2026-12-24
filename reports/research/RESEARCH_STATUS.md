@@ -204,3 +204,5 @@
 - Suite: 700 passed, 4 failed (apenas PostgreSQL integracao, servidor offline)
 
 - V7.1 P3/FBB: cash_allocation.py (remuneracao caixa 90-110% meta/CDI, exposicao 0-100%, vantagem/exposicao); CAMP-FBA 0% acao+caixa meta100 ~+91% vs 0% sem remunercao, 100% acoes ~0%; CAMP-FBB NOVA vs ANTIGA: momentum60 +296% (alfa +23.7%/an), SMA20/60 -8.1%->+22.1% (efeito caixa), reversao20 -75% (negativo). Suite 704 pass, 4 PG esperadas. Ver CASH_ALLOCATION_RESULTS.md / STRATEGY_REEVALUATION.md / FINANCIAL_CONSOLIDATED_REPORT.md
+
+- V7.1 validacao/FBC: validacao_avancada ganhou cscv/pbo/deflated_sharpe_ratio/stationary_bootstrap_sharpe_ci (testes 7); CAMP validacao (momentum60 Sharpe 2.31, DSR+31 N=4, PBO~0, IC boot [2.02,2.65], caveats N pequeno); CAMP-FBC 20 ativos 2018-2026 regimes PIT: momentum60 positivo em todos (alfa +21-25%/an), SMA20/60 regime-dependente (neg vol_alta/selic_alta). Suite 704 pass, 4 PG esperadas

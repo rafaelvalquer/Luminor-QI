@@ -102,6 +102,23 @@ composto não sobreposto; guard de amostra.
   (negativo preservado). mom_risco ajustado ao risco (não redundante). Diferenças
   explicadas por custos/caixa/exposição/métricas. Ver `STRATEGY_REEVALUATION.md`.
 
+## 4c. V7.1 — Validação robusta (CSCV/PBO/DSR) e CAMP-FBC 20 ativos/regimes
+
+- **Validação (ETAPA 18)**: `validacao_avancada.py` ganhou `cscv`, `pbo`,
+  `deflated_sharpe_ratio` (DSR) e `stationary_bootstrap_sharpe_ci`. CAMP-FBA validação
+  (5 ativos, 2021-2026): momentum-60 Sharpe 2.31; DSR +31 com N=4 (mas cai muito com
+  N maior); PBO~0 (N=4, otimista); IC bootstrap Sharpe [2.02, 2.65]. **Caveats**: N
+  pequeno, janela única, preço bruto; passar estes testes ≠ homologação e o
+  walk-forward purgado já mostrava sinal borderline.
+- **CAMP-FBC (ETAPA 36, executado)**: 20 ativos, 2018-2026, regimes **PIT**
+  (volatilidade trailing 60 e mediana expanding de Meta Selic — sem futuro).
+  - `momentum_60`: positivo em **todos** os regimes (vol_alta +64.9%, vol_baixa
+    +523%, selic_alta +300%, selic_baixa +157%; alfa +21,6% a +24,6%/ano; β 0,35).
+  - `sma_20_60`: regime-dependente — negativo em vol_alta (−15,7%) e selic_alta
+    (−1,3%), positivo em vol_baixa (+55%) e selic_baixa (+23,5%).
+  - Caveats: preço bruto (sem proventos/eventos), janela única 2018-2026 (alta +
+    Selic alta), sem split OOS; não homologar por um único regime.
+
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
   pendentes de dados/fatores e infraestrutura. Execução progressiva após validação.
