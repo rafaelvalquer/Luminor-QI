@@ -354,3 +354,138 @@ def benjamini_hochberg(pvals) -> list[float]:
         anterior = min(anterior, val)
         ajustado[idx] = min(1.0, anterior)
     return ajustado.tolist()
+
+
+def _sharpe(returns: np.ndarray, periodo: int = 252) -> float:
+    r = np.asarray(returns, dtype=float)
+    r = r[np.isfinite(r)]
+    if len(r) < 2:
+        return float("nan")
+    den = np.std(r, ddof=1)
+    if den == 0:
+        return float("nan")
+    return float(np.mean(r) / den * math.sqrt(periodo))
+
+
+def cscv(returns_matrix: np.ndarray, n_splits: int = 16, n_groups: int = 2,
+         seed: int = 42) -> dict:
+    """Combinatorial Symmetric Cross-Validation (CSCV) — López de Prado.
+
+    returns_matrix: (T, N) retornos de N estrategias ao longo de T periodos.
+    Divide o tempo em n_splits blocos, combina grupos (2^n_splits combinações),
+    calcula a probabilidade de a estrategia "melhor" na amostra de treino tambem
+    ser melhor na de teste (PBO base). Retorna indicadores de overfitting.
+    """
+    import itertools
+    import numpy as np
+    X = np.asarray(returns_matrix, dtype=float)
+    T, N = X.shape
+    if T < n_splits * 2 or N < 2:
+        return {"erro": "amostrar_insuficiente"}
+    boundaries = np.linspace(0, T, n_splits + 1).astype(int)
+    blocos = [X[boundaries[i]:boundaries[i + 1]] for i in range(n_splits)]
+    # seleciona a estrategia de melhor Sharpe em cada bloco de teste
+    def melhor_sharpe(sub):
+        sh = [_sharpe(sub[:, j]) for j in range(N)]
+        sh = [s if np.isfinite(s) else -1e9 for s in sh]
+        return int(np.argmax(sh))
+    # para cada combinacao de metades (grupos), treino=1 grupo, teste=outro
+    # usa "conjuntos de blocos": dividir n_splits em 2 metades complementares
+    resultados = []
+    # modelo simplificado: para cada particao em 2 grupos de blocos (via bit mask)
+    for mask in range(1, 2 ** n_splits - 1):
+        treino_idx = [i for i in range(n_splits) if (mask >> i) & 1]
+        teste_idx = [i for i in range(n_splits) if not ((mask >> i) & 1)]
+        if not treino_idx or not teste_idx:
+            continue
+        treino = np.vstack([blocos[i] for i in treino_idx])
+        teste = np.vstack([blocos[i] for i in teste_idx])
+        if len(treino) < 10 or len(teste) < 5:
+            continue
+        b_treino = melhor_sharpe(treino)
+        b_teste = melhor_sharpe(teste)
+        resultados.append((b_treino, b_teste))
+    if not resultados:
+        return {"erro": "sem_combinacoes"}
+    res = np.array(resultados)
+    # probabilidade de a melhor do treino NAO ser a do teste (indicador de IO)
+    # PBO aproximado: fracao de combinacoes onde a estratégia do treino nao e a top do teste
+    # (usamos rank/indicador binario: a selecionada no treino eh a do teste)
+    mesma = np.mean(res[:, 0] == res[:, 1])
+    return {
+        "n_combinacoes": int(len(res)),
+        "prob_mesma_melhor": float(mesma),
+        "pbo_estimado": float(1.0 - mesma),
+        "n_estrategias": int(N),
+        "n_blocos": int(n_splits),
+    }
+
+
+def pbo(returns_matrix: np.ndarray, n_splits: int = 10, seed: int = 42) -> dict:
+    """Probability of Backtest Overfitting (PBO) via CSCV simplificado."""
+    r = cscv(returns_matrix, n_splits=n_splits, n_groups=2, seed=seed)
+    if "pbo_estimado" in r:
+        return {"pbo": r["pbo_estimado"],
+                "prob_mesma_melhor": r.get("prob_mesma_melhor"),
+                "n_combinacoes": r["n_combinacoes"]}
+    return {"pbo": float("nan"), "motivo": r.get("erro", "nao_computavel")}
+
+
+def deflated_sharpe_ratio(returns: np.ndarray, n_observacoes: int | None = None,
+                         n_strategias_testeadas: int = 1, periodo: int = 252,
+                         sr_variancia: float | None = None) -> dict:
+    """Deflated Sharpe Ratio (Bailey & López de Prado 2014).
+
+    Ajusta o Sharpe por numero de estrategias testadas e nao observacoes,
+    corrigindo o viés de selecao (max de N Sharpe). SR variancia pode ser
+    estimada; se nula, usa aproximacao padrao.
+    """
+    import math
+    r = np.asarray(returns, dtype=float)
+    r = r[np.isfinite(r)]
+    T = len(r) if n_observacoes is None else int(n_observacoes)
+    if T < 3:
+        return {"erro": "amostrar_insuficiente"}
+    sr = float(np.mean(r) / np.std(r, ddof=1) * math.sqrt(periodo))  # Sharpe por periodo * sqrt
+    if sr_variancia is None:
+        # variancia aproximada de Sharpe sob N tentativas (Bailey)
+        sr_variancia = ((4.0 - (math.pi / 2.0)) / 1.0) / max(T - 1, 1)
+    # numero de tentativas efetivo (N) e prefator
+    N = max(int(n_strategias_testeadas), 1)
+    # esperanca do maximo de N SR normais (aproximacao)
+    from statistics import NormalDist
+    # E[max] aproximado via ordem (usamos gamma aproximado); mantem simples:
+    # DSR = (sr - sr0) / sqrt(var_sr) onde sr0 ~ esperanca do maximo
+    # aproximacao: sr0 = (1-gamma)*Zinv(1-1/N) + gamma*Zinv(1-1/(N*e))
+    gamma = 0.5772156649  # Euler-Mascheroni
+    nd = NormalDist()
+    z1 = nd.inv_cdf(1 - 1.0 / N) if N > 1 else 0.0
+    z2 = nd.inv_cdf(1 - 1.0 / (N * math.e)) if N > 1 else 0.0
+    sr0 = (1 - gamma) * z1 + gamma * z2
+    # desvio padrao do SR estimado
+    var_sr = sr_variancia if sr_variancia and sr_variancia > 0 else (1.0 / max(T - 1, 1))
+    denom = math.sqrt(var_sr)
+    dsr = (sr - sr0) / denom if denom > 0 else float("nan")
+    return {"sharpe": sr, "sr_esperanca_max": float(sr0), "dsr": float(dsr),
+            "n_testeadas": N, "n_observacoes": T}
+
+
+def stationary_bootstrap_sharpe_ci(returns: np.ndarray, expected_block: float = 10.0,
+                                 n_bootstrap: int = 1000, seed: int = 42,
+                                 alpha: float = 0.05, periodo: int = 252) -> dict:
+    """IC do Sharpe via Stationary Bootstrap (Politis & Romano 1994)."""
+    r = np.asarray(returns, dtype=float)
+    r = r[np.isfinite(r)]
+    T = len(r)
+    if T < max(20, int(expected_block) * 2):
+        return {"erro": "amostral_insuficiente"}
+    boot = stationary_bootstrap(r, expected_block=expected_block,
+                              n_bootstrap=n_bootstrap, seed=seed)
+    sh = np.array([_sharpe(b, periodo) for b in boot])
+    sh = sh[np.isfinite(sh)]
+    if len(sh) == 0:
+        return {"erro": "sem_sharpe_validos"}
+    return {"sharpe": _sharpe(r, periodo),
+            "ic_inferior": float(np.quantile(sh, alpha / 2)),
+            "ic_superior": float(np.quantile(sh, 1 - alpha / 2)),
+            "n_bootstrap": int(len(sh))}
