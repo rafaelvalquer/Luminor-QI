@@ -44,3 +44,4 @@ storage/_tmp_*
 *.CSV
 *.txt
 !tests/**/*.txt
+!reports/data/
