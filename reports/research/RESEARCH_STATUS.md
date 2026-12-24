@@ -127,3 +127,19 @@
 - **FASE 9**: core/research/validacao_avancada.py (Purged CV, White RC, Hansen SPA, Bootstrap). Testes: 12/12.
 - **Total de testes V6**: 109 novos (23+11+16+10+10+12+15+12).
 - **Suite total**: 598/598 passando (sem Postgres).
+
+## Campanhas V6.1 — Descoberta Quantitativa (ETAPA 2 a 6)
+
+| Campanha | Ativos | Período | Estratégias | Resultado | Status |
+|----------|--------|---------|-------------|-----------|--------|
+| QDL-A | 5 (ITUB4, WEGE3, PETR4, VALE3, EGIE3) | 2015-2018 | 15 famílias | Nenhuma supera B&H consistentemente | CONCLUÍDA |
+| QDL-B | 20 (universo completo) | 2023-2024 | 15 famílias | Nenhuma supera B&H consistentemente | CONCLUÍDA |
+| QDL-D | 8 (GP) | treino 2010-2014 / teste 2015-2018 | GP (regressão simbólica) | Correlação treino 0.04-0.10; não generaliza | CONCLUÍDA |
+
+- Módulo: core/research/estrategias_v6.py (15 famílias causais, MotorExecucao).
+- Scripts: scripts/campanha_qdl_a.py, scripts/campanha_qdl_d.py.
+- Relatórios: reports/research/qdl-a/, reports/research/qdl-b/, reports/research/qdl-d/.
+- Documentação obrigatória (ETAPA 8): reports/research/discovery/ (DISCOVERY_STATUS, HYPOTHESIS_REGISTRY, STRATEGY_RANKING, NEGATIVE_RESULTS, GENERATION_EVOLUTION, MATHEMATICAL_DISCOVERIES, SCIENTIFIC_VALIDATION).
+- Estratégias homologadas: 0 (não se reduzem critérios científicos).
+- Resultado científico: não há edge estatístico reproduzível fora da amostra nas abordagens testadas; resultados negativos preservados.
+

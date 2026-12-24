@@ -4,9 +4,9 @@
 
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
-**Fase atual:** V5 — Laboratório Quantitativo Operacional (implementado/testado); campanha EXP-B concluída (20 ativos, 0 homologados); P18 Segurança e Governança implementada/testada; próxima: P19  
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada e experimento real registrado; suíte 494 testes)  
-**Última atualização:** 2026-12-23 (suíte: 494 testes; EXP-B consolidada; comparações Optuna vs NSGA-II em 9 ativos)
+**Fase atual:** V6.1 — Descoberta Quantitativa e Evolução Experimental (ferramentas V6 implementadas + campanhas QDL-A, QDL-B, QDL-D executadas); P18 Segurança e Governança implementada/testada.  
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada; suíte 600 testes passando sem Postgres).  
+**Última atualização:** 2026-12-24 (V6.1: 15 famílias de estratégia integradas ao MotorExecucao; cruzar_arvores corrigido; campanhas QDL-A/QDL-B/QDL-D concluídas, 0 estratégias homologadas; documentação ETAPA 8 em reports/research/discovery/)
 
 ## Progresso por Fase
 
@@ -103,11 +103,11 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 ## Métricas de Qualidade
 
-- Testes aprovados: 494/494 (backend) — indicador de regressão, NÃO de cobertura % (+1 teste de regressão para aquecimento de indicadores no teste final)
-- Linhas de código Python: ~7.100 (backend) + ~1.200 (segurança P18)
-- Linhas de código TypeScript/React: ~1.500 (frontend)
-- Experimentos registrados e executados: 1 de 72 (ITUB4 2018–2025, resultados negativos preservados — sem promoção)
-- Fases TESTADO/VALIDADO: P0–P18 (P7 consolidado em P4); V5 Laboratório Quantitativo Operacional TESTADO; P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P19 TESTADO
+- Testes aprovados: 600/600 (backend, sem Postgres) — indicador de regressão, NÃO de cobertura %.
+- Linhas de código Python: ~7.100 (backend) + ~1.200 (segurança P18) + ~2.300 (estratégias V6 + campanhas).
+- Linhas de código TypeScript/React: ~1.500 (frontend).
+- Experimentos registrados e executados: campanhas QDL-A (5 ativos), QDL-B (20 ativos), QDL-D (8 ativos GP), todos com resultados negativos preservados — sem promoção.
+- Fases TESTADO/VALIDADO: P0–P18 (P7 consolidado em P4); V5 Laboratório Quantitativo Operacional TESTADO; V6 FASE 1-9 (matemática, estatística, regimes, multivariável, ML, GP, adaptativo, risco, validação avançada) TESTADO; V6.1 Estratégias V6 + campanhas QDL-A/B/D EXECUTADAS (0 homologadas); P6-Especialização IMPLEMENTADO (homologação real BLOQUEADO); Infra Coleta/Banco Real TESTADO (população real 2000–2026); P19 TESTADO
 - Cobertura de testes (percentual): NÃO CALCULADA neste registro (ver report de cobertura quando disponível)
 - Ruff check/format: aprovado
 - Mypy: aprovado (core, apps, integrations)
