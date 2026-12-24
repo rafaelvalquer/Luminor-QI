@@ -1,0 +1,127 @@
+{
+  "campanha": "QDL-R",
+  "gerado_em": "2026-12-24T04:29:09.066114",
+  "ativos": [
+    "ITUB4",
+    "BBAS3",
+    "PETR4",
+    "WEGE3",
+    "VALE3"
+  ],
+  "config": {
+    "baseline": {
+      "taxa_corretagem": 0.003,
+      "taxa_emolumentos": 0.003,
+      "slippage": 0.001
+    },
+    "custos_elevados": {
+      "taxa_corretagem": 0.005,
+      "taxa_emolumentos": 0.003,
+      "slippage": 0.005
+    }
+  },
+  "resultados": {
+    "custos_elevados": {
+      "2008-2009": {
+        "bh_base": -0.15446619971918357,
+        "bh_custos_elevados": -0.16646619971918358,
+        "estrategias_base": {
+          "reversao_robusta": 0.009889423606660586,
+          "momento_risco": -0.03022830167845314,
+          "reversao_adaptativa": 0.002722340509041854,
+          "adaptativo": -0.01052191977659156
+        },
+        "estrategias_custos_elevados": {
+          "reversao_robusta": -0.008475248050637952,
+          "momento_risco": -0.05225673170231422,
+          "reversao_adaptativa": -0.005704299982069472,
+          "adaptativo": -0.022471857605250854
+        }
+      },
+      "2020": {
+        "bh_base": 0.23297971736569148,
+        "bh_custos_elevados": 0.2209797173656915,
+        "estrategias_base": {
+          "reversao_robusta": -0.00012740604181935567,
+          "momento_risco": 0.0241165237677728,
+          "reversao_adaptativa": -0.02083874831228958,
+          "adaptativo": 0.025547484878198756
+        },
+        "estrategias_custos_elevados": {
+          "reversao_robusta": -0.009547902467197212,
+          "momento_risco": 0.009993550622723424,
+          "reversao_adaptativa": -0.028176679676243422,
+          "adaptativo": 0.01704362895475231
+        }
+      },
+      "2025-2026": {
+        "bh_base": -0.02053634200564573,
+        "bh_custos_elevados": -0.03253634200564574,
+        "estrategias_base": {
+          "reversao_robusta": -0.03945618990216382,
+          "momento_risco": -0.032532915109060534,
+          "reversao_adaptativa": -0.008188386426762917,
+          "adaptativo": -0.012851491397560744
+        },
+        "estrategias_custos_elevados": {
+          "reversao_robusta": -0.05608340447239311,
+          "momento_risco": -0.051560387683268025,
+          "reversao_adaptativa": -0.015984132724905332,
+          "adaptativo": -0.029646262372124532
+        }
+      }
+    },
+    "sensibilidade": {
+      "reversao_robusta": {
+        "z=1.5": -0.03203195587752371,
+        "z=2.0": -0.021692080080003548,
+        "z=2.5": -0.009898057445774195,
+        "z=3.0": -0.012362216216703208,
+        "z=4.0": -0.002272295071467778,
+        "w=10": -0.018924557907429758,
+        "w=20": -0.009898057445774195,
+        "w=40": -0.007781494584681396,
+        "w=60": -0.010045832334006133
+      },
+      "momento_risco": {
+        "h=10": -0.014348653817209038,
+        "h=20": -0.012881564339913625,
+        "h=40": 0.006401385636015096,
+        "h=60": -0.004142505299426494,
+        "av=0.01": -0.012881564339913625,
+        "av=0.02": -0.012881564339913625,
+        "av=0.04": -0.012881564339913625
+      },
+      "reversao_adaptativa": {
+        "w=20": -0.016991233392099462,
+        "w=40": -0.008768264743336881,
+        "w=60": 0.0017089065397575265,
+        "w=80": 0.0004009608910918283
+      },
+      "adaptativo": {
+        "j=30": 0.0006928078174673003,
+        "j=60": 0.0007246912346821511,
+        "j=90": -0.000651325529242334,
+        "j=120": -0.0005245603878235213
+      }
+    },
+    "walk_forward": {
+      "reversao_robusta": {
+        "treino_2010_2014": -0.06393146252163324,
+        "teste_peridos": -0.009898057445774195
+      },
+      "momento_risco": {
+        "treino_2010_2014": -0.08297144082185577,
+        "teste_peridos": -0.012881564339913625
+      },
+      "reversao_adaptativa": {
+        "treino_2010_2014": -0.03871242155784771,
+        "teste_peridos": -0.008768264743336881
+      },
+      "adaptativo": {
+        "treino_2010_2014": -0.07753010231842475,
+        "teste_peridos": 0.0007246912346821511
+      }
+    }
+  }
+}
