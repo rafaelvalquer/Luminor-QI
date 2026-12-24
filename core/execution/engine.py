@@ -97,6 +97,7 @@ class MotorExecucao:
         )
         preco_atual: dict[str, float] = {}
         patrimonio_serie: list[float] = [cfg.capital_inicial]
+        exposicao_serie: list[float] = [0.0]
 
         def patrimonio(precos: dict[str, float]) -> float:
             tot = estado.caixa
@@ -162,7 +163,13 @@ class MotorExecucao:
                 # do bar do sinal): sem look-ahead e realista.
                 estado.processar(ticker, acao, aberturas_ts.get(ticker, precos_ts[ticker]), ts, motivo="sinal")
             # Marcacao a mercado.
-            patrimonio_serie.append(patrimonio(preco_atual))
+            pat = patrimonio(preco_atual)
+            patrimonio_serie.append(pat)
+            expo = 0.0
+            if pat > 0:
+                expo = sum(p.quantidade * preco_atual.get(t, p.preco_medio)
+                           for t, p in estado.posicoes.items()) / pat
+            exposicao_serie.append(expo)
 
         # Liquida posicoes finais no ultimo preco de cada ativo.
         if todos_ts:
@@ -182,6 +189,9 @@ class MotorExecucao:
             custos_total=estado.custos_total,
             patrimonio_final=patrimonio_final,
             patrimonio_serie=patrimonio_serie,
+            exposicao_serie=exposicao_serie,
+            turnover=(sum(o.quantidade * o.preco_execucao for o in estado.ordens) / cfg.capital_inicial)
+            if cfg.capital_inicial else 0.0,
             alertas=estado.alertas,
             rejeitadas=estado.rejeitadas,
             trade_ledger=list(estado.trade_ledger),

@@ -258,6 +258,11 @@ def _construir_sinal(
     return sinal
 
 
+def _media(xs) -> float:
+    xs = list(xs)
+    return sum(xs) / len(xs) if xs else 0.0
+
+
 def _sharpe_serie(patrimonio: Sequence[float]) -> float:
     if len(patrimonio) < 2:
         return 0.0
@@ -346,6 +351,10 @@ def _metricas_motor(res: Any, cfg: ExecucaoConfig) -> dict[str, float]:
         "expectancia": expectancia,
         "retornos_diarios": rets,
         "capital_inicial": cfg.capital_inicial,
+        "exposicao_media": _media(res.exposicao_serie),
+        "turnover": float(res.turnover),
+        "retorno_ajustado_exposicao": (lucro / _media(res.exposicao_serie)
+                                       if _media(res.exposicao_serie) > 0 else 0.0),
     }
 
 
@@ -420,6 +429,76 @@ def carregar_candles_ajustadas(
     return ajustados, brutos, eventos, manifesto
 
 
+def avaliar_sinal_motor(
+    candles: Sequence[Candle],
+    sinal_ts: Callable[[Sequence[Candle], int], int],
+    cfg: ExecucaoConfig,
+    *,
+    historico_candles: Sequence[Candle] | None = None,
+    strategy_id: str | None = None,
+    version_id: str | None = None,
+) -> dict[str, float]:
+    """Executa um sinal (candles, i) -> int no motor, com defasagem e aquecimento.
+
+    O sinal é avaliado no barra de sinal (i - desfase), usando dados até o
+    fechamento dessa barra; a execução ocorre na abertura da barra seguinte.
+    Isto permite usar volume/OHLC completos sem look-ahead.
+    """
+    allc = (historico_candles or []) + list(candles)
+    idx = {c.data: k for k, c in enumerate(allc)}
+    desfase = max(1, cfg.desfase_execucao)
+
+    def sinal(_ticker: str, ts: object, _preco: float) -> int:
+        d = _para_data(ts)
+        if d is None or d not in idx:
+            return 0
+        i_exec = idx[d]
+        i_sinal = i_exec - desfase
+        if i_sinal < 0:
+            return 0
+        return int(sinal_ts(allc, i_sinal))
+
+    res = MotorExecucao(cfg).executar(
+        {"ativo": serie_ohlc(candles)}, sinal,
+        strategy_id=strategy_id, version_id=version_id,
+    )
+    return _metricas_motor(res, cfg)
+
+
+def buy_and_hold(
+    candles: Sequence[Candle],
+    cfg: ExecucaoConfig | None = None,
+    *,
+    historico_candles: Sequence[Candle] | None = None,
+) -> dict[str, float]:
+    """Buy & Hold verdadeiro via MotorExecucao: 100% de alocação, sem stop/alvo.
+
+    Compra no pregão de execução seguinte ao primeiro candle, mantém posição
+    e liquida no último fechamento. Não usa diferença preço final/inicial.
+    """
+    if cfg is None:
+        cfg = ExecucaoConfig(capital_inicial=1_000_000.0, taxa_corretagem=0.003,
+                             taxa_emolumentos=0.003, slippage=0.001,
+                             fator_alocacao=1.0, stop_pct=0.0, alvo_pct=0.0)
+    else:
+        cfg = ExecucaoConfig(
+            capital_inicial=cfg.capital_inicial,
+            taxa_corretagem=cfg.taxa_corretagem,
+            taxa_emolumentos=cfg.taxa_emolumentos,
+            slippage=cfg.slippage,
+            fator_alocacao=1.0,
+            stop_pct=0.0,
+            alvo_pct=0.0,
+            limite_liquidez=cfg.limite_liquidez,
+            desfase_execucao=cfg.desfase_execucao,
+        )
+    return avaliar_estrategia(
+        candles, lambda _t, _i, **_k: 1, {}, cfg,
+        historico_candles=historico_candles,
+        strategy_id="buy_and_hold", version_id="1",
+    )
+
+
 def hash_dataset(candles: Sequence[Candle]) -> str:
     """Hash determinístico do dataset (auditoria/point-in-time)."""
     import hashlib
@@ -440,5 +519,7 @@ __all__ = [
     "carregar_candles_ajustadas",
     "serie_ohlc",
     "avaliar_estrategia",
+    "avaliar_sinal_motor",
+    "buy_and_hold",
     "hash_dataset",
 ]

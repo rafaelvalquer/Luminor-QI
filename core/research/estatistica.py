@@ -305,6 +305,87 @@ def hurst_exponent(retornos: np.ndarray, max_lag: int = 20) -> float:
     return float(beta[0])
 
 
+def hurst_exponent_preciso(retornos: np.ndarray, max_lag: int = 100) -> float:
+    """Hurst via R/S sobre a série integrada (proxy de preço).
+
+    O estimador legado `hurst_exponent` aplica R/S a retornos, o que introduz
+    viés positivo amostral (ruído branco ~0.76 em vez de 0.5). Este estimador
+    integra os retornos antes do R/S, estimando o H do processo de preço,
+    com lags maiores (até n/4, limitado a max_lag).
+    """
+    r = np.asarray(retornos, dtype=float)
+    r = r[np.isfinite(r)]
+    n = len(r)
+    if n < 50:
+        return 0.5
+    precos = np.cumsum(r - np.mean(r))  # integrado (demeaned)
+    lags = list(range(4, min(max_lag + 1, n // 4) + 1))
+    if len(lags) < 3:
+        return 0.5
+    rs_values = []
+    for lag in lags:
+        n_blocks = n // lag
+        if n_blocks < 4:
+            continue
+        rs_block = []
+        for b in range(n_blocks):
+            bloco = precos[b * lag:(b + 1) * lag]
+            desvios = np.cumsum(bloco - np.mean(bloco))
+            R = np.max(desvios) - np.min(desvios)
+            S = np.std(bloco, ddof=1)
+            if S > 0:
+                rs_block.append(R / S)
+        if rs_block:
+            rs_values.append((lag, float(np.mean(rs_block))))
+    if len(rs_values) < 3:
+        return 0.5
+    log_lags = np.log([x[0] for x in rs_values])
+    log_rs = np.log([x[1] for x in rs_values if x[1] > 0])
+    if len(log_rs) < 3:
+        return 0.5
+    A = np.vstack([log_lags[:len(log_rs)], np.ones(len(log_rs))]).T
+    try:
+        beta = np.linalg.lstsq(A, log_rs, rcond=None)[0]
+    except np.linalg.LinAlgError:
+        return 0.5
+    return float(beta[0])
+
+
+def hurst_exponent_agregado(retornos: np.ndarray, max_lag: int = 256) -> float:
+    """Hurst por variância agregada (Thurner/Schmitt).
+
+    sigma(k) = desvio dos somados de k retornos; para um caminho aleatório
+    sigma(k) ~ k^H (H=0.5). Estimador menos viciado que R/S em retornos.
+    """
+    r = np.asarray(retornos, dtype=float)
+    r = r[np.isfinite(r)]
+    n = len(r)
+    if n < 100:
+        return 0.5
+    # séries de somas cumulativas (proxy de preço) para somar janelas
+    precos = np.cumsum(r)
+    maximo = min(max_lag, n // 4)
+    lags = [k for k in (2, 4, 8, 16, 32, 64, 128, 256) if k <= maximo]
+    if len(lags) < 3:
+        return 0.5
+    sigmas = []
+    for k in lags:
+        somas = precos[k:] - precos[:-k]
+        s = float(np.std(somas, ddof=1))
+        if s > 0:
+            sigmas.append((k, s))
+    if len(sigmas) < 3:
+        return 0.5
+    log_k = np.log([x[0] for x in sigmas])
+    log_s = np.log([x[1] for x in sigmas])
+    A = np.vstack([log_k, np.ones(len(log_k))]).T
+    try:
+        beta = np.linalg.lstsq(A, log_s, rcond=None)[0]
+    except np.linalg.LinAlgError:
+        return 0.5
+    return float(beta[0])
+
+
 def dfa(retornos: np.ndarray, max_scale: int = 20) -> float:
     """Detrended Fluctuation Analysis (DFA).
 

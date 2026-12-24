@@ -323,3 +323,34 @@ def nested_temporal_validation(
         })
 
     return result
+
+
+def holm_bonferroni(pvals) -> list[float]:
+    """Ajuste Holm-Bonferroni (FWER). Retorna p-valores ajustados (monotônicos)."""
+    import numpy as np
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    ordem = np.argsort(p)
+    ajustado = np.empty(m)
+    anterior = 0.0
+    for rank, idx in enumerate(ordem):
+        val = (m - rank) * p[idx]
+        anterior = max(anterior, val)
+        ajustado[idx] = min(1.0, anterior)
+    return ajustado.tolist()
+
+
+def benjamini_hochberg(pvals) -> list[float]:
+    """Ajuste Benjamini-Hochberg (FDR). Retorna p-valores ajustados (monotônicos)."""
+    import numpy as np
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    ordem = np.argsort(p)
+    ajustado = np.empty(m)
+    anterior = 1.0
+    for rank in range(m - 1, -1, -1):
+        idx = ordem[rank]
+        val = p[idx] * m / (rank + 1)
+        anterior = min(anterior, val)
+        ajustado[idx] = min(1.0, anterior)
+    return ajustado.tolist()
