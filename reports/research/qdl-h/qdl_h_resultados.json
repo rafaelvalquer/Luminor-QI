@@ -1,0 +1,57 @@
+{
+  "campanha": "QDL-H",
+  "gerado_em": "2026-12-24T04:30:15.581621",
+  "ativos": [
+    "ITUB4",
+    "BBAS3",
+    "PETR4",
+    "WEGE3",
+    "VALE3"
+  ],
+  "hipoteses": [
+    "H-26",
+    "H-27",
+    "H-28"
+  ],
+  "detalhes": {
+    "H-26": {
+      "descricao": "Momentum confirma-se com volume/variação relativa elevada (vol_rel>1) e vol < 4%",
+      "media_periodos": {
+        "2008-2009": 0.0,
+        "2020": 0.0,
+        "2025-2026": 0.0
+      },
+      "media_geral": 0.0,
+      "periodos_positivos": 0,
+      "n_periodos": 3,
+      "classificacao": "DESCARTADA",
+      "motivo": "Sharpe abaixo do mínimo (0.00 < 0.5)"
+    },
+    "H-27": {
+      "descricao": "Momentum ajustado por assimetria recente (skew>0.5 reforça, skew<-0.5 inverte)",
+      "media_periodos": {
+        "2008-2009": -0.008724200671099603,
+        "2020": 0.015952633390303818,
+        "2025-2026": -0.008628809559955975
+      },
+      "media_geral": -0.0004667922802505866,
+      "periodos_positivos": 1,
+      "n_periodos": 3,
+      "classificacao": "DESCARTADA",
+      "motivo": "Sharpe abaixo do mínimo (-0.01 < 0.5)"
+    },
+    "H-28": {
+      "descricao": "Reversão com limiar de z adaptativo (z>3 em vol alta, z>2 em vol normal)",
+      "media_periodos": {
+        "2008-2009": -0.02520463550669234,
+        "2020": -0.003425263740031226,
+        "2025-2026": -0.039972341839426814
+      },
+      "media_geral": -0.02286741369538346,
+      "periodos_positivos": 0,
+      "n_periodos": 3,
+      "classificacao": "DESCARTADA",
+      "motivo": "Sharpe abaixo do mínimo (-0.84 < 0.5)"
+    }
+  }
+}
