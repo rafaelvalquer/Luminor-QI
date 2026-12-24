@@ -123,6 +123,20 @@ def test_sgs_identificacao_api_real_tolerante():
     assert identificar_serie_sgs(432, cdi)["plausivel"] is True
 
 
+def test_mapeamento_sgs_canonico():
+    """Impede regressao: 11=Selic, 12=CDI, 432=Meta Selic (NAO CDI)."""
+    from core.macro.client import SERIES
+    assert SERIES[11][0].startswith("Selic")
+    assert SERIES[12][0].startswith("CDI")
+    assert SERIES[432][0].startswith("Meta Selic")
+    assert "CDI" not in SERIES[432][0]
+    assert SERIES[433][0].startswith("IPCA")
+    assert SERIES[189][0].startswith("IGP-M")
+    assert SERIES[7478][0].startswith("IPCA-15")
+    # 432 nao pode ser usado como taxa diaria de CDI
+    assert SERIES[432][2] != "diaria" or "diario" not in SERIES[432][0].lower()
+
+
 def test_eventos_corporativos_bloqueio_registrado():
     """Registra que o engine de CA devolve vazio/stub neste ambiente.
 

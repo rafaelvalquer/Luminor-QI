@@ -9,8 +9,10 @@ Observações de point-in-time:
   tratada como *revisada/atual* e NÃO deve ser usada em validação PIT estrita
   sem um histórico de vintages. Para uso exploratório/regime, usa-se a série
   com data de referência.
-- Séries utilizadas (a validar): 11=Selic, 432=CDI, 433=IGP-M, 7478=IPCA
-  (confirmar antes de cada campanha).
+- Séries utilizadas: 11=Selic diária, 12=CDI diário, 432=Meta Selic (% a.a.,
+  mensal), 433=IPCA mensal, 189=IGP-M mensal, 7478=IPCA-15 mensal. Confirmar
+  antes de cada campanha (ver SGS_AUDIT.md). A série 7 (Ibovespa) NÃO está na
+  API SGS (404) e deve vir de fonte dedicada (B3).
 
 Este módulo não contorna restrições e não inventa dados; falha explícita se a
 requisição falhar.
@@ -25,11 +27,18 @@ from typing import Iterable
 
 CACHE_DIR = os.path.join("data", "macro", "bcb_sgs")
 
-# serie SGS -> (nome, unidade, frequencia)
+# serie SGS -> (nome oficial, unidade, frequencia)
+# Identificacao confirmada na documentacao BCB e por verificacao de dados
+# (ver reports/research/v7/financial/SGS_AUDIT.md).
+# ATENCAO: 432 = Meta Selic (% a.a., NAO e CDI e NAO e taxa efetiva diaria).
+#          CDI diario e 12. Selic efetiva diaria e 11.
 SERIES = {
-    11: ("Selic", "% a.a.", "diaria"),
-    432: ("CDI", "% a.a.", "diaria"),
-    433: ("IGP-M", "índice", "mensal"),
+    11: ("Selic diaria", "% a.a.", "diaria"),
+    12: ("CDI diario", "% a.a.", "diaria"),
+    432: ("Meta Selic", "% a.a.", "mensal"),
+    433: ("IPCA mensal", "%", "mensal"),
+    189: ("IGP-M mensal", "%", "mensal"),
+    7478: ("IPCA-15 mensal", "%", "mensal"),
 }
 
 

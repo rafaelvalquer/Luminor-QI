@@ -100,11 +100,15 @@ def _stats(ic: pd.Series) -> dict:
 
 
 def _macro_panel(ini, fim):
+    # 11 = Selic diaria (% a.a.), 12 = CDI diario (% a.a.),
+    # 432 = Meta Selic (% a.a., mensal) — NAO e CDI e NAO e taxa efetiva diaria.
     selic = fetch_sgs(11, ini, fim)
-    cdi = fetch_sgs(432, ini, fim)
+    cdi = fetch_sgs(12, ini, fim)
+    meta = fetch_sgs(432, ini, fim)
     s = pd.DataFrame(selic, columns=["data", "selic"]).set_index("data").sort_index()["selic"]
     c = pd.DataFrame(cdi, columns=["data", "cdi"]).set_index("data").sort_index()["cdi"]
-    df = pd.DataFrame({"selic": s, "cdi": c}).sort_index()
+    m = pd.DataFrame(meta, columns=["data", "meta_selic"]).set_index("data").sort_index()["meta_selic"]
+    df = pd.DataFrame({"selic": s, "cdi": c, "meta_selic": m}).sort_index()
     df["selic_vol"] = np.log1p(df["selic"].diff()).rolling(21).std()
     return df.ffill()
 
@@ -114,6 +118,7 @@ def _macro_factors(macro: pd.DataFrame) -> dict:
         "macro_selic_nivel": macro["selic"],
         "macro_selic_vol": macro["selic_vol"],
         "macro_cdi_nivel": macro["cdi"],
+        "macro_meta_selic_nivel": macro["meta_selic"],
     }
 
 
