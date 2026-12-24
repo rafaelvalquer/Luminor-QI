@@ -186,3 +186,47 @@ def test_composto_estavel_e_aplicacao_idempotente():
     reg.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=3, qtd_ant=1, qtd_post=3,
                      ex=date(2030,1,1), eid="futuro"))
     assert len(reg.fatores_aplicar_sequencial(date(2022,1,1), "INST1")) == 0
+
+
+def test_reprocessamento_pit_e_preservacao():
+    from core.corporate_actions.reprocess import reprocessar_precos
+    idx = pd.to_datetime(["2020-01-01", "2020-01-20", "2020-02-01", "2020-03-01"])
+    raw = pd.DataFrame({"A": [100.0, 100.0, 100.0, 100.0]}, index=idx)
+    reg = RegistroEventos()
+    # desdobramento 2x em 2020-02-01
+    reg.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=2, qtd_ant=1, qtd_post=2,
+                      ex=date(2020,2,1), eid="s2", inst="A"))
+    res = reprocessar_precos(raw, reg)
+    # antes do evento: fator 1 -> igual raw; depois: /2
+    assert res.capital_adjusted.loc["2020-01-20", "A"] == pytest.approx(100.0)
+    assert res.capital_adjusted.loc["2020-02-01", "A"] == pytest.approx(50.0)
+    assert res.capital_adjusted.loc["2020-03-01", "A"] == pytest.approx(50.0)
+    assert res.validado is True
+
+
+def test_reprocessamento_sem_confirmado_igual_raw():
+    from core.corporate_actions.reprocess import reprocessar_precos
+    idx = pd.to_datetime(["2020-01-01", "2020-02-01"])
+    raw = pd.DataFrame({"A": [100.0, 100.0]}, index=idx)
+    reg = RegistroEventos()
+    reg.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=2, qtd_ant=1, qtd_post=2,
+                     ex=date(2020,2,1), eid="pend", status=StatusEvento.PENDENTE))
+    res = reprocessar_precos(raw, reg)
+    assert res.capital_adjusted.equals(res.raw)
+    assert any("Nenhum evento CONFIRMADO" in a for a in res.avisos)
+
+
+def test_reprocessamento_evento_futuro_nao_altera_passado():
+    from core.corporate_actions.reprocess import reprocessar_precos
+    idx = pd.to_datetime(["2020-01-01", "2020-02-01", "2021-01-01", "2021-12-01"])
+    raw = pd.DataFrame({"A": [100.0, 100.0, 100.0, 100.0]}, index=idx)
+    reg = RegistroEventos()
+    # evento em 2021-06-01 (futuro relativo a 2020/2021-01)
+    reg.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=2, qtd_ant=1, qtd_post=2,
+                     ex=date(2021,6,1), eid="s2", inst="A"))
+    res = reprocessar_precos(raw, reg)
+    # antes do evento (incl. 2021-01-01): fator 1 -> igual raw (PIT preservado)
+    assert res.capital_adjusted.loc["2020-02-01", "A"] == pytest.approx(100.0)
+    assert res.capital_adjusted.loc["2021-01-01", "A"] == pytest.approx(100.0)
+    # depois do evento: /2
+    assert res.capital_adjusted.loc["2021-12-01", "A"] == pytest.approx(50.0)
