@@ -1,0 +1,24 @@
+[
+  {
+    "abordagem": "temporal_mediana",
+    "expo_media": 0.3767488789237668,
+    "acc": -0.900181235060647,
+    "sharpe": -1.6825405844616106,
+    "mdd": -0.9055770149203531,
+    "alfa_anual": -0.29178915173550773,
+    "beta": 0.6299277335840777,
+    "custos_acum": 1.1957931950688145,
+    "reconciliado": true
+  },
+  {
+    "abordagem": "cross_sectional_top5",
+    "expo_media": 0.24327354260089687,
+    "acc": -0.8612727838185448,
+    "sharpe": -2.8755287107389855,
+    "mdd": -0.8668922633588039,
+    "alfa_anual": -0.24093058168315373,
+    "beta": 0.30630572772703335,
+    "custos_acum": 1.311821598727159,
+    "reconciliado": true
+  }
+]
