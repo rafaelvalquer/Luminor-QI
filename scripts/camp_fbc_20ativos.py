@@ -65,7 +65,25 @@ def _regimes_pit(P, meta_selic_aa: pd.Series | None, vol_n=60, q=0.33):
                        index=P.index)
 
 
+def _ret_estrategias_causal(P):
+    """Retornos causais (lag=1: sinal T -> execucao T+1), iguais pesos, sem custos.
+
+    Usado para analise por regime (PIT). Sem custos/caixa aqui para isolar o sinal;
+    a curva global corrigida (com custos/caixa/reconciliacao) e calculada em main.
+    """
+    rets = P.pct_change(fill_method=None).fillna(0.0)
+    out = {}
+    # sinais no fechamento, deslocados 1 dia (execucao T+1) -> sem look-ahead
+    mom = P.pct_change(60)
+    sig_mom = (mom > 0).astype(float).shift(1).fillna(0.0)
+    out["momentum_60"] = (sig_mom * rets).mean(axis=1)
+    sig2 = (P.rolling(20).mean() > P.rolling(60).mean()).astype(float).shift(1).fillna(0.0)
+    out["sma_20_60"] = (sig2 * rets).mean(axis=1)
+    return pd.DataFrame(out).fillna(0.0)
+
+
 def _ret_estrategias(P):
+    # mantido para compat: versao antiga (NAO usar para conclusao; tem look-ahead)
     rets = P.pct_change(fill_method=None).fillna(0.0)
     out = {}
     mom = P.pct_change(60)
@@ -101,9 +119,16 @@ def main() -> int:
         s_meta = pd.Series(dtype=float)
 
     reg = _regimes_pit(P, s_meta if len(s_meta) else None)
-    R = _ret_estrategias(P)
+    R = _ret_estrategias_causal(P)  # causal (lag 1), sem custos/caixa para analise por regime
     rets = P.pct_change(fill_method=None).fillna(0.0)
     mkt = rets.mean(axis=1)
+
+    # curva global CORRIGIDA (integral): momentum_60 causal com custos, caixa (proxy)
+    # e reconciliacao via backtest_causal
+    sig_mom_full = (P.pct_change(60) > 0).astype(float)
+    from core.benchmark.execucao import backtest_causal
+    rb = backtest_causal(P, sig_mom_full, custo=0.002, taxa_caixa_aa=(s_meta.reindex(P.index).ffill().fillna(0.0) if len(s_meta) else None), lag=1)
+    eq_corr = rb.patrimonio
 
     linhas = []
     for nome in R.columns:
@@ -120,13 +145,21 @@ def main() -> int:
                 ab = alfa_beta(rr, mm, rf=0.0)
                 linhas.append({"estrategia": nome, "regime_crit": regcol, "regime": val,
                               "n": int(mask.sum()), "acc": float(np.prod(1+rr)-1),
-                              "alfa_anual": ab.get("alfa_anualizado"), "beta": ab.get("beta")})
-    # global
-    for nome in R.columns:
-        ab = alfa_beta(R[nome].values, mkt.values, rf=0.0)
+                              "alfa_anual": ab.get("alfa_anualizado"), "beta": ab.get("beta"),
+                              "metodologia": "causal_lag1_sem_custos"})
+        ab = alfa_beta(r.values, mkt.values, rf=0.0)
         linhas.append({"estrategia": nome, "regime_crit": "global", "regime": "todos",
-                      "n": int(len(R)), "acc": float(np.prod(1+R[nome].values)-1),
-                      "alfa_anual": ab.get("alfa_anualizado"), "beta": ab.get("beta")})
+                      "n": int(len(R)), "acc": float(np.prod(1+r.values)-1),
+                      "alfa_anual": ab.get("alfa_anualizado"), "beta": ab.get("beta"),
+                      "metodologia": "causal_lag1_sem_custos"})
+    # linha integral corrigida (momentum_60)
+    ab_c = alfa_beta(eq_corr.pct_change().fillna(0.0).values, mkt.values, rf=0.0)
+    linhas.append({"estrategia": "momentum_60", "regime_crit": "global_integral",
+                   "regime": "todos", "n": int(len(eq_corr)),
+                   "acc": float(eq_corr.iloc[-1] - 1),
+                   "alfa_anual": ab_c.get("alfa_anualizado"), "beta": ab_c.get("beta"),
+                   "metodologia": "integral_causal_custos_caixa_reconciliado",
+                   "reconciliado": rb.reconciliado, "custos_acum": float(rb.custos.sum())})
 
     print("\nResumo por regime (acc e alfa anual vs iguais):")
     df = pd.DataFrame(linhas)
@@ -144,14 +177,17 @@ def main() -> int:
         fh.write("# CAMP_FBC_20_ATIVOS.md — Generalização/regimes (ETAPA 36)\n\n")
         fh.write(f"Painel: {P.shape[1]} ativos, {P.shape[0]} datas ({args.ini}-{args.fim}). "
                  "Preco bruto (sem proventos/eventos). Regimes PIT (vol trailing 60 / "
-                 "Meta Selic trailing medianas). Caixa/referencia: Meta Selic (proxy).\n\n")
-        fh.write("| estrategia | regime_crit | regime | n | acc | alfa_anual | beta |\n")
-        fh.write("|---|---|---|---|---|---|---|\n")
+                 "Meta Selic trailing medianas). V7.2: estrategias causais (lag=1, execucao "
+                 "T+1, sem look-ahead); curva global integral com custos/caixa/reconciliacao. "
+                 "Resultados antigos (ex. +927%) sao INVALIDOS para homeologacao (preservados).\n\n")
+        fh.write("| estrategia | regime_crit | regime | n | acc | alfa_anual | beta | metodologia |\n")
+        fh.write("|---|---|---|---|---|---|---|---|\n")
         for _, x in df.sort_values(["regime_crit", "estrategia", "regime"]).iterrows():
             fh.write(f"| {x['estrategia']} | {x['regime_crit']} | {x['regime']} | "
                      f"{int(x['n'])} | {x['acc']:+.4f} | "
                      f"{x['alfa_anual'] if x['alfa_anual'] is not None and np.isfinite(x['alfa_anual']) else float('nan'):+.4f} | "
-                     f"{x['beta'] if x['beta'] is not None and np.isfinite(x['beta']) else float('nan'):.2f} |\n")
+                     f"{x['beta'] if x['beta'] is not None and np.isfinite(x['beta']) else float('nan'):.2f} | "
+                     f"{x.get('metodologia','')} |\n")
         fh.write("\nLeitura: regimes PIT (sem futuro). Indicar estrategias com alfa positivo "
                  "de forma consistente por regime; nao homologar por um unico regime.\n")
     with open(os.path.join(args.out, "camp_fbc_20ativos.json"), "w", encoding="utf-8") as fh:

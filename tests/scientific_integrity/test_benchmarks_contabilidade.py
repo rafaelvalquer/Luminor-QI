@@ -97,3 +97,13 @@ def test_cdi_nao_trat_anual_como_diario():
     f = fator_diario(0.10, 252)
     assert f < 1.01
     assert abs(f ** 252 - 1.10) < 1e-9
+
+
+def test_detecta_eventos_possiveis():
+    from core.corporate_actions.pipeline import detectar_possiveis_eventos
+    idx = pd.bdate_range("2020-01-01", periods=10)
+    P = pd.DataFrame({"A": [100]*9 + [20], "B": [50]*10}, index=idx)  # A cai 80% no dia 10
+    det = detectar_possiveis_eventos(P, limiar=0.40)
+    assert len(det) >= 1
+    assert (det["ativo"] == "A").any()
+    assert (det["retorno"] < -0.4).any()

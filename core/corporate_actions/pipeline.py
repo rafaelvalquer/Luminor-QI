@@ -132,6 +132,23 @@ def retorno_total(
     return tot_rets
 
 
+def detectar_possiveis_eventos(precos: pd.DataFrame, limiar: float = 0.40) -> pd.DataFrame:
+    """Detecta saltos diarios extremos (possiveis eventos corporativos nao ajustados
+    ou erros) em series de preco bruto. NAO corrige; apenas sinaliza para revisao.
+
+    Retorna DataFrame com data, ativo, retorno e flag para retornos < -limiar ou > limiar.
+    """
+    rets = precos.pct_change(fill_method=None)
+    mask = (rets < -limiar) | (rets > limiar)
+    registros = []
+    for col in rets.columns:
+        for data in rets.index[mask[col].fillna(False)]:
+            registros.append({"ativo": col, "data": str(data.date()),
+                            "retorno": float(rets.at[data, col]),
+                            "flag": "evento_possivel_ou_erro"})
+    return pd.DataFrame(registros)
+
+
 def preservar_patrimonio(
     precos_antes: pd.DataFrame, precos_depois: pd.DataFrame,
     quantidades: pd.Series | None = None, tol: float = 1e-9,
