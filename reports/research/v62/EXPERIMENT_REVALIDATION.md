@@ -57,7 +57,11 @@ Ver: `reports/research/v62/qdl_v62/qdl_v62_resultados.{json,csv,md}`.
   embargo, min_train 126/252/504, janela de teste 126, sobre 6 ativos e 5
   estratégias + H-26-volume. Resultado: 0 configs com OOS>0; 0 sobrevivendo a
   custos caros; 22-24 configs por estratégia batem B&H (perdem menos), mas todas
-  com OOS<0. Tests de look-ahead no walk-forward aprovados.
+  com OOS<0. **Validação aninhada** (`nested_temporal_eval`) com seleção no
+  inner-train e teste externo, purga/embargo, com testes adversariais. Otimização
+  comparativa (Optuna/NSGA-II/GA/aleatório, 20 trials) e reexecução QDL-D/E/F/G
+  (50 registros: 35 DESCARTADA, 15 EXPLORATÓRIA) — ver
+  `otimizacao_comparativa/` e `qdl_def_q62/`. Tests de look-ahead no walk-forward aprovados.
 - Otimização (`otimizacao/`): Optuna TPE vs aleatório, 25 trials cada, seleção
   só no treino (2010-2018), OOS único (2019-2026), penalidade de sensibilidade
   ±20% e turnover. momentum_risco melhorou OOS vs default/control (ITUB4

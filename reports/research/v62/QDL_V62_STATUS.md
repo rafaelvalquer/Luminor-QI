@@ -20,14 +20,24 @@
   classificação individual; 0 PROMISSORA/HOMOLOGADA. Relatório:
   `EXPERIMENT_REVALIDATION.md`, `STRATEGY_RESULTS.md`.
 - ETAPA 6 (adversarial): testes de look-ahead (futuro não altera passado) aprovados;
-  validação temporal (expanding/rolling + embargo, janelas 60/126/252/504) implementada
-  e executada: 180 configs, 0 com OOS>0, 0 sobrevivendo a custos caros (22-24 configs
-  por estratégia batem B&H perdendo menos, mas todas OOS<0). Ver
-  `validacao_temporal/`.
-- ETAPA 7/18: otimização após validação (Optuna TPE vs aleatório, orçamentos iguais,
-  penalidade de sensibilidade ±20% e turnover, seleção só no treino, OOS único) em
-  ITUB4/PETR4 para reversão_adaptativa e momentum_risco. Ver `otimizacao/`.
-- ETAPA 9 (relatórios): os 7 arquivos em `reports/research/v62/`.
+  validação temporal (expanding/rolling + embargo, janelas 60/126/252/504) e
+  **aninhada** (seleção no inner-train, teste externo, purga/embargo) implementadas
+  e executadas: 180 configs simples, 0 com OOS>0, 0 sobrevivendo a custos caros
+  (22-24 configs por estratégia batem B&H perdendo menos, mas todas OOS<0);
+  nested com testes adversariais aprovados. Ver `validacao_temporal/`.
+- ETAPA 7/18: otimização após validação em duas fases:
+  (a) Optuna vs aleatório, 25 trials, penalidade de sensibilidade/turnover,
+  OOS único (momentum_risco melhorou OOS vs default/controle, ainda negativo);
+  (b) comparativa Optuna vs NSGA-II vs GA vs aleatório, 20 trials cada: GA/Optuna
+  melhores OOS em momentum_risco (−0,055/−0,049) vs default (−0,107/−0,133), todos
+  negativos/sem sobrevivência; reversao_adaptativa → 0 trades (penalidade). Ver
+  `otimizacao/` e `otimizacao_comparativa/`.
+- Reexecução QDL-D/E/F/G no pipeline corrigido (50 registros): QDL-D-GP 23
+  DESCARTADA (correlação treino ~0,04); QDL-E híbridos+ablação; QDL-F
+  adaptativo/ensemble/H-26 volume; QDL-G portfólio vs B&H. 35 DESCARTADA,
+  15 EXPLORATÓRIA (período único, não robusto). Ver `qdl_def_q62/`.
+- ETAPA 9 (relatórios): os 7 arquivos obrigatórios + consolidado, temporal,
+  otimização(s) e QDL-D/E/F/G em `reports/research/v62/`.
 
 ## 2. Critérios de conclusão (item 22) — checklist
 

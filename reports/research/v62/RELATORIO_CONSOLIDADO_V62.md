@@ -28,11 +28,21 @@ vantagem operacional — sem reduzir critérios e sem inventar resultados.
 - **Validação temporal:** expanding/rolling + embargo, janelas 60/126/252/504;
   180 configs, **0 com OOS>0**, **0 sobrevivendo a custos caros**; 22-24 configs
   por estratégia batem B&H perdendo menos. Ver `validacao_temporal/`.
-- **Otimização (após validação):** Optuna TPE vs aleatório, 25 trials cada,
-  seleção só no treino, OOS único, penalidade de sensibilidade ±20% e turnover.
-  Momentum_risco melhorou OOS vs default/controle (ITUB4 −0,107→−0,053;
+- **Otimização (após validação):** Optuna TPE vs aleatório, 25 trials, seleção
+  só no treino, OOS único, penalidade de sensibilidade ±20% e turnover.
+  Momentum_risco melhorou OOS vs default/control (ITUB4 −0,107→−0,053;
   PETR4 −0,133→−0,046) mas permanece negativo e não sobrevive a custos caros.
   reversao_adaptativa converteu para 0 trades OOS. Ver `otimizacao/`.
+- **Otimização comparativa (20 trials/arm):** Optuna vs NSGA-II vs GA vs
+  aleatório. GA/Optuna deram o melhor OOS em momentum_risco (ITUB4 −0,0553;
+  PETR4 −0,0493) vs default (−0,107/−0,133), mas todos negativos e sem
+  sobrevivência a custos caros. reversao_adaptativa converteu para 0 trades
+  (penalidade de sensibilidade seleciona região sem atividade) — documentado.
+  Ver `otimizacao_comparativa/`.
+- **Reexecução QDL-D/E/F/G (50 registros):** QDL-D-GP 23 DESCARTADA (correlação
+  treino ~0,04); QDL-E híbridos com ablação; QDL-F adaptativo/ensemble/H-26
+  volume; QDL-G portfólio vs B&H. 35 DESCARTADA e 15 EXPLORATÓRIA (positivos
+  de período único, não robustos). Ver `qdl_def_q62/`.
 
 ## 3. Reexecução QDL-V6.2 (10 ativos × 3 períodos)
 
