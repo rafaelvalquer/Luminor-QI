@@ -13,6 +13,8 @@ from .cdi import (curva_cdi, curva_cdi_multi_cenarios, CenarioCDI,
     CENARIOS_PADRAO, fator_diario, verificar_serie_cdi)
 from .ibov import curva_e_metricas, carregar_ibov, FonteIndisponivel
 from .buyhold import simular_buyhold, BuyHoldConfig
+from .cash_allocation import (simular_alocacao, PoliticaCaixa, fator_caixa_diario,
+    vantagem_esperada, exposicao_desde_vantagem)
 
 __all__ = [
     "medir_tudo", "alfa_beta", "sharpe", "sortino", "max_drawdown", "cagr",
@@ -21,4 +23,6 @@ __all__ = [
     "downside_deviation", "curva_cdi", "curva_cdi_multi_cenarios", "CenarioCDI",
     "CENARIOS_PADRAO", "fator_diario", "verificar_serie_cdi", "curva_e_metricas", "carregar_ibov",
     "FonteIndisponivel", "simular_buyhold", "BuyHoldConfig",
+    "simular_alocacao", "PoliticaCaixa", "fator_caixa_diario",
+    "vantagem_esperada", "exposicao_desde_vantagem",
 ]

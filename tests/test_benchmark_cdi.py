@@ -164,6 +164,56 @@ def test_verificar_serie_cdi_aceita_realista():
     assert verificar_serie_cdi(s)["verificado"] is True
 
 
+from core.benchmark import (verificar_serie_cdi, simular_alocacao, PoliticaCaixa,
+    fator_caixa_diario, vantagem_esperada, exposicao_desde_vantagem)
+
+
+def test_alocacao_100_equity_igual_carteira():
+    idx = pd.bdate_range("2020-01-01", periods=200)
+    precos = pd.DataFrame({"A": np.linspace(100, 200, 200)}, index=idx)
+    r = simular_alocacao(precos, capital_inicial=1_000_000.0, exposicao=1.0,
+        politica_caixa=PoliticaCaixa("zero", tipo="zero"))
+    # 100% equity, caixa zero -> retorno = ganho de preco da carteira (1 ativo)
+    assert r["exposicao_media"] == pytest.approx(1.0)
+    assert r["retorno_acumulado"] == pytest.approx(200/100 - 1, rel=1e-9)
+    # patrimonio = equity + caixa (caixa ~0)
+    assert (r["valor_equity"] + r["caixa"] - r["patrimonio"]).abs().max() < 1e-6
+
+
+def test_alocacao_0_equity_caixa_remunerado():
+    idx = pd.bdate_range("2020-01-01", periods=252)
+    precos = pd.DataFrame({"A": np.linspace(100, 101, 252)}, index=idx)  # quase plano
+    taxa = pd.Series(0.10, index=idx)  # 10% a.a. no caixa
+    p0 = PoliticaCaixa("CDI100", tipo="cdi", multiplicador=1.0)
+    r = simular_alocacao(precos, capital_inicial=1_000_000.0, exposicao=0.0,
+        politica_caixa=p0, taxa_caixa_aa=taxa, dias_ano=252)
+    # 100% caixa a 10% a.a. -> ~ (1.10)^(anos) ; 1 ano -> ~1.10
+    assert r["exposicao_media"] == pytest.approx(0.0)
+    assert r["retorno_acumulado"] == pytest.approx(0.10, rel=0.02)
+
+
+def test_alocacao_nao_remunera_duplo():
+    # com exposicao 1.0, remunerar caixa nao deve mudar o patrimonio (caixa=0)
+    idx = pd.bdate_range("2020-01-01", periods=100)
+    precos = pd.DataFrame({"A": np.linspace(100, 150, 100)}, index=idx)
+    taxa = pd.Series(0.20, index=idx)
+    p0 = PoliticaCaixa("CDI100", tipo="cdi", multiplicador=1.0)
+    r1 = simular_alocacao(precos, capital_inicial=1_000_000.0, exposicao=1.0,
+        politica_caixa=p0, taxa_caixa_aa=taxa)
+    r2 = simular_alocacao(precos, capital_inicial=1_000_000.0, exposicao=1.0,
+        politica_caixa=PoliticaCaixa("zero", tipo="zero"))
+    assert r1["retorno_acumulado"] == pytest.approx(r2["retorno_acumulado"], rel=1e-12)
+
+
+def test_vantagem_e_exposicao():
+    assert vantagem_esperada(0.10, 0.05, 0.01) == pytest.approx(0.04)
+    assert vantagem_esperada(0.04, 0.05) < 0  # abaixo do CDI -> vantagem negativa
+    assert exposicao_desde_vantagem(0.0, 1.0) == 0.0
+    assert exposicao_desde_vantagem(-0.1, 1.0) == 0.0
+    assert exposicao_desde_vantagem(0.5, 1.0, max_exposicao=0.75) == pytest.approx(0.5)
+    assert exposicao_desde_vantagem(2.0, 1.0, max_exposicao=0.75) == pytest.approx(0.75)
+
+
 def test_ibov_curva_e_metricas():
     idx = pd.bdate_range("2020-01-01", periods=300)
     rets = pd.Series(0.0005, index=idx)  # retorno constante
