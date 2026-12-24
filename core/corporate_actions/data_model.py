@@ -74,6 +74,7 @@ class EventoCorporativo:
     versao: int = 1
     status: StatusEvento = StatusEvento.PENDENTE
     confianca: str = "baixa"  # baixa/media/alta
+    observacao: str = ""
     historico: list = field(default_factory=list)
 
     def e_confirmado(self) -> bool:

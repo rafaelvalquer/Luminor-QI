@@ -289,3 +289,34 @@ def test_sapr4_ajuste_progressivo_364():
     assert adj.iloc[1] == pytest.approx(14.82)   # 4.94*3
     ret = adj.pct_change().iloc[1]
     assert ret == pytest.approx(0.036363, abs=1e-4)  # +3.64% (doc)
+
+
+def test_weg3_confirmado_reprocessa_preserva():
+    """WEGE3 eventos CONFIRMADOS (RI FAQ): 2015 2x, 2018 bonus30%, 2021 2x.
+    Reprocessa e verifica preservacao (sem saltos artificiais nos eventos)."""
+    from core.research.dados import carregar_candles
+    from core.corporate_actions.reprocess import reprocessar_precos
+    from core.corporate_actions.confirmed_events import eventos_weg3_confirmados
+    cs = carregar_candles("WEGE3", 2014, 2022)
+    assert cs, "sem dados WEGE3"
+    raw = pd.Series({c.data: float(c.fechamento) for c in cs}).sort_index().to_frame("WEGE3")
+    reg = RegistroEventos()
+    for ev in eventos_weg3_confirmados():
+        reg.adicionar(ev)
+    res = reprocessar_precos(raw, reg)
+    adj = res.capital_adjusted["WEGE3"]
+    assert res.validado is True
+    # nos dias imediatamente apos cada evento, o retorno ajustado deve ser pequeno
+    # (o spike raw e removido pelo fator). Verifica que o adjusted nao tem -50% jumps.
+    rets = adj.pct_change().dropna()
+    # nenhum retorno ajustado abaixo de -40% (os eventos estao corrigidos)
+    assert (rets > -0.40).all(), "ajuste nao removeu spike de desdobramento"
+    # e nos dias de evento o retorno ajustado e proximo de 0 (ou pequeno)
+    for dat in ["2015-04-01", "2021-04-28"]:
+        d = pd.Timestamp(dat)
+        if d in adj.index and d in rets.index:
+            assert abs(rets.loc[d]) < 0.10
+    # bonus 2018-04-25: ajustado deve ser pequeno tambem (F1.3 aplicado)
+    d = pd.Timestamp("2018-04-25")
+    if d in adj.index and d in rets.index:
+        assert abs(rets.loc[d]) < 0.15

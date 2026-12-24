@@ -216,3 +216,5 @@ V7.4 Corporate Actions (P0-P6): auditoria/deteccao 20 ativos (351 hipoteses; WEG
 V7.4 CA (cont): detector com volume_ratio (corroboracao advisory) e gating; integracao CA-APM (PosicaoCA/ajustar_niveis_evento: split 2x escala stop/alvo/qtd e evita falso stop; grupamento inverso; PIT) — 8 testes. Suite 771 pass, 4 PG offline.
 
 V7.4 CORRECAO MATEMATICA CA: reprocess.py e camp_ca_decomposicao corrigidos para P_ajustado=P_bruto*F_acumulado (multiplicar no split, dividir em bonif) em vez de dividir; testes 21 (split2x/3x/grupamento 10:1 retorno 0%, SAPR4 +3.64%); decomposicao recalculada raw -98.91 vs ajustado -98.64 (delta +0.27). Suite 774 pass, 4 PG offline.
+
+V7.4 CORRECAO+CONFIRMACAO: ajuste CA corrigido para P=P_bruto*F_acumulado (multiplicar split); testes 22 (incl SAPR4 +3.64%, split2x/3x/grupamento 0%); WEGE3 CONFIRMADO via RI FAQ (2015 2x, 2018 bonus30%, 2021 2x) reprocessado/validado (confirmed_events.py); decomposicao recalculada (+0.27%). Suite 774 pass, 4 PG offline (antes do teste WEGE3; revalidar).

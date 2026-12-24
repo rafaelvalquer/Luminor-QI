@@ -50,3 +50,5 @@
 - Retomar ampliação 50/100 e atualização incremental.
 ## Correcao matematica de direcao (V7.4 critica)
 O reprocessamento DIVIDIA precos pos-evento pelo fator (agravava desdobramentos). Corrigido para P_ajustado = P_bruto * F_acumulado (progressivo; multipl. no split, div. em bonificacao). Testes: split2x/3x e grupamento 10:1 -> retorno ajustado 0%; SAPR4 14.30->4.94 F3 -> 14.82 (+3.64%). Decomposicao recalculada com a direcao correta: raw -98.91% vs ajustado-hipoteses -98.64% (delta +0.27%). A conclusao anterior (ajuste nao recupera) usava o bug de divisao.
+## Eventos confirmados documentalmente
+WEGE3: 2015 desdobramento 100% (2x, 2015-04-01), 2018 bonificacao 30% (F1.30, 2018-04-25), 2021 desdobramento 100% (2x, 2021-04-28) — fonte WEG RI FAQ. Reprocessado e validado (sem saltos ajustados < -40%). Demais permanecem PENDENTES. Ver reports/data/CORPORATE_ACTIONS_CONFIRMED.md.
