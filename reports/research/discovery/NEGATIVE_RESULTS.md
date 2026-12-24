@@ -29,6 +29,12 @@ Conclusão: em períodos de queda as estratégias perdem menos que B&H, mas toda
 - Expressões descobertas: `abs((-0.093 min ret))`, `vol`, `ret`, `log(ret)`.
 - Nenhuma expressão superou Buy and Hold fora da amostra (exceto quando B&H muito negativo).
 
+### QDL-C — Novas hipóteses com filtro de seletividade, 6 ativos, 3 períodos (2008-2009, 2020, 2025-2026)
+- 12 hipóteses geradas automaticamente (H-17 a H-25) testadas em 3 períodos independentes.
+- 0 hipóteses passaram no filtro de seletividade (requer: Sharpe >= 0.5, ops >= 5, retorno > margem de segurança, consistência em >= 2 períodos).
+- Resultado: 0 PROMISSORA, 66 EXPLORATORIA (vencem B&H em alguns períodos mas não passam no filtro rigoroso), 0 DESCARTADA.
+- Nenhuma hipótese apresentou edge estatístico reproduzível em todos os períodos testados.
+
 ## Motivos de não homologação (por família)
 
 | Família | Motivo principal |
