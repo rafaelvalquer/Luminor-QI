@@ -76,10 +76,17 @@ def main():
     if cdi and len(cdi) > 0:
         cdi_df = pd.DataFrame(cdi, columns=["data", "valor"])
         cdi_df["data"] = pd.to_datetime(cdi_df["data"])
-        cdi_series = cdi_df.set_index("data")["valor"]
-        taxa_series = cdi_series.reindex(P.index).ffill().fillna(0.10)
+        # SGS 12 = percentual ao dia -> decimal diario
+        cdi_df["taxa_diaria"] = cdi_df["valor"] / 100.0
+        cdi_series = cdi_df.set_index("data")["taxa_diaria"]
+        # capitalizacao direta pela taxa diaria
+        taxa_series = cdi_series.reindex(P.index).ffill().bfill()
+        # fallback: se ainda NaN, usar ultimo valor valido
+        taxa_series = taxa_series.ffill().bfill()
     else:
-        taxa_series = pd.Series(0.10, index=P.index)
+        # sem dados reais: classificar como exploratorio
+        print("AVISO: CDI indisponivel - resultados classificados como EXPLORATORIOS")
+        taxa_series = pd.Series(0.0, index=P.index)
     print(f"CDI medio: {float(taxa_series.mean()):.4%}")
 
     resultados = []

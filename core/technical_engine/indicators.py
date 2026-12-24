@@ -106,7 +106,7 @@ def hma(values: np.ndarray, window: int) -> np.ndarray:
     wma_full = wma(values, window)
     # align lengths: wma_half is longer
     diff = len(wma_half) - len(wma_full)
-    aligned = wma_half[diff:] - wma_full
+    aligned = 2 * wma_half[diff:] - wma_full
     return wma(aligned, sqrt_w)
 
 
@@ -160,7 +160,7 @@ def kama(values: np.ndarray, window: int = 10, fast: int = 2, slow: int = 30) ->
     slow_sc = 2.0 / (slow + 1)
     for i in range(window, n):
         change = abs(values[i] - values[i - window])
-        volatility = np.sum(np.abs(np.diff(values[i - window + 1:i + 1])))
+        volatility = np.sum(np.abs(np.diff(values[i - window:i + 1])))
         er = change / volatility if volatility > 0 else 0.0
         sc = (er * (fast_sc - slow_sc) + slow_sc) ** 2
         result[i] = result[i - 1] + sc * (values[i] - result[i - 1])
