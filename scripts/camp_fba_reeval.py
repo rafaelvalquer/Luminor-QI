@@ -6,9 +6,9 @@ Cenario A - metodologia antiga: sinal no fechamento de T captura retorno de T
 Cenario B - correcao isolada do look-ahead: sinal deslocado (execucao T+1),
   sem custos, sem caixa.
 Cenario C - metodologia financeira integral corrigida: execucao causal
-  (backtest_causal), custos+slipage, caixa remunerado (Meta Selic proxy), exposicao
-  uma vez, reconciliacao, metricas (medir_tudo) e alfa/beta vs carteira iguais
-  (sem double pct_change).
+   (backtest_causal), custos+slipage, caixa remunerado (CDI, serie SGS 12), exposicao
+   uma vez, reconciliacao, metricas (medir_tudo) e alfa/beta vs carteira iguais
+   (sem double pct_change).
 
 Preserva/ marca o resultado antigo como INVALIDO para homeologacao (ainda que se
 aproveita para auditoria). Dados: preco bruto (sem proventos/eventos).
@@ -102,14 +102,12 @@ def main() -> int:
     P.index = pd.to_datetime(P.index)
     print(f"painel {P.shape[0]}x{P.shape[1]}")
 
-    # referencia de caixa: Meta Selic (432) em fracao decimal (proxy, NAO CDI/receita)
+    # referencia de caixa: CDI (serie SGS 12) em fracao decimal
     try:
-        meta = fetch_sgs(432, args.ini, args.fim)
-        s_meta = pd.Series({d: float(v) for d, v in meta}).sort_index()
-        s_meta.index = pd.to_datetime(s_meta.index)
-        if len(s_meta) and s_meta.abs().max() > 1.0:
-            s_meta = s_meta / 100.0
-        taxa_caixa = s_meta.reindex(P.index).ffill().fillna(0.0)  # ffill apenas (PIT)
+        cdi = fetch_sgs(12, args.ini, args.fim)
+        s_cdi = pd.Series({d: float(v) for d, v in cdi}).sort_index()
+        s_cdi.index = pd.to_datetime(s_cdi.index)
+        taxa_caixa = s_cdi.reindex(P.index).ffill().fillna(0.0)  # ffill apenas (PIT)
     except Exception:
         taxa_caixa = pd.Series(0.0, index=P.index)
 
@@ -175,9 +173,10 @@ def main() -> int:
         fh.write("A = antigo (look-ahead: sinal em T captura retorno de T; sem custos/caixa) "
                 "**INVALIDO para homeologacao**. B = correcao isolada do look-ahead "
                 "(execucao T+1, sem custos/caixa). C = integral corrigida "
-                "(execucao causal via backtest_causal, custos+slipage, caixa na Meta Selic "
-                "proxy, exposicao uma vez, reconciliacao). Dados: preco bruto "
-                "(sem proventos/eventos). Meta Selic 432 = proxy, NAO CDI/receita.\n\n")
+"(execucao causal via backtest_causal, custos+slipage, caixa no CDI "
+"(serie SGS 12), exposicao uma vez, reconciliacao). Dados: preco bruto "
+"(sem proventos/eventos). CDI = taxa diaria anualizada (SGS 12), NAO e "
+"receita recebida (limitacao PIT documentada).\n\n")
         fh.write("| estrategia | A_acc | B_acc | C_acc | C_sharpe | C_mdd | C_alfa_anual | "
                 "C_beta | C_exp_media | C_custos | reconciliado |\n")
         fh.write("|---|---|---|---|---|---|---|---|---|---|---|\n")

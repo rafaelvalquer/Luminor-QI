@@ -43,7 +43,7 @@ HORIZONTES = [5, 20, 60]
 def _macro_series():
     """Retorna DataFrame macro alinhado a dias úteis (Selic, CDI, regime recessão)."""
     selic = fetch_sgs(11, 2015, 2026)
-    cdi = fetch_sgs(432, 2015, 2026)
+    cdi = fetch_sgs(12, 2015, 2026)
     s = pd.DataFrame(selic, columns=["data", "selic"]).set_index("data").sort_index()
     c = pd.DataFrame(cdi, columns=["data", "cdi"]).set_index("data").sort_index()
     df = s.join(c, how="outer").sort_index()

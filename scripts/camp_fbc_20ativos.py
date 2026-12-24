@@ -108,13 +108,12 @@ def main() -> int:
     print(f"painel {P.shape[0]} datas x {P.shape[1]} ativos: {list(P.columns)}")
     P.index = pd.to_datetime(P.index)
 
-    # Meta Selic como referencia de caixa/fator (proxy, nao CDI/receita)
+    # CDI (serie SGS 12) como referencia de caixa (taxa diaria anualizada)
     try:
-        meta = fetch_sgs(432, args.ini, args.fim)
-        s_meta = pd.Series({d: float(v) for d, v in meta}).sort_index()
-        s_meta.index = pd.to_datetime(s_meta.index)
-        if len(s_meta) and s_meta.abs().max() > 1.0:
-            s_meta = s_meta / 100.0
+        cdi = fetch_sgs(12, args.ini, args.fim)
+        s_cdi = pd.Series({d: float(v) for d, v in cdi}).sort_index()
+        s_cdi.index = pd.to_datetime(s_cdi.index)
+        s_meta = s_cdi  # compat: variavel usada abaixo
     except Exception:
         s_meta = pd.Series(dtype=float)
 

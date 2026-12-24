@@ -63,12 +63,10 @@ def _fator_interacao_vol(P):
 
 def _taxa_caixa(ini, fim, P):
     try:
-        meta = fetch_sgs(432, ini, fim)
-        s_meta = pd.Series({d: float(v) for d, v in meta}).sort_index()
-        s_meta.index = pd.to_datetime(s_meta.index)
-        if len(s_meta) and s_meta.abs().max() > 1.0:
-            s_meta = s_meta / 100.0
-        return s_meta.reindex(P.index).ffill().fillna(0.0)
+        cdi = fetch_sgs(12, ini, fim)
+        s_cdi = pd.Series({d: float(v) for d, v in cdi}).sort_index()
+        s_cdi.index = pd.to_datetime(s_cdi.index)
+        return s_cdi.reindex(P.index).ffill().fillna(0.0)
     except Exception:
         return pd.Series(0.0, index=P.index)
 
