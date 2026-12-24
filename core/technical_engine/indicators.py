@@ -190,7 +190,42 @@ def median_ma(values: np.ndarray, window: int) -> np.ndarray:
     return result
 
 
+def robust_ma(values: np.ndarray, window: int) -> np.ndarray:
+    """Moving median (robust to outliers). Alias for median_ma."""
+    return median_ma(values, window)
+
+
 def trimmed_ma(values: np.ndarray, window: int, trim: float = 0.1) -> np.ndarray:
+    """Trimmed moving average (remove outliers from both ends)."""
+    values = _validate(values)
+    if window <= 0 or window > len(values):
+        raise ValueError("Janela inválida")
+    if trim < 0 or trim >= 0.5:
+        raise ValueError("trim deve estar em [0, 0.5)")
+    n_trim = int(window * trim)
+    result = np.empty(len(values) - window + 1)
+    for i in range(len(result)):
+        w = np.sort(values[i:i + window])
+        if n_trim > 0 and n_trim < len(w) // 2:
+            w = w[n_trim:-n_trim]
+        result[i] = np.mean(w)
+    return result
+
+
+def adaptive_vol_ma(values: np.ndarray, window: int = 20, vol_window: int = 10) -> np.ndarray:
+    """Volatility-adaptive moving average: alpha adjusts based on recent volatility."""
+    values = _validate(values)
+    if window <= 0 or window > len(values):
+        raise ValueError("Janela inválida")
+    result = np.full(len(values), np.nan)
+    result[window - 1] = np.mean(values[:window])
+    for i in range(window, len(values)):
+        recent_vol = np.std(values[max(0, i - vol_window):i + 1])
+        long_vol = np.std(values[max(0, i - window):i + 1])
+        ratio = recent_vol / long_vol if long_vol > 0 else 1.0
+        alpha = min(1.0, max(0.01, 2.0 / (window + 1) * ratio))
+        result[i] = alpha * values[i] + (1 - alpha) * result[i - 1]
+    return result
     """Trimmed moving average (remove outliers)."""
     values = _validate(values)
     if window <= 0 or window > len(values):

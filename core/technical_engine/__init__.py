@@ -1,6 +1,7 @@
 """Módulo Technical Analysis Engine (P3)."""
 
 from core.technical_engine.indicators import (
+    adaptive_vol_ma,
     adx,
     alma,
     atr,
@@ -18,6 +19,7 @@ from core.technical_engine.indicators import (
     obv,
     roc,
     rma,
+    robust_ma,
     rsi,
     sma,
     stochastic,
@@ -60,4 +62,6 @@ __all__ = [
     "kama",
     "median_ma",
     "trimmed_ma",
+    "robust_ma",
+    "adaptive_vol_ma",
 ]
