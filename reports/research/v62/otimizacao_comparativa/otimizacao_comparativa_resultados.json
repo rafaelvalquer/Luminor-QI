@@ -1,0 +1,426 @@
+{
+  "campanha": "OTIMIZACAO_COMPARATIVA_V62",
+  "motor_versao": "5.1.0",
+  "gerado_em": "2026-12-24T10:18:37.883597",
+  "treino": [
+    2010,
+    2018
+  ],
+  "oos": [
+    2019,
+    2026
+  ],
+  "trials_por_arm": 20,
+  "registros": [
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "optuna",
+      "trials": 20,
+      "params_treino": {
+        "window": 20,
+        "vr_k": 1,
+        "vr_limiar": 0.83,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.06
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "nsga2",
+      "trials": 20,
+      "params_treino": {
+        "window": 60,
+        "vr_k": 1,
+        "vr_limiar": 0.72,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.11
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "ga",
+      "trials": 20,
+      "params_treino": {
+        "window": 40,
+        "vr_k": 1,
+        "vr_limiar": 0.72,
+        "z_entrada": 2.5,
+        "autocorr_limiar": 0.09
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "random",
+      "trials": 20,
+      "params_treino": {
+        "window": 40,
+        "vr_k": 1,
+        "vr_limiar": 0.8185166056782598,
+        "z_entrada": 2.5768710056291986,
+        "autocorr_limiar": 0.11812193958683403
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "default",
+      "trials": 20,
+      "params_treino": {
+        "window": 40,
+        "vr_k": 2,
+        "vr_limiar": 0.9,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.1
+      },
+      "score_treino": -0.008485,
+      "oos_ret": -0.056713,
+      "oos_sharpe": -0.4631,
+      "oos_trades": 26,
+      "oos_caro_ret": -0.085285,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "optuna",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 30,
+        "alvo_vol": 0.025,
+        "min_sharpe": 0.15000000000000002
+      },
+      "score_treino": -0.012995,
+      "oos_ret": -0.056124,
+      "oos_sharpe": -0.3385,
+      "oos_trades": 69,
+      "oos_caro_ret": -0.13087,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "nsga2",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 20,
+        "alvo_vol": 0.015,
+        "min_sharpe": 0.1
+      },
+      "score_treino": -0.013144,
+      "oos_ret": -0.062672,
+      "oos_sharpe": -0.3801,
+      "oos_trades": 72,
+      "oos_caro_ret": -0.139956,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "ga",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 10,
+        "alvo_vol": 0.02,
+        "min_sharpe": 0.2
+      },
+      "score_treino": -0.012522,
+      "oos_ret": -0.055304,
+      "oos_sharpe": -0.3342,
+      "oos_trades": 67,
+      "oos_caro_ret": -0.128025,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "random",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 30,
+        "alvo_vol": 0.0277182909380251,
+        "min_sharpe": 0.08949031185466688
+      },
+      "score_treino": -0.013292,
+      "oos_ret": -0.064337,
+      "oos_sharpe": -0.3903,
+      "oos_trades": 73,
+      "oos_caro_ret": -0.142503,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "default",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 20,
+        "vol_janela": 20,
+        "alvo_vol": 0.02,
+        "min_sharpe": 0.0
+      },
+      "score_treino": -0.016398,
+      "oos_ret": -0.106634,
+      "oos_sharpe": -0.6452,
+      "oos_trades": 97,
+      "oos_caro_ret": -0.204239,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "optuna",
+      "trials": 20,
+      "params_treino": {
+        "window": 20,
+        "vr_k": 1,
+        "vr_limiar": 0.83,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.06
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "nsga2",
+      "trials": 20,
+      "params_treino": {
+        "window": 60,
+        "vr_k": 1,
+        "vr_limiar": 0.72,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.11
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "ga",
+      "trials": 20,
+      "params_treino": {
+        "window": 60,
+        "vr_k": 1,
+        "vr_limiar": 0.9400000000000001,
+        "z_entrada": 2.5,
+        "autocorr_limiar": 0.14
+      },
+      "score_treino": 0.000486,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "random",
+      "trials": 20,
+      "params_treino": {
+        "window": 40,
+        "vr_k": 1,
+        "vr_limiar": 0.8185166056782598,
+        "z_entrada": 2.5768710056291986,
+        "autocorr_limiar": 0.11812193958683403
+      },
+      "score_treino": 0.0,
+      "oos_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_trades": 0,
+      "oos_caro_ret": 0.0,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "default",
+      "trials": 20,
+      "params_treino": {
+        "window": 40,
+        "vr_k": 2,
+        "vr_limiar": 0.9,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.1
+      },
+      "score_treino": -0.016465,
+      "oos_ret": -0.011379,
+      "oos_sharpe": -0.0543,
+      "oos_trades": 26,
+      "oos_caro_ret": -0.04172,
+      "sobrevive_caro": false,
+      "robusto": false,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "optuna",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 40,
+        "alvo_vol": 0.035,
+        "min_sharpe": 0.1
+      },
+      "score_treino": -0.007111,
+      "oos_ret": -0.049253,
+      "oos_sharpe": -0.2034,
+      "oos_trades": 75,
+      "oos_caro_ret": -0.13088,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "nsga2",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 60,
+        "vol_janela": 20,
+        "alvo_vol": 0.035,
+        "min_sharpe": 0.15000000000000002
+      },
+      "score_treino": -0.005807,
+      "oos_ret": -0.098201,
+      "oos_sharpe": -0.4206,
+      "oos_trades": 60,
+      "oos_caro_ret": -0.16023,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "ga",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 20,
+        "alvo_vol": 0.02,
+        "min_sharpe": 0.2
+      },
+      "score_treino": -0.006739,
+      "oos_ret": -0.051489,
+      "oos_sharpe": -0.2138,
+      "oos_trades": 69,
+      "oos_caro_ret": -0.126624,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "random",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 60,
+        "vol_janela": 20,
+        "alvo_vol": 0.03279359836730593,
+        "min_sharpe": 0.07373676295364136
+      },
+      "score_treino": -0.006074,
+      "oos_ret": -0.084055,
+      "oos_sharpe": -0.355,
+      "oos_trades": 62,
+      "oos_caro_ret": -0.149223,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "default",
+      "trials": 20,
+      "params_treino": {
+        "horizonte": 20,
+        "vol_janela": 20,
+        "alvo_vol": 0.02,
+        "min_sharpe": 0.0
+      },
+      "score_treino": -0.012043,
+      "oos_ret": -0.132824,
+      "oos_sharpe": -0.6223,
+      "oos_trades": 97,
+      "oos_caro_ret": -0.227355,
+      "sobrevive_caro": false,
+      "robusto": true,
+      "motor_versao": "5.1.0"
+    }
+  ]
+}

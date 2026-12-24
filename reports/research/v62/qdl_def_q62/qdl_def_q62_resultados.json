@@ -1,0 +1,665 @@
+{
+  "campanha": "QDL-D/E/F/G V6.2",
+  "motor_versao": "5.1.0",
+  "gerado_em": "2026-12-24T10:17:02.496185",
+  "registros": [
+    {
+      "ativo": "ITUB4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": 0.041066,
+      "complexidade": 1,
+      "expressao": "vol",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.041",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": 0.041066,
+      "complexidade": 1,
+      "expressao": "vol",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.041",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": 0.041066,
+      "complexidade": 1,
+      "expressao": "vol",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.041",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "BBAS3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": 0.080669,
+      "complexidade": 1,
+      "expressao": "ret",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.081",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "BBAS3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": 0.080669,
+      "complexidade": 1,
+      "expressao": "ret",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.081",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "BBAS3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": 0.080669,
+      "complexidade": 1,
+      "expressao": "ret",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.081",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": 0.054528,
+      "complexidade": 3,
+      "expressao": "log(sqrt(ret))",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.055",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": 0.054528,
+      "complexidade": 3,
+      "expressao": "log(sqrt(ret))",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.055",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": 0.054528,
+      "complexidade": 3,
+      "expressao": "log(sqrt(ret))",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.055",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": -0.051912,
+      "complexidade": 2,
+      "expressao": "log(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=-0.052",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": -0.051912,
+      "complexidade": 2,
+      "expressao": "log(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=-0.052",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": -0.051912,
+      "complexidade": 2,
+      "expressao": "log(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=-0.052",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": 0.047825,
+      "complexidade": 2,
+      "expressao": "sqrt(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.048",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": 0.047825,
+      "complexidade": 2,
+      "expressao": "sqrt(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.048",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": 0.047825,
+      "complexidade": 2,
+      "expressao": "sqrt(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.048",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "BBDC4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": 0.048029,
+      "complexidade": 1,
+      "expressao": "vol",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.048",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "BBDC4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": 0.048029,
+      "complexidade": 1,
+      "expressao": "vol",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.048",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "BBDC4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": 0.048029,
+      "complexidade": 1,
+      "expressao": "vol",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.048",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "LEVE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": -0.116019,
+      "complexidade": 1,
+      "expressao": "ret",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=-0.116",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "LEVE3",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": -0.116019,
+      "complexidade": 1,
+      "expressao": "ret",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=-0.116",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "SAPR4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2008-2009",
+      "corr_treino": 0.076332,
+      "complexidade": 2,
+      "expressao": "log(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.076",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "SAPR4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2020-2020",
+      "corr_treino": 0.076332,
+      "complexidade": 2,
+      "expressao": "log(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.076",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "SAPR4",
+      "estrategia": "QDL-D-GP",
+      "periodo": "2025-2026",
+      "corr_treino": 0.076332,
+      "complexidade": 2,
+      "expressao": "log(ret)",
+      "classificacao": "DESCARTADA",
+      "motivo": "correlação treino=0.076",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "2008-2009",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": 0.009574,
+        "v6_exp_02_momentum_risco": -0.010342
+      },
+      "hibrido_AND": 0.002548,
+      "hibrido_AND_trades": 2,
+      "hibrido_OR": -0.004332,
+      "hibrido_OR_trades": 7,
+      "melhor_componente": 0.009574,
+      "incremental_AND": -0.007026,
+      "incremental_OR": -0.013906,
+      "classificacao": "DESCARTADA",
+      "motivo": "melhor componente +0.0096; incremental máximo -0.0070",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "2008-2009",
+      "adaptativo_nao_operar": -0.003728,
+      "h26_volume": -0.004715,
+      "ensemble_4_componentes": -0.008697,
+      "ensemble_trades": 7,
+      "melhor": -0.003728,
+      "classificacao": "DESCARTADA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "2020-2020",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.03505,
+        "v6_exp_02_momentum_risco": 0.008386
+      },
+      "hibrido_AND": 0.028791,
+      "hibrido_AND_trades": 1,
+      "hibrido_OR": -0.00639,
+      "hibrido_OR_trades": 20,
+      "melhor_componente": 0.008386,
+      "incremental_AND": 0.020405,
+      "incremental_OR": -0.014776,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente +0.0084; incremental máximo +0.0204",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "2020-2020",
+      "adaptativo_nao_operar": 7e-06,
+      "h26_volume": 0.016771,
+      "ensemble_4_componentes": -0.022548,
+      "ensemble_trades": 13,
+      "melhor": 0.016771,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "2025-2026",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.032428,
+        "v6_exp_02_momentum_risco": -0.023322
+      },
+      "hibrido_AND": -0.03364,
+      "hibrido_AND_trades": 8,
+      "hibrido_OR": -0.034638,
+      "hibrido_OR_trades": 26,
+      "melhor_componente": -0.023322,
+      "incremental_AND": -0.010318,
+      "incremental_OR": -0.011316,
+      "classificacao": "DESCARTADA",
+      "motivo": "melhor componente -0.0233; incremental máximo -0.0103",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "periodo": "2025-2026",
+      "adaptativo_nao_operar": -0.007069,
+      "h26_volume": -0.032384,
+      "ensemble_4_componentes": -0.059951,
+      "ensemble_trades": 32,
+      "melhor": -0.007069,
+      "classificacao": "DESCARTADA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "2008-2009",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.018723,
+        "v6_exp_02_momentum_risco": -0.039325
+      },
+      "hibrido_AND": -0.008122,
+      "hibrido_AND_trades": 5,
+      "hibrido_OR": -0.027621,
+      "hibrido_OR_trades": 28,
+      "melhor_componente": -0.018723,
+      "incremental_AND": 0.010601,
+      "incremental_OR": -0.008898,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente -0.0187; incremental máximo +0.0106",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "2008-2009",
+      "adaptativo_nao_operar": 0.001625,
+      "h26_volume": 0.001991,
+      "ensemble_4_componentes": -0.012795,
+      "ensemble_trades": 24,
+      "melhor": 0.001991,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "2020-2020",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.038221,
+        "v6_exp_02_momentum_risco": 0.002043
+      },
+      "hibrido_AND": 0.002759,
+      "hibrido_AND_trades": 1,
+      "hibrido_OR": -0.046515,
+      "hibrido_OR_trades": 19,
+      "melhor_componente": 0.002043,
+      "incremental_AND": 0.000716,
+      "incremental_OR": -0.048558,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente +0.0020; incremental máximo +0.0007",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "2020-2020",
+      "adaptativo_nao_operar": 0.030386,
+      "h26_volume": 0.009248,
+      "ensemble_4_componentes": 0.028541,
+      "ensemble_trades": 11,
+      "melhor": 0.030386,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "2025-2026",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.045523,
+        "v6_exp_02_momentum_risco": 0.003632
+      },
+      "hibrido_AND": -0.034078,
+      "hibrido_AND_trades": 7,
+      "hibrido_OR": -0.017095,
+      "hibrido_OR_trades": 26,
+      "melhor_componente": 0.003632,
+      "incremental_AND": -0.03771,
+      "incremental_OR": -0.020727,
+      "classificacao": "DESCARTADA",
+      "motivo": "melhor componente +0.0036; incremental máximo -0.0207",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "periodo": "2025-2026",
+      "adaptativo_nao_operar": 0.02773,
+      "h26_volume": 0.007002,
+      "ensemble_4_componentes": -0.01007,
+      "ensemble_trades": 17,
+      "melhor": 0.02773,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "2008-2009",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.01322,
+        "v6_exp_02_momentum_risco": -0.034826
+      },
+      "hibrido_AND": -0.002108,
+      "hibrido_AND_trades": 4,
+      "hibrido_OR": -0.043317,
+      "hibrido_OR_trades": 40,
+      "melhor_componente": -0.01322,
+      "incremental_AND": 0.011112,
+      "incremental_OR": -0.030097,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente -0.0132; incremental máximo +0.0111",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "2008-2009",
+      "adaptativo_nao_operar": -0.02025,
+      "h26_volume": -0.012669,
+      "ensemble_4_componentes": -0.040309,
+      "ensemble_trades": 27,
+      "melhor": -0.012669,
+      "classificacao": "DESCARTADA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "2020-2020",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": 0.057783,
+        "v6_exp_02_momentum_risco": 0.064038
+      },
+      "hibrido_AND": 0.075752,
+      "hibrido_AND_trades": 2,
+      "hibrido_OR": 0.031755,
+      "hibrido_OR_trades": 13,
+      "melhor_componente": 0.064038,
+      "incremental_AND": 0.011714,
+      "incremental_OR": -0.032283,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente +0.0640; incremental máximo +0.0117",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "2020-2020",
+      "adaptativo_nao_operar": 0.105765,
+      "h26_volume": 0.077683,
+      "ensemble_4_componentes": 0.081043,
+      "ensemble_trades": 10,
+      "melhor": 0.105765,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "2025-2026",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.043034,
+        "v6_exp_02_momentum_risco": -0.043191
+      },
+      "hibrido_AND": -0.018426,
+      "hibrido_AND_trades": 5,
+      "hibrido_OR": -0.065052,
+      "hibrido_OR_trades": 29,
+      "melhor_componente": -0.043034,
+      "incremental_AND": 0.024608,
+      "incremental_OR": -0.022018,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente -0.0430; incremental máximo +0.0246",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "WEGE3",
+      "periodo": "2025-2026",
+      "adaptativo_nao_operar": -0.026074,
+      "h26_volume": -0.057465,
+      "ensemble_4_componentes": -0.058561,
+      "ensemble_trades": 24,
+      "melhor": -0.026074,
+      "classificacao": "DESCARTADA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "2008-2009",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": 0.060481,
+        "v6_exp_02_momentum_risco": -0.001132
+      },
+      "hibrido_AND": 0.046031,
+      "hibrido_AND_trades": 4,
+      "hibrido_OR": 0.004314,
+      "hibrido_OR_trades": 29,
+      "melhor_componente": 0.060481,
+      "incremental_AND": -0.01445,
+      "incremental_OR": -0.056167,
+      "classificacao": "DESCARTADA",
+      "motivo": "melhor componente +0.0605; incremental máximo -0.0144",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "2008-2009",
+      "adaptativo_nao_operar": 0.003782,
+      "h26_volume": 0.032638,
+      "ensemble_4_componentes": -0.014389,
+      "ensemble_trades": 20,
+      "melhor": 0.032638,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "2020-2020",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": 0.017466,
+        "v6_exp_02_momentum_risco": 0.044889
+      },
+      "hibrido_AND": 0.077407,
+      "hibrido_AND_trades": 2,
+      "hibrido_OR": 0.038873,
+      "hibrido_OR_trades": 16,
+      "melhor_componente": 0.044889,
+      "incremental_AND": 0.032518,
+      "incremental_OR": -0.006016,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "melhor componente +0.0449; incremental máximo +0.0325",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "2020-2020",
+      "adaptativo_nao_operar": 0.012458,
+      "h26_volume": 0.062998,
+      "ensemble_4_componentes": 0.042505,
+      "ensemble_trades": 17,
+      "melhor": 0.062998,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "2025-2026",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.047581,
+        "v6_exp_02_momentum_risco": 0.001621
+      },
+      "hibrido_AND": -0.012444,
+      "hibrido_AND_trades": 5,
+      "hibrido_OR": 3.9e-05,
+      "hibrido_OR_trades": 25,
+      "melhor_componente": 0.001621,
+      "incremental_AND": -0.014065,
+      "incremental_OR": -0.001582,
+      "classificacao": "DESCARTADA",
+      "motivo": "melhor componente +0.0016; incremental máximo -0.0016",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "VALE3",
+      "periodo": "2025-2026",
+      "adaptativo_nao_operar": -0.054137,
+      "h26_volume": -0.001058,
+      "ensemble_4_componentes": -0.042244,
+      "ensemble_trades": 21,
+      "melhor": -0.001058,
+      "classificacao": "DESCARTADA",
+      "motivo": "seleção adaptativa/ensemble sem edge consistente",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PORTFOLIO",
+      "periodo": "2008-2009",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": 0.037503188687495026,
+        "v6_exp_02_momentum_risco": -0.08148689239422924,
+        "v6_exp_03_reversao_adaptativa": 0.00193581065244941,
+        "v6_exp_15_adaptativo_nao_operar": -0.017936027687133427
+      },
+      "portfolio_medio": -0.014996,
+      "bh_composto": -0.325166,
+      "classificacao": "EXPLORATÓRIA",
+      "motivo": "portfólio -0.0150 vs B&H -0.3252",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PORTFOLIO",
+      "periodo": "2020-2020",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.00043393345577880105,
+        "v6_exp_02_momentum_risco": 0.1264724005294735,
+        "v6_exp_03_reversao_adaptativa": -0.07237325161785979,
+        "v6_exp_15_adaptativo_nao_operar": 0.1564018369962421
+      },
+      "portfolio_medio": 0.052517,
+      "bh_composto": 1.653792,
+      "classificacao": "DESCARTADA",
+      "motivo": "portfólio +0.0525 vs B&H +1.6538",
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PORTFOLIO",
+      "periodo": "2025-2026",
+      "componentes": {
+        "v6_exp_01_reversao_robusta": -0.15713164624830467,
+        "v6_exp_02_momentum_risco": -0.06059126098065948,
+        "v6_exp_03_reversao_adaptativa": -0.034043588177025574,
+        "v6_exp_15_adaptativo_nao_operar": -0.05994724751980052
+      },
+      "portfolio_medio": -0.077928,
+      "bh_composto": 0.314853,
+      "classificacao": "DESCARTADA",
+      "motivo": "portfólio -0.0779 vs B&H +0.3149",
+      "motor_versao": "5.1.0"
+    }
+  ]
+}
