@@ -119,6 +119,29 @@ composto não sobreposto; guard de amostra.
   - Caveats: preço bruto (sem proventos/eventos), janela única 2018-2026 (alta +
     Selic alta), sem split OOS; não homologar por um único regime.
 
+## 4d. V7.2 — Hardening científico/financeiro (P0/P1/P4/P5)
+
+- **P0 look-ahead/exposição/alfa/bfill corrigidos** (`LOOKAHEAD_AUDIT.md`): novo motor
+  `core/benchmark/execucao.py::backtest_causal` (sinal T→execução T+1; exposição 1×:
+  `num + (1-e)·r_cx`); corrige dupla aplicação de exposição, `mkt.pct_change()` em
+  retornos e `bfill` (agora ffill, início=0). Testes adversariais: causalidade
+  (futuro não altera passado), lag evita retorno do mesmo dia, exposição 1× (100%≡B&H,
+  50%≡0.5·média), reconciliação com custos, sem bfill.
+- **P1 motor/reconciliação**: `FINANCIAL_RECONCILIATION.md`; `backtest_causal` retorna
+  `reconciliado` (patrimônio=equity+caixa) e custos descontados; buyhold/cash_allocation
+  reconciliados e sem dupla contabilização.
+- **P4 DSR/CSCV/PBO corrigidos** (`VALIDATION_CSCV_DSR.md`): DSR agora é **probabilidade
+  em [0,1]** (Bailey/LdP com skew/kurtosis e VAR de Sharpes; defla com N; N=500 → ~0,004),
+  CSCV simétrico 5-vs-5 (252 combos para 10 blocos) com ranking relativo/logit, PBO
+  correto. O DSR=31,17 anterior era um z-stat, não probabilidade.
+- **P5 gate científico + testes adversariais**: `core/research/gate_cientifico.py`
+  (INVÁLIDO/EXPLORATÓRIO/INCONCLUSIVO/ELIGELIST) e `tests/scientific_integrity/`
+  (17 testes: causalidade, contabilidade, benchmarks, gate).
+- **CAMP-FBB corrigida (P6)** (`FBB_CORRECTED_RESULTS.md`, `OLD_VS_NEW_RESULTS.md`):
+  3 cenários A antigo (INVALIDO)/B causal/C integral. momentum_60 **+386% (A) → +4% (B) →
+  −33% (C)**; SMA −7%→−19%→−19%; reversão −91%→+8%→−62%. O "+296%/+927%" é **inválido
+  para homologação** (preservado para auditoria). Todos reconciliados; custos aplicados.
+
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
   pendentes de dados/fatores e infraestrutura. Execução progressiva após validação.

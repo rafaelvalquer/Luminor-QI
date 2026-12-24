@@ -138,3 +138,5 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
   -37.2% (alfa -0.066 anual, beta 0.81) -> negativo preservado. CDI/Ibovespa N/A.
   Ver BENCHMARK_STRATS.md / ALPHA_RESEARCH.md
 - Suite: 700 passed, 4 failed (apenas PostgreSQL integracao, servidor offline)
+
+V7.2 hardening: backtest_causal (lag, exposicao 1x, custos, caixa, reconciliacao) + corrige look-ahead/dobra exposicao/pct_change duplo/bfill; DSR prob 0-1 (skew/kurt/VAR) e CSCV 5v5 relativo/logit; gate_cientifico + tests/scientific_integrity (17 testes); FBB 3 cenarios A invalido/B/C (momentum60 +386->+4->-33), OVS +296/927 marcados INVALIDO; suite 729 pass 4 PG esperadas
