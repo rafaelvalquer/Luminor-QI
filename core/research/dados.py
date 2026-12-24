@@ -60,6 +60,7 @@ class Candle:
     isin: str = ""
     tpmerc: str = ""
     liquidez: float = 0.0
+    fator_cotacao: float = 1.0
 
     def ohlc(self) -> tuple[date, float, float, float, float]:
         """Retorna (data, abertura, maxima, minima, fechamento) para o motor."""
@@ -133,6 +134,7 @@ def _candles_do_parquet(
         if min(a, mx, mn, cl) <= 0:
             continue
         vfin = _f(r["voltot"])
+        faccot = _f(r["faccot"]) or 1.0
         c = Candle(
             data=d,
             abertura=a,
@@ -142,12 +144,13 @@ def _candles_do_parquet(
             volume=_i(r["quatot"]),
             volume_financeiro=vfin,
             numero_negocios=_i(r["totneg"]),
-            lote=_i(r["faccot"]) or 1,
+            lote=1,
             codbdi=codbdi,
             especi=str(r["especi"] or "").strip(),
             isin=str(r["codisi"] or "").strip(),
             tpmerc=str(r["tmperc"] or "").strip(),
             liquidez=vfin,
+            fator_cotacao=faccot,
         )
         por_data[d] = c
     candles = [por_data[d] for d in sorted(por_data)]
@@ -169,8 +172,6 @@ def _candles_do_csv(
                     cod = (row.get("codneg") or "").strip().upper()
                     if cod != ativo.upper():
                         continue
-                    if "ON" not in (row.get("especi") or "").upper():
-                        continue
                     d = _para_data(row.get("data_pregao"))
                     if d is None or d.year < ano_ini or d.year > ano_fim:
                         continue
@@ -180,7 +181,10 @@ def _candles_do_csv(
                     cl = _f(row.get("preult"))
                     if min(a, mx, mn, cl) <= 0:
                         continue
-                    vfin = _f(row.get("preofv"))
+                    # volume financeiro = valor total negociado (voltot), NUNCA
+                    # preço de oferta (preofv). Ver V6.2 ETAPA 1 item 4.
+                    vfin = _f(row.get("voltot"))
+                    faccot = _f(row.get("faccot")) or 1.0
                     c = Candle(
                         data=d,
                         abertura=a,
@@ -196,6 +200,7 @@ def _candles_do_csv(
                         isin=(row.get("codisi") or "").strip(),
                         tpmerc=(row.get("tmperc") or "").strip(),
                         liquidez=vfin,
+                        fator_cotacao=faccot,
                     )
                     por_data[d] = c
         except Exception:  # pragma: no cover
@@ -393,6 +398,28 @@ def avaliar_estrategia(
     return _metricas_motor(res, cfg)
 
 
+def carregar_candles_ajustadas(
+    ativo: str,
+    ano_ini: int = 2000,
+    ano_fim: int = 2026,
+    *,
+    min_liquidez: float = 0.0,
+) -> tuple[list[Candle], list[Candle], list, list[dict]]:
+    """Carrega brutos + ajustados por eventos corporativos detectados.
+
+    Retorna (ajustados, brutos, eventos, manifesto). O ajuste é retrospectivo
+    de desdobramentos/grupamentos/bonificações detectados por razão preço/
+    volume financeiro (ver core.research.ajustes). Proventos não estão no
+    COTAHIST CSV: a série de retorno é de preço (sem proventos), documentado.
+    """
+    from core.research.ajustes import ajustar_serie, detectar_eventos
+
+    brutos = carregar_candles(ativo, ano_ini, ano_fim, min_liquidez=min_liquidez)
+    eventos = detectar_eventos(brutos)
+    ajustados, manifesto = ajustar_serie(brutos, eventos)
+    return ajustados, brutos, eventos, manifesto
+
+
 def hash_dataset(candles: Sequence[Candle]) -> str:
     """Hash determinístico do dataset (auditoria/point-in-time)."""
     import hashlib
@@ -402,7 +429,7 @@ def hash_dataset(candles: Sequence[Candle]) -> str:
         h.update(
             f"{c.data.isoformat()}|{c.abertura}|{c.maxima}|{c.minima}|"
             f"{c.fechamento}|{c.volume}|{c.volume_financeiro}|"
-            f"{c.numero_negocios}|{c.tpmerc}|{c.codbdi}|{c.isin}\n".encode()
+            f"{c.numero_negocios}|{c.tpmerc}|{c.codbdi}|{c.isin}|{c.fator_cotacao}\n".encode()
         )
     return h.hexdigest()
 
@@ -410,6 +437,7 @@ def hash_dataset(candles: Sequence[Candle]) -> str:
 __all__ = [
     "Candle",
     "carregar_candles",
+    "carregar_candles_ajustadas",
     "serie_ohlc",
     "avaliar_estrategia",
     "hash_dataset",

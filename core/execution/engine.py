@@ -119,7 +119,7 @@ class MotorExecucao:
                         aberturas_ts[ticker] = ab
                         preco_atual[ticker] = fe
                         break
-            # Stop/alvo com gap: verifica usando maxima/minima do candle.
+        # Stop/alvo com gap: verifica usando maxima/minima do candle.
             for ticker in hist:
                 if ticker not in precos_ts:
                     continue
@@ -131,11 +131,13 @@ class MotorExecucao:
                 minima = baixas_ts.get(ticker, stop)
                 maxima = altas_ts.get(ticker, alvo)
                 if stop is not None and minima <= stop:
-                    preco_execucao = aberturas_ts.get(ticker, stop)
-                    estado.processar(ticker, -1, preco_execucao, ts)
+                    # gap: prejuízo no pior caso (abertura abaixo do stop usa abertura)
+                    preco_execucao = min(aberturas_ts.get(ticker, stop), stop)
+                    estado.processar(ticker, -1, preco_execucao, ts, motivo="stop")
                 elif alvo is not None and maxima >= alvo:
-                    preco_execucao = aberturas_ts.get(ticker, alvo)
-                    estado.processar(ticker, -1, preco_execucao, ts)
+                    # gap a favor: se abertura já acima do alvo, executa na abertura
+                    preco_execucao = max(aberturas_ts.get(ticker, alvo), alvo)
+                    estado.processar(ticker, -1, preco_execucao, ts, motivo="alvo")
             # Sinal defasado.
             for ticker in hist:
                 if ticker not in precos_ts:
@@ -156,7 +158,9 @@ class MotorExecucao:
                 # (processar rejeita se nao houver posicao).
                 if acao > 0 and st["qtd"] > 0:
                     continue
-                estado.processar(ticker, acao, precos_ts[ticker], ts)
+                # Execução na abertura do pregão de execução (não no fechamento
+                # do bar do sinal): sem look-ahead e realista.
+                estado.processar(ticker, acao, aberturas_ts.get(ticker, precos_ts[ticker]), ts, motivo="sinal")
             # Marcacao a mercado.
             patrimonio_serie.append(patrimonio(preco_atual))
 
@@ -165,8 +169,8 @@ class MotorExecucao:
             ultimo = todos_ts[-1]
             for ticker in list(estado.posicoes.keys()):
                 ultimo_candle = hist[ticker][-1]
-                preco_liq = ultimo_candle[1]  # abertura
-                estado.processar(ticker, -1, preco_liq, ultimo)
+                preco_liq = ultimo_candle[4]  # fechamento do último pregão
+                estado.processar(ticker, -1, preco_liq, ultimo, motivo="liquidacao_final")
 
         caixa_final = estado.caixa
         patrimonio_final = patrimonio(preco_atual)
@@ -216,7 +220,8 @@ class _Estado:
         self._strategy_id: Optional[str] = None
         self._version_id: Optional[str] = None
 
-    def processar(self, ticker: str, acao: int, preco: float, ts: object) -> None:
+    def processar(self, ticker: str, acao: int, preco: float, ts: object,
+                  motivo: str = "sinal") -> None:
         cfg = self._cfg
         st = self.estado.setdefault(
             ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None}
@@ -224,9 +229,28 @@ class _Estado:
         if acao > 0:
             if st["qtd"] > 0:
                 return  # uma posicao por ativo
+            # Sem alavancagem: alocação limitada ao caixa (fator <= 1).
+            fator = min(cfg.fator_alocacao, 1.0)
+            if cfg.fator_alocacao > 1.0:
+                self.alertas.append(f"fator_alocacao_limitado:{ticker}:{cfg.fator_alocacao}->1.0")
             preco_e = preco * (1 + cfg.slippage)
-            alocado = self.caixa * cfg.fator_alocacao
+            alocado = self.caixa * fator
             qtd = alocado / preco_e
+            taxa = cfg.taxa_corretagem + cfg.taxa_emolumentos
+            # Caixa insuficiente: nunca negativar o caixa; reduzir quantidade
+            # ao máximo que o caixa cobre com custos.
+            denom = preco_e * (1.0 + taxa)
+            maximo_affordable = self.caixa / denom if denom > 0 else 0.0
+            if maximo_affordable <= 0:
+                self.alertas.append(f"caixa_insuficiente:{ticker}:{ts}")
+                self.rejeitadas.append(
+                    OrdemExecucao(ticker, "compra", 0.0, preco, preco_e, 0.0, ts,
+                                  observacoes="caixa insuficiente",
+                                  strategy_id=getattr(self, "_strategy_id", None),
+                                  version_id=getattr(self, "_version_id", None))
+                )
+                return
+            qtd = min(qtd, maximo_affordable)
             if cfg.limite_liquidez is not None:
                 qtd = min(qtd, cfg.limite_liquidez)
             if qtd <= 0:
@@ -326,7 +350,7 @@ class _Estado:
                     pnl_realizado=pnl,
                     timestamp_entrada=aberto.timestamp_entrada,
                     timestamp_saida=ts,
-                    motivo_saida="sinal",
+                    motivo_saida=motivo,
                     stop=aberto.stop,
                     alvo=aberto.alvo,
                 )
