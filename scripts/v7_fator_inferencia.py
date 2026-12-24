@@ -117,13 +117,20 @@ def _macro_factors(macro: pd.DataFrame) -> dict:
     }
 
 
-def _interacoes(P: pd.DataFrame, h: int):
-    """Interações/ablação: momentum_20 * low_vol_20 e macro omitted aqui (painel preço)."""
+def _interacoes(P: pd.DataFrame, macro_alinhado: pd.DataFrame | None):
+    """Interações/ablação: pares de fatores de preço e macro×momentum."""
     out = {}
-    if "momentum_20" in FACTORES_PRECO and "low_vol_20" in FACTORES_PRECO:
-        f_mom = FACTORES_PRECO["momentum_20"](P)
-        f_vol = FACTORES_PRECO["low_vol_20"](P)
-        out["momentum_x_lowvol"] = f_mom * f_vol  # interação
+    def f(nome):
+        return FACTORES_PRECO[nome](P)
+    # pares de preço
+    out["momentum_20_x_low_vol_20"] = f("momentum_20") * f("low_vol_20")
+    out["momentum_126_x_low_vol_60"] = f("momentum_126") * f("vol_60")
+    out["low_vol_20_x_vol_60"] = f("low_vol_20") * f("vol_60")
+    # macro x momentum (macro alinhado ao índice do painel, lag 1)
+    if macro_alinhado is not None and "macro_selic_nivel" in macro_alinhado:
+        mom = f("momentum_20")
+        macro_r = macro_alinhado["macro_selic_nivel"].reindex(P.index).shift(1)
+        out["macro_selic_x_momentum_20"] = mom.mul(macro_r, axis=0)
     return out
 
 
@@ -152,15 +159,25 @@ def main() -> int:
             registros.append({"fator": f"preco:{fator}", "horizonte": h, "origem": "preco",
                              **st})
 
-    # interação momentum x low-vol (por h)
-    inter = _interacoes(P, 20)
-    if inter:
-        for nome, f in inter.items():
-            Y = _ret_futuro(P, 20)
-            ic = _ic_transversal(f, Y)
-            st = _stats(ic)
-            registros.append({"fator": f"preco:interacao_{nome}", "horizonte": 20,
-                             "origem": "preco_interacao", **st})
+    # interações/ablação (por horizonte) + macro alinhado para macro x momentum
+    macro = _macro_panel(args.ini, args.fim)
+    macro_alinhado = None
+    if not macro.empty:
+        macro_alinhado = pd.DataFrame({
+            "macro_selic_nivel": macro["selic"],
+            "macro_selic_vol": macro["selic_vol"],
+            "macro_cdi_nivel": macro["cdi"],
+        })
+        macro_alinhado.index = pd.to_datetime(macro_alinhado.index)
+    for h in HORIZONTES:
+        inter = _interacoes(P, macro_alinhado)
+        if inter:
+            for nome, f in inter.items():
+                Y = _ret_futuro(P, h)
+                ic = _ic_transversal(f, Y)
+                st = _stats(ic)
+                registros.append({"fator": f"preco:interacao_{nome}", "horizonte": h,
+                                 "origem": "preco_interacao", **st})
 
     # macro (temporal): IC correlação tempo-tempo com retorno médio futuro 20d
     macro = _macro_panel(args.ini, args.fim)

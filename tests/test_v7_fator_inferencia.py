@@ -39,6 +39,40 @@ def test_holm_correcao_conhecida():
     assert np.allclose(meu, ref, atol=1e-12)
 
 
+def test_interacoes_expandidas():
+    import pandas as pd
+    import numpy as np
+    # painel sintético 3 ativos x 200 datas
+    idx = pd.date_range("2015-01-01", periods=200)
+    rng = np.random.default_rng(0)
+    P = pd.DataFrame(rng.standard_normal((200, 3)).cumsum(axis=0) + 100, index=idx,
+                     columns=["A", "B", "C"])
+    macro = pd.DataFrame({"macro_selic_nivel": 0.05 + 0.01 * np.sin(np.arange(200) / 10)},
+                         index=idx)
+    inter = inf._interacoes(P, macro)
+    assert "momentum_20_x_low_vol_20" in inter
+    assert "momentum_126_x_low_vol_60" in inter
+    assert "low_vol_20_x_vol_60" in inter
+    assert "macro_selic_x_momentum_20" in inter  # macro alinhado
+
+
+def test_interacoes_macro_alinhado_tem_overlap():
+    import pandas as pd
+    import numpy as np
+    idx = pd.date_range("2015-01-01", periods=200)
+    rng = np.random.default_rng(0)
+    P = pd.DataFrame(rng.standard_normal((200, 3)).cumsum(axis=0) + 100, index=idx,
+                     columns=["A", "B", "C"])
+    macro = pd.DataFrame({"macro_selic_nivel": 0.05 + 0.01 * np.sin(np.arange(200) / 10)},
+                         index=idx)
+    inter = inf._interacoes(P, macro)
+    assert "macro_selic_x_momentum_20" in inter
+    s = inter["macro_selic_x_momentum_20"]
+    # pode ser DataFrame (por ativo) ou Series; deve sobrepor o painel
+    n_na = (pd.DataFrame(s).notna().sum().sum())
+    assert n_na > 50
+
+
 def test_classificacao_logica_estabilidade():
     # macro: significativo mas sem 2-saes (False) -> EXPLORATÓRIA (não PROMISSORA)
     # refletindo a regra do script: PROMISSORA exige ic>0, sig, estavel_2saes

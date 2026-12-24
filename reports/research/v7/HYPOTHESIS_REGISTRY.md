@@ -7,7 +7,8 @@
 |----|----------|-----------|--------|-------|-----------|---------------|
 | H7-01 | Momentum de preço (20/126d) tem IC positivo vs retorno futuro | preços (COTAHIST) | implementado | Inferência (IC/t/Holm/2-saes) | momentum_126 H20/H60 IC +0,031/+0,041 t=6/7,4 Holm≈0 mas instável (2-saes False); momentum_20 marginal | EXPLORATÓRIA (sig. sem estabilidade) |
 | H7-02 | Low-vol (vol 20/60d) tem IC positivo / protege | preços | implementado | Inferência | IC negativo significativo (t −3 a −8, Holm 0) → short leg | DESCARTADA |
-| H7-03 | Regime/macro (Selic/CDI nível) tem IC / altera retornos | BCB SGS | implementado | Inferência temporal | IC +0,009, t=0,4 (não sig.) | EXPLORATÓRIA |
+| H7-03 | Regime/macro (Selic/CDI nível) tem IC / altera retornos | BCB SGS | implementado | Inferência temporal | IC +0,009, t=0,4 (não sig.); interação macro×momentum_20 agora tem T>0 (fix de alinhamento): H5 DESCRITADA (t −2,9), H60 EXPLORATÓRIA (t=2,4 instável) | EXPLORATÓRIA |
+| H7-14 | Interação low_vol_20 × vol_60 tem IC positivo e estável | preços | implementado | Inferência (interação) | H20 IC +0,0245 t=4,59 Holm 7,9e-05 2-saes True; H60 IC +0,0383 t=7,03 Holm 4,8e-11 2-saes True. Cautela: ambos são medidas de volatilidade → pode ser efeito não-linear de volatilidade, não interação ortogonal | PROMISSORA (cruzar/engine OOS) |
 | H7-04 | Value (P/L, EV/EBIT) tem IC positivo | fundamentais CVM | BLOQUEADO | — | — | pendente |
 | H7-05 | Quality (ROE/ROA/ROIC) tem IC | fundamentais | BLOQUEADO | — | — | pendente |
 | H7-06 | Growth (cresc. receita/lucro) tem IC | fundamentais | BLOQUEADO | — | — | pendente |
