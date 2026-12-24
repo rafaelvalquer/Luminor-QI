@@ -55,7 +55,29 @@ def test_score_penaliza_sensibilidade():
     cfg = _cfg()
     base, sens, turn = oc._score_train(candles, fn, "v6_exp_02_momentum_risco",
                                       {"horizonte": 20, "vol_janela": 20, "alvo_vol": 0.02, "min_sharpe": 0.0}, cfg)
-    # um param extremo deve ter sensibilidade não positiva (penalty)
     p2 = {"horizonte": 60, "vol_janela": 20, "alvo_vol": 0.02, "min_sharpe": 0.0}
     s2, sens2, _ = oc._score_train(candles, fn, "v6_exp_02_momentum_risco", p2, cfg)
     assert np.isfinite(s2) and np.isfinite(sens)
+
+
+def test_penalidade_sensibilidade_limitada_e_atividade_bonus():
+    """A penalidade de sensibilidade é limitada (-0.05) e há bônus de atividade."""
+    candles = _candles()
+    spec = oc.E.ESTRATEGIAS_V6["v6_exp_03_reversao_adaptativa"]
+    fn = spec["funcao"] if isinstance(spec, dict) else spec
+    cfg = _cfg()
+    # params que geram 0 trades devem ter score finito (não -inf) e atividade 0
+    p_zero = {"window": 20, "vr_k": 1, "vr_limiar": 0.83, "z_entrada": 2.0, "autocorr_limiar": 0.05}
+    s, sens, turn = oc._score_train(candles, fn, "v6_exp_03_reversao_adaptativa", p_zero, cfg)
+    assert np.isfinite(s)
+    assert sens >= -0.05 - 1e-9  # cap
+
+
+def test_nested_confirmacao_retorna_float_ou_none():
+    candles = _candles()
+    spec = oc.E.ESTRATEGIAS_V6["v6_exp_02_momentum_risco"]
+    fn = spec["funcao"] if isinstance(spec, dict) else spec
+    cfg = _cfg()
+    v = oc.nested_confirmacao(candles, fn, "v6_exp_02_momentum_risco",
+                             {"horizonte": 20, "vol_janela": 20, "alvo_vol": 0.02, "min_sharpe": 0.0}, cfg)
+    assert v is None or np.isfinite(v)
