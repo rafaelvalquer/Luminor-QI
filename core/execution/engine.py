@@ -66,6 +66,7 @@ class MotorExecucao:
         sinal: Callable[[str, object, float], int],
         strategy_id: Optional[str] = None,
         version_id: Optional[str] = None,
+        gestor: Optional[Callable[[Any, object, dict, dict, dict, dict], None]] = None,
     ) -> ResultadoExecucao:
         cfg = self.cfg
         estado = _Estado(cfg)
@@ -139,6 +140,10 @@ class MotorExecucao:
                     # gap a favor: se abertura já acima do alvo, executa na abertura
                     preco_execucao = max(aberturas_ts.get(ticker, alvo), alvo)
                     estado.processar(ticker, -1, preco_execucao, ts, motivo="alvo")
+            # Gestor de posicao (APM opcional): depois de stop/alvo, antes do sinal.
+            # Recebe estado e dados do bar; pode realizar vendas parciais/trailing.
+            if gestor is not None:
+                gestor(estado, ts, precos_ts, altas_ts, baixas_ts, aberturas_ts)
             # Sinal defasado.
             for ticker in hist:
                 if ticker not in precos_ts:
@@ -365,6 +370,78 @@ class _Estado:
                     alvo=aberto.alvo,
                 )
                 self.trade_ledger.append(trade_fechado)
+
+    def processar_parcial(self, ticker: str, fracao: float, preco: float, ts: object,
+                          motivo: str = "parcial") -> bool:
+        """Venda parcial: realiza `fracao` (0..1) da posicao atual, mantendo o resto.
+
+        Preserva reconciliacao (caixa += venda - custo; posicao reduzida), nao cria
+        capital, e mantem o trade aberto com a quantidade remanescente. Retorna True
+        se executou algo. Nao usa informacao futura (preco e do bar atual).
+        """
+        if not (0.0 < fracao < 1.0):
+            return False  # parcial exige fração estritamente entre 0 e 1
+        st = self.estado.setdefault(ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None})
+        if st["qtd"] <= 0:
+            self.alertas.append(f"parcial_sem_posicao:{ticker}:{ts}")
+            return False
+        cfg = self._cfg
+        qtd_venda = st["qtd"] * fracao
+        # arredonda para fracao continua (motor usa float); nao excede disponivel
+        qtd_venda = min(qtd_venda, st["qtd"])
+        if qtd_venda <= 0:
+            return False
+        preco_e = preco * (1 - cfg.slippage)
+        taxa = cfg.taxa_corretagem + cfg.taxa_emolumentos
+        custo = qtd_venda * preco_e * taxa
+        self.caixa += qtd_venda * preco_e - custo
+        self.custos_total += custo
+        st["qtd"] -= qtd_venda
+        if st["qtd"] <= 1e-12:
+            # zerou: equivale a saida integral
+            st["qtd"] = 0.0
+            st["entrada"] = 0.0
+            st["stop"] = None
+            st["alvo"] = None
+            self.posicoes.pop(ticker, None)
+            motivo = motivo + "_integral"
+        else:
+            self.posicoes[ticker] = PosicaoPaper(ticker=ticker, quantidade=st["qtd"],
+                                               preco_medio=st["entrada"])
+        ordem = OrdemExecucao(ticker, "venda", qtd_venda, preco, preco_e, custo, ts,
+                             observacoes=motivo,
+                             strategy_id=getattr(self, "_strategy_id", None),
+                             version_id=getattr(self, "_version_id", None))
+        self.ordens.append(ordem)
+        # ledger: registra a realizacao parcial; se zerou, fecha o trade; senao, reduz
+        # o trade aberto e registra um registro parcial (PnL da venda parcial).
+        aberto = self.trade_aberto.get(ticker)
+        if aberto is not None:
+            pnl_parcial = (preco_e - aberto.preco_entrada) * qtd_venda
+            if st["qtd"] <= 1e-12:
+                self.trade_aberto.pop(ticker, None)
+                self.trade_ledger.append(TradeLedger(
+                    trade_id=aberto.trade_id, strategy_id=aberto.strategy_id,
+                    version_id=aberto.version_id, ticker=ticker,
+                    lado_entrada=aberto.lado_entrada, preco_entrada=aberto.preco_entrada,
+                    preco_saida=preco_e, quantidade=qtd_venda,
+                    custo_entrada=aberto.custo_entrada, custo_saida=custo,
+                    pnl_realizado=pnl_parcial, timestamp_entrada=aberto.timestamp_entrada,
+                    timestamp_saida=ts, motivo_saida=motivo,
+                    stop=aberto.stop, alvo=aberto.alvo))
+            else:
+                # reduz quantidade do trade aberto e registra realizacao parcial
+                aberto.quantidade = st["qtd"]
+                self.trade_ledger.append(TradeLedger(
+                    trade_id=str(uuid.uuid4()) + "_parcial", strategy_id=aberto.strategy_id,
+                    version_id=aberto.version_id, ticker=ticker,
+                    lado_entrada=aberto.lado_entrada, preco_entrada=aberto.preco_entrada,
+                    preco_saida=preco_e, quantidade=qtd_venda,
+                    custo_entrada=0.0, custo_saida=custo,
+                    pnl_realizado=pnl_parcial, timestamp_entrada=aberto.timestamp_entrada,
+                    timestamp_saida=ts, motivo_saida=motivo,
+                    stop=aberto.stop, alvo=aberto.alvo))
+        return True
 
 
 def _reconciliou(
