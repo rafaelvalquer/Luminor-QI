@@ -1,0 +1,54 @@
+[
+  {
+    "frequencia": "diario",
+    "freq_dias": 1,
+    "turnover_anual": 262.84843049327355,
+    "custos_acum": 1.0906163178715071,
+    "acc": -0.9839934001249231,
+    "sharpe": -4.1655024158063085,
+    "mdd": -0.9842433466493026,
+    "alfa_anual": -0.48750041832220126,
+    "beta": 0.3964645751858057,
+    "exposicao_media": 0.5110986547085202,
+    "reconciliado": true
+  },
+  {
+    "frequencia": "semanal",
+    "freq_dias": 5,
+    "turnover_anual": 125.6609865470852,
+    "custos_acum": 1.029205232133985,
+    "acc": -0.8382597567733199,
+    "sharpe": -1.7168387625980346,
+    "mdd": -0.8410153337216748,
+    "alfa_anual": -0.2274231244543911,
+    "beta": 0.4195928600397407,
+    "exposicao_media": 0.5102690582959641,
+    "reconciliado": true
+  },
+  {
+    "frequencia": "quinzenal",
+    "freq_dias": 10,
+    "turnover_anual": 90.0645739910314,
+    "custos_acum": 0.9783124170973495,
+    "acc": -0.673189724954462,
+    "sharpe": -1.023300248388093,
+    "mdd": -0.6867633602889758,
+    "alfa_anual": -0.14854195778182974,
+    "beta": 0.42918867463552407,
+    "exposicao_media": 0.5145067264573991,
+    "reconciliado": true
+  },
+  {
+    "frequencia": "mensal",
+    "freq_dias": 21,
+    "turnover_anual": 67.80269058295964,
+    "custos_acum": 0.740729839645649,
+    "acc": -0.612907208019487,
+    "sharpe": -0.7247649424639138,
+    "mdd": -0.6327245377652367,
+    "alfa_anual": -0.13444561196459517,
+    "beta": 0.5388114897489316,
+    "exposicao_media": 0.5265470852017938,
+    "reconciliado": true
+  }
+]
