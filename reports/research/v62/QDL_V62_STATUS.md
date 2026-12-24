@@ -19,8 +19,14 @@
 - ETAPA 5 (reevaliação): QDL-V6.2 em 10 ativos × 3 períodos (432 execuções);
   classificação individual; 0 PROMISSORA/HOMOLOGADA. Relatório:
   `EXPERIMENT_REVALIDATION.md`, `STRATEGY_RESULTS.md`.
-- ETAPA 6 (adversarial): testes de look-ahead (futuro não altera passado) e
-  validação temporal conceitual; aprovados.
+- ETAPA 6 (adversarial): testes de look-ahead (futuro não altera passado) aprovados;
+  validação temporal (expanding/rolling + embargo, janelas 60/126/252/504) implementada
+  e executada: 180 configs, 0 com OOS>0, 0 sobrevivendo a custos caros (22-24 configs
+  por estratégia batem B&H perdendo menos, mas todas OOS<0). Ver
+  `validacao_temporal/`.
+- ETAPA 7/18: otimização após validação (Optuna TPE vs aleatório, orçamentos iguais,
+  penalidade de sensibilidade ±20% e turnover, seleção só no treino, OOS único) em
+  ITUB4/PETR4 para reversão_adaptativa e momentum_risco. Ver `otimizacao/`.
 - ETAPA 9 (relatórios): os 7 arquivos em `reports/research/v62/`.
 
 ## 2. Critérios de conclusão (item 22) — checklist
