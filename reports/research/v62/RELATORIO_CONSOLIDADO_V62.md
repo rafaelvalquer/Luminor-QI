@@ -26,22 +26,22 @@ vantagem operacional — sem reduzir critérios e sem inventar resultados.
   em regime/quebra (limitação); Hurst R/S viesado → Hurst agregado/VR/DFA;
   Holm/BH implementados e testados. Relatório: `STATISTICAL_AUDIT.md`.
 - **Validação temporal:** expanding/rolling + embargo, janelas 60/126/252/504;
-  180 configs, **0 com OOS>0**, **0 sobrevivendo a custos caros**; 22-24 configs
-  por estratégia batem B&H perdendo menos. Ver `validacao_temporal/`.
+  180 configs, **0 com OOS>0**, **0 sobrevivendo a custos caros**; composição
+  calculada **só sobre janelas não sobrepostas** (sobreposição sinalizada e
+  excluída da composição). Ver `validacao_temporal/` e `V7_FASE0_CORRECOES.md`.
 - **Otimização (após validação):** Optuna TPE vs aleatório, 25 trials, seleção
-  só no treino, OOS único, penalidade de sensibilidade ±20% e turnover.
-  Momentum_risco melhorou OOS vs default/control (ITUB4 −0,107→−0,053;
+  só no treino, OOS único, penalidade de sensibilidade ±20% (clampada) e
+  turnover. Momentum_risco melhorou OOS vs default (ITUB4 −0,107→−0,053;
   PETR4 −0,133→−0,046) mas permanece negativo e não sobrevive a custos caros.
-  reversao_adaptativa converteu para 0 trades OOS. Ver `otimizacao/`.
-- **Otimização comparativa (20 trials/arm):** Optuna vs NSGA-II vs GA vs
-  aleatório, com cap na penalidade de sensibilidade (−0,05) + bônus de atividade
-  (evita colapso para 0 trades) e confirmação aninhada. momentum_risco: GA/Optuna
-  melhores OOS (ITUB4 −0,0553; PETR4 −0,0493) vs default (−0,107/−0,133), mas
-  negativos e sem sobrevivência a custos caros; nested treino pode ser positivo
-  (PETR4 +0,09/+0,12) enquanto OOS negativo → sinal de overfitting/instabilidade.
-  reversao_adaptativa: arms degeneram para 0 trades/score 0 (região sem atividade),
-  documentado como limite do critério; default negativo/não robusto. Ver
-  `otimizacao_comparativa/`.
+  reversao_adaptativa converteu para 0 trades OOS (sem atividade). Ver `otimizacao/`.
+- **Otimização comparativa (20 trials/arm):** Optuna vs NSGA-II (real:
+  não-dominado + crowding) vs GA vs aleatório, **sem bônus por operações**,
+  **filtro de elegibilidade** (≥5 trades), perturbação clampada, confirmação
+  aninhada, guard de amostra (≥20 trades) p/ PROMISSORA. momentum_risco:
+  todos DESCARTADA (negativos/sem sobrevivência). reversao_adaptativa: arms
+  degeneram para 0 trades (SEM OPERAÇÕES) ou random com 13 trades OOS +0,026
+ /sobrevive → INCONCLUSIVA (amostra < 20). Nenhuma PROMISSORA. Ver
+  `otimizacao_comparativa/` e `V7_FASE0_CORRECOES.md`.
 - **Reexecução QDL-D/E/F/G (50 registros):** QDL-D-GP 23 DESCARTADA (correlação
   treino ~0,04); QDL-E híbridos com ablação; QDL-F adaptativo/ensemble/H-26
   volume; QDL-G portfólio vs B&H. 35 DESCARTADA e 15 EXPLORATÓRIA (positivos
