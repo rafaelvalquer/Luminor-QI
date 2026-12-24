@@ -37,6 +37,24 @@ def test_folds_nao_entram_no_futuro_e_embargo():
     assert rolling_folds, "rolling deveria ter folds com treino inicial > 0"
 
 
+def test_sobreposicao_janelas_nao_composta_como_independente():
+    """Janelas de teste sobrepostas: flag e composição só sobre não sobrepostas."""
+    prices = 100 + np.cumsum(np.random.default_rng(5).standard_normal(800)) * 0.5
+    candles = _candles(list(prices))
+    params = {"window": 20, "z_entrada": 2.5, "z_saida": 0.5, "vol_min": 1e-4, "volume_rel": 1.0}
+    # passo < janela_teste -> sobreposição
+    wf = ConfigWF(modo="rolling", janela_treino=252, janela_teste=126, passo=63, embargo=5, min_train=252)
+    r = walk_forward_eval(candles, reversao_estatistica_robusta, params, _cfg(), wf)
+    assert "erro" not in r
+    assert r["sobreposicao"] is True
+    assert r["n_folds_sobreposicao"] >= 0
+    assert len(r["folds"]) == r["n_folds"]
+    # com passo >= janela_teste, não há sobreposição
+    wf2 = ConfigWF(modo="rolling", janela_treino=252, janela_teste=126, passo=126, embargo=5, min_train=252)
+    r2 = walk_forward_eval(candles, reversao_estatistica_robusta, params, _cfg(), wf2)
+    assert r2["sobreposicao"] is False
+
+
 def test_nested_temporal_nao_vaza_e_retorna_folds():
     """Nested: seleção no inner-train, teste externo; purga/embargo respeitados."""
     rng = np.random.default_rng(3)

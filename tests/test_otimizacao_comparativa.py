@@ -53,24 +53,44 @@ def test_score_penaliza_sensibilidade():
     spec = oc.E.ESTRATEGIAS_V6["v6_exp_02_momentum_risco"]
     fn = spec["funcao"] if isinstance(spec, dict) else spec
     cfg = _cfg()
-    base, sens, turn = oc._score_train(candles, fn, "v6_exp_02_momentum_risco",
+    base, sens, turn, tm = oc._score_train(candles, fn, "v6_exp_02_momentum_risco",
                                       {"horizonte": 20, "vol_janela": 20, "alvo_vol": 0.02, "min_sharpe": 0.0}, cfg)
     p2 = {"horizonte": 60, "vol_janela": 20, "alvo_vol": 0.02, "min_sharpe": 0.0}
-    s2, sens2, _ = oc._score_train(candles, fn, "v6_exp_02_momentum_risco", p2, cfg)
+    s2, sens2, _, _ = oc._score_train(candles, fn, "v6_exp_02_momentum_risco", p2, cfg)
     assert np.isfinite(s2) and np.isfinite(sens)
+    assert isinstance(tm, float)
 
 
-def test_penalidade_sensibilidade_limitada_e_atividade_bonus():
-    """A penalidade de sensibilidade é limitada (-0.05) e há bônus de atividade."""
+def test_penalidade_sensibilidade_limitada_sem_bonus_operacoes():
+    """Penalidade limitada (-0.05) e SEM bônus artificial por operações."""
     candles = _candles()
     spec = oc.E.ESTRATEGIAS_V6["v6_exp_03_reversao_adaptativa"]
     fn = spec["funcao"] if isinstance(spec, dict) else spec
     cfg = _cfg()
-    # params que geram 0 trades devem ter score finito (não -inf) e atividade 0
     p_zero = {"window": 20, "vr_k": 1, "vr_limiar": 0.83, "z_entrada": 2.0, "autocorr_limiar": 0.05}
-    s, sens, turn = oc._score_train(candles, fn, "v6_exp_03_reversao_adaptativa", p_zero, cfg)
+    s, sens, turn, tm = oc._score_train(candles, fn, "v6_exp_03_reversao_adaptativa", p_zero, cfg)
     assert np.isfinite(s)
     assert sens >= -0.05 - 1e-9  # cap
+    assert not oc._elegivel(tm) or tm >= 5  # elegibilidade é filtro, não bônus
+
+
+def test_elegivel_e_filtro():
+    assert oc._elegivel(0) is False
+    assert oc._elegivel(4) is False
+    assert oc._elegivel(5) is True
+    assert oc._elegivel(100) is True
+
+
+def test_zero_trades_nao_e_elegivel():
+    """0 trades não é elegível (não é evidência), independente do score."""
+    candles = _candles(n=1400)
+    spec = oc.E.ESTRATEGIAS_V6["v6_exp_03_reversao_adaptativa"]
+    fn = spec["funcao"] if isinstance(spec, dict) else spec
+    cfg = _cfg()
+    p_zero = {"window": 20, "vr_k": 1, "vr_limiar": 0.83, "z_entrada": 2.0, "autocorr_limiar": 0.05}
+    s0, _, _, tm0 = oc._score_train(candles, fn, "v6_exp_03_reversao_adaptativa", p_zero, cfg)
+    assert np.isfinite(s0)
+    assert oc._elegivel(tm0) is False
 
 
 def test_nested_confirmacao_retorna_float_ou_none():

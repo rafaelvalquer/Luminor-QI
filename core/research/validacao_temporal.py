@@ -68,6 +68,9 @@ def walk_forward_eval(
     folds = []
     oos_rets = []
     bh_rets = []
+    rets_nao_sobrepostos = []
+    bh_nao_sobrepostos = []
+    ocupados = []  # (start, end) de testes já usados para composição não sobreposta
     for ts, te, tss, fte in _fold_slices(n, wf):
         test = _slice(candles, ts, te)
         hist = _slice(candles, tss, fte)  # aquecimento (antes do teste, com embargo)
@@ -90,6 +93,11 @@ def walk_forward_eval(
             })
             oos_rets.append(m.get("retorno_liq", 0.0))
             bh_rets.append(bh.get("retorno_liq", 0.0))
+            # composição NÃO sobreposta: ignora folds que se sobrepõem a já usados
+            if not any(s < te and ts < e for (s, e) in ocupados):
+                rets_nao_sobrepostos.append(m.get("retorno_liq", 0.0))
+                bh_nao_sobrepostos.append(bh.get("retorno_liq", 0.0))
+                ocupados.append((ts, te))
         except Exception:
             continue
 
@@ -114,9 +122,12 @@ def walk_forward_eval(
         "passo": wf.passo,
         "embargo": wf.embargo,
         "n_folds": len(folds),
-        "retorno_composto": composto(oos_rets),
-        "sharpe_folds": sharpe(oos_rets),
-        "bh_retorno_composto": composto(bh_rets),
+        "n_folds_sobreposicao": len(folds) - len(rets_nao_sobrepostos),
+        "sobreposicao": wf.passo < wf.janela_teste,
+        # composição/Sharpe sobre janelas NÃO sobrepostas (V7 Fase 0 item 3.4)
+        "retorno_composto": composto(rets_nao_sobrepostos),
+        "sharpe_folds": sharpe(rets_nao_sobrepostos),
+        "bh_retorno_composto": composto(bh_nao_sobrepostos),
         "folds_positivos": sum(1 for r in oos_rets if r > 0),
         "folds": folds,
         "media_retorno_fold": sum(oos_rets) / len(oos_rets) if oos_rets else 0.0,

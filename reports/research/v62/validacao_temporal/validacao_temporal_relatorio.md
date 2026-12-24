@@ -11,11 +11,11 @@ embargo: 5
 
 | Estratégia | Configs | Média retorno composto | Configs + | Configs > B&H | Sobrevive custos caros | Classificação |
 |-----------|--------|------------------------|----------|---------------|----------------------|---------------|
-| H-26-volume-real | 36 | -0.3002 | 0 | 24 | 0 | DESCARTADA |
-| v6_exp_01_reversao_robusta | 36 | -0.4579 | 0 | 22 | 0 | DESCARTADA |
-| v6_exp_02_momentum_risco | 36 | -0.4948 | 0 | 22 | 0 | DESCARTADA |
-| v6_exp_03_reversao_adaptativa | 36 | -0.2723 | 0 | 24 | 0 | DESCARTADA |
-| v6_exp_15_adaptativo_nao_operar | 36 | -0.3231 | 0 | 24 | 0 | DESCARTADA |
+| H-26-volume-real | 36 | -0.1759 | 0 | 22 | 0 | DESCARTADA |
+| v6_exp_01_reversao_robusta | 36 | -0.2801 | 0 | 16 | 0 | DESCARTADA |
+| v6_exp_02_momentum_risco | 36 | -0.2967 | 0 | 20 | 0 | DESCARTADA |
+| v6_exp_03_reversao_adaptativa | 36 | -0.1484 | 0 | 22 | 0 | DESCARTADA |
+| v6_exp_15_adaptativo_nao_operar | 36 | -0.1815 | 0 | 20 | 0 | DESCARTADA |
 
 ## Notas
 
