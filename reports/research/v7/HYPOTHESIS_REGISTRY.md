@@ -5,9 +5,9 @@
 
 | ID | Hipótese | Fonte info | Estado | Teste | Resultado | Classificação |
 |----|----------|-----------|--------|-------|-----------|---------------|
-| H7-01 | Momentum de preço (20/126d) tem IC positivo vs retorno futuro | preços (COTAHIST) | implementado | CAMP-B IC | IC −0,031 (20d, n=60) / −0,043 (126d, n=60) | DESCARTADA |
-| H7-02 | Low-vol (vol 20/60d) tem IC positivo / protege | preços | implementado | CAMP-B IC | IC −0,015 (20d) / −0,039 (60d), n=60 | DESCARTADA |
-| H7-03 | Regime macro (P(recessão)/Selic) tem IC / altera retornos | BCB SGS | implementado | CAMP-B IC temporal | Selic nível IC +0,012 (n=1) | EXPLORATÓRIA (negligenciável) |
+| H7-01 | Momentum de preço (20/126d) tem IC positivo vs retorno futuro | preços (COTAHIST) | implementado | Inferência (IC/t/Holm/2-saes) | momentum_126 H20/H60 IC +0,031/+0,041 t=6/7,4 Holm≈0 mas instável (2-saes False); momentum_20 marginal | EXPLORATÓRIA (sig. sem estabilidade) |
+| H7-02 | Low-vol (vol 20/60d) tem IC positivo / protege | preços | implementado | Inferência | IC negativo significativo (t −3 a −8, Holm 0) → short leg | DESCARTADA |
+| H7-03 | Regime/macro (Selic/CDI nível) tem IC / altera retornos | BCB SGS | implementado | Inferência temporal | IC +0,009, t=0,4 (não sig.) | EXPLORATÓRIA |
 | H7-04 | Value (P/L, EV/EBIT) tem IC positivo | fundamentais CVM | BLOQUEADO | — | — | pendente |
 | H7-05 | Quality (ROE/ROA/ROIC) tem IC | fundamentais | BLOQUEADO | — | — | pendente |
 | H7-06 | Growth (cresc. receita/lucro) tem IC | fundamentais | BLOQUEADO | — | — | pendente |

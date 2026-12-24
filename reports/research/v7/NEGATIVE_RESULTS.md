@@ -8,12 +8,14 @@
   implementados; coleta legítima pendente de validação de endpoint/licença.
   Sem inventar dados.
 
-## Resultados (até a publicação do CAMP-B)
-- Fatores de preço e macro são testados em CAMP-B; classificações a preencher
-  conforme IC (esperado: majoritariamente descartados/exploratórios; sem
-  homologação).
-- Sem evidência de vantagem reproduzível de fundamentais (sem dados).
-- Sem homologações V7.
+## Resultados (CAMP-B + inferência formal)
+- `preco:momentum_126` H20/H60: IC positivo e significativo (t≈6/7,4; Holm p≈0)
+  mas **instável entre 2-metades** → não promovido (EXPLORATÓRIA).
+- `low_vol_20`/`vol_60`: IC **negativo significativo** (t −3 a −8, Holm 0) → DESCARTADA.
+- `momentum_20` e interação momentum×low-vol: IC ~0/marginal → DESCARTADA/EXPLORATÓRIA.
+- Macro (Selic/CDI nível): IC ~0, t=0,4 (não significativo) → EXPLORATÓRIA.
+- Fundamentais: sem dados (bloqueio CVM).
+- Sem homologações; nenhum fator PROMISSORA.
 
 ## Próximos
 - Ao obter fundamentais (se permitido): testar Value/Quality/Growth/Strength com

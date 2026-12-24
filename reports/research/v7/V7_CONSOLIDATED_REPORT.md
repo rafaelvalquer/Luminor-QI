@@ -20,17 +20,22 @@ composto não sobreposto; guard de amostra.
   limitação de vintages; regimes causais HMM (`core/macro/regimes.py`), causal
   (testado). Dados reais acessíveis (Selic/CDI 2015–2026).
 
-## 4. Fases 3/4 — Fatores e Factor Discovery (CAMP-B)
-- Fatores de PREÇO (momentum/low-vol) e MACRO (Selic nível/vol, P(recessão)) com
-  dados reais (COTAHIST + BCB). Fundamentais: pendentes (CVM).
-- RESULTADO CAMP-B (`reports/research/v7/FACTOR_RANKING.md`): 241 IC records.
-  Price factors: `momentum_20` IC −0,031 (n=60), `momentum_126` −0,043 (n=60),
-  `low_vol_20` −0,015 (n=60), `vol_60` −0,039 (n=60) → todas DESCARTADA
-  (IC negativo). Macro `macro_selic_nivel`: IC +0,012 (n=1, temporal) →
-  EXPLORATÓRIA (negligenciável). Nenhum fator PROMISSORA.
-- Limitação: n por célula/inferência formal e interações/ablação pendentes.
-  Fundamentais: PENDENTE_BLOQUEIO (CVM 404); motor/schema/PIT/indicadores
-  implementados e testados.
+## 4. Fases 3/4 — Fatores e Factor Discovery (CAMP-B + inferência)
+- Fatores de PREÇO (momentum/low-vol) e MACRO (Selic/CDI nível) com dados reais
+  (COTAHIST + BCB). Fundamentais: PENDENTE (CVM bloqueado).
+- CAMP-B (`FACTOR_RANKING.{md,csv,json}`): 241 IC; price factors IC negativo
+  → DESCARTADA; macro nível +0,012 (n=1) EXPLORATÓRIA.
+- **Inferência formal** (`scripts/v7_fator_inferencia.py` → `FACTOR_INFERENCE.*`,
+  2015-2026, ~2900 datas, IC transversal por data, ICIR, t, **Holm-Bonferroni**,
+  estabilidade 2-metades):
+  - `preco:momentum_126` H20/H60: IC +0,031/+0,041, t=5,95/7,44, Holm p≈0
+    (significativo) MAS `estavel_2saes=False` → **EXPLORATÓRIA** (não promovido).
+  - `preco:momentum_20` H5/H60: IC ~0, marginal → EXPLORATÓRIA/DESCARTADA.
+  - `low_vol_20`/`vol_60`: IC negativo significativo (t −3 a −8, Holm 0) → DESCARTADA.
+  - interação momentum×low-vol ~0 → DESCARTADA.
+  - macro nível: IC +0,009, t=0,4 (não sig.) → EXPLORATÓRIA.
+  - **Nenhum PROMISSORA** (exige IC>0, sig. Holm e 2-metades estáveis).
+- Limitação: interações limitadas (uma), e sem ML/GP; fundamentoais pendentes.
 
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:

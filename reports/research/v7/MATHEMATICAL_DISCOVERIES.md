@@ -13,9 +13,10 @@
 - **Regimes causais:** HMM 2-estados com ajuste em janelas fixas a partir de
   min_train, previsão por bloco, probabilidades (não rótulos rígidos); causal
   (testado: adicionar futuro não altera passado).
-- **IC (Spearman)** como medida de capacidade preditiva; agregação por fator;
-  correção de múltiplas hipóteses (Holm/BH) disponível (V6.2) e a aplicar com n
-  por célula na próxima iteração.
+- **IC (Spearman)** por data (transversal) com ICIR, t, **Holm-Bonferroni** e
+  **estabilidade 2-metades** (`scripts/v7_fator_inferencia.py` → FACTOR_INFERENCE),
+  distinguindo significância de estabilidade (momentum_126 significativo mas
+  instável; low-vol negativo significativo; macro não significativo).
 - **Cliente BCB SGS chunked por ano** (evita teto da API) com cache e validação.
 
 ## Descobertas a validar
