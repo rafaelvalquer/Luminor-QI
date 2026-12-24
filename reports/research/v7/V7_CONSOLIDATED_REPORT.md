@@ -40,7 +40,9 @@ composto não sobreposto; guard de amostra.
     - `momentum_20 × low_vol_20` e `low_vol_20 × vol_60` (H5/H60): ~0 / marginal → EXPLORATÓRIA.
     - macro×momentum_20: alinhamento macro causal (T>0) agora funciona; H5 DESCRITADA (t −2,9), H60 EXPLORATÓRIA (t=2,4 instável).
   - macro nível: IC +0,009, t=0,4 (não sig.) → EXPLORATÓRIA.
-  - Resultado: **1 PROMISSORA** (interação low_vol_20×vol_60, H20/H60); restante EXPLORATÓRIA/DESCARTADA. Nenhum fator HOMOLOGADO.
+  - Resultado: **0 PROMISSORA confirmada OOS**; a interação low_vol_20×vol_60 H20 é
+    **sugestiva** in-sample/OOS parcial mas não confirmada (frac+ 0,56); restante
+    EXPLORATÓRIA/DESCARTADA. Nenhum fator HOMOLOGADO.
 - Limitação: interações/ablação ampliadas e ML/GP ainda pendentes; fundamentoais pendentes; cautela de collinearidade (fatores de vol correlacionados).
 
 ### Validação out-of-sample rigorosa (`scripts/v7_fator_walkforward.py` + `core/research/fator_validacao.py`)
@@ -58,8 +60,35 @@ composto não sobreposto; guard de amostra.
   BB exclui 0, frac+≥0,60). A interação H20 é a mais próxima (sugestiva).
 - Correções metodológicas aplicadas: embargo/purge real (labels sobrepostos removidos),
   separação treino/validação/teste, retornos não sobrepostos, HAC/block bootstrap;
-  identificação SGS (11=Selic, 432=CDI) verificada; **eventos corporativos NÃO aplicados**
-  (engine vazio/stub; retornos de preço, sem proventos) → limitação registrada.
+  identificação SGS: 432=Meta Selic (confirmado), **11/12 (Selic/CDI diário) NÃO
+  confiáveis** (retornam ~4-5% vs historico ~14% em 2015/2023) → CDI benchmark
+  BLOQUEADO/não verificado; **eventos corporativos NÃO aplicados** (engine
+  vazio/stub; COTAHIST bruto; retornos de preço, sem proventos) → limitação
+  registrada em DATA_INTEGRITY.md.
+
+## 4b. V7.1 — Integridade de dados e motor de benchmarks (ETAPAS 1-4)
+
+- **SGS (P1)**: correção de identificação. **432 = Meta Selic** (% a.a., confirmado
+  por âncoras: 11.75→14.25 em 2015). **11/12 (Selic/CDI diário) NÃO são confiáveis**
+  neste ambiente (retornam ~4-5% constante vs historico ~14%). CDI benchmark
+  **BLOQUEADO/não verificado** (gate em `scripts/camp_fba_cdi.py`); ver
+  `SGS_AUDIT.md`. Série 7 (Ibovespa) não está na SGS (404) → fonte dedicada.
+- **Eventos corporativos (P0)**: `core/corporate_actions/pipeline.py` separa
+  original/ajustado-capital/retorno-total/volume, com datas PIT distintas e
+  quarentena. Testes determinísticos comprovam preservação de patrimônio em
+  desdobramento 2:1, grupamento 1→5, bonificação e **sem dupla contabilização** de
+  proventos. **Ingestão de eventos reais BLOQUEADA** (engine vazio/stub; COTAHIST
+  bruto, `faccot` identidade) → não inventado; ver `DATA_INTEGRITY.md`.
+- **Benchmark Engine (P2)**: `core/benchmark/` — `metrics` (Sharpe/Sortino/Calmar,
+  alfa/beta Jensen com HAC, TE, IR, capture ratios, ES, Ulcer, recovery, Omega),
+  `cdi` (composição diária, cenarios 90/100/105/110% + verificação de identidade),
+  `ibov` (curva/métricas; fonte dedicada), `buyhold` (patrimônio, proventos,
+  reinvestimento, reconciliação, sem dupla contabilização). Testes (18).
+- **CAMP-FBA (executado)**: comparação em 5 ativos (2021-2026, preço bruto):
+  carteira iguais ~0% (proxy mercado), B&H PETR4 +43.8% (Sharpe 0.35, beta 1.09),
+  estratégia exemplo momentum20/60 com custos **-37.2% (alfa -0.066 anual, beta 0.81)**
+  → negativo preservado. CDI/Ibovespa N/A (bloqueados/inauteis). Ver
+  `BENCHMARK_STRATS.md`.
 
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
@@ -70,17 +99,20 @@ composto não sobreposto; guard de amostra.
   conservador (HAC/BB/não sobreposto/purga). A interação low_vol_20×vol_60 H20 é
   **sugestiva** (t_HAC 1,97, BB exclui 0, 56% positivos) mas não confirma; mom126 não
   sobrevive OOS. Restante EXPLORATÓRIA/DESCARTADA.
-- Limitação crítica registrada: **eventos corporativos não aplicados** (engine vazio/stub;
-  retornos de preço sem proventos) → o painel 2015-2026 pode estar contaminado por
-  desdobramentos/proventos (ex.: SAPR4 2020-03-30). Bloqueia homologação até correção.
+- Limitações críticas registradas: (i) **eventos corporativos não aplicados** (engine
+  vazio/stub; COTAHIST bruto) → painel pode estar contaminado (ex.: SAPR4 2020-03-30);
+  (ii) **SGS 11/12 (Selic/CDI diário) não confiáveis** (~4-5% vs ~14% histórico) →
+  CDI benchmark bloqueado/não verificado; 432=Meta Selic OK; (iii) Ibovespa fora da
+  SGS (404) → fonte dedicada necessária. Bloqueiam homologação até correção legítima.
 - Resultados negativos/bloqueios preservados (`NEGATIVE_RESULTS.md`,
-  `HYPOTHESIS_REGISTRY.md`, `MATHEMATICAL_DISCOVERIES.md`, `DATA_COVERAGE.md`).
+  `HYPOTHESIS_REGISTRY.md`, `MATHEMATICAL_DISCOVERIES.md`, `DATA_COVERAGE.md`,
+  `DATA_INTEGRITY.md`, `SGS_AUDIT.md`).
 
 ## 7. Reprodutibilidade / próximos passos
 - Scripts: `scripts/campanha_v7_campb.py`; testes `test_fundamental_pit.py`,
   `test_macro_regimes.py`; suíte completa.
-- Próximos: (a) validar/obtiver CVM (se permitido) → CAMP-A e fundamentais;
-  (b) inferência formal + interações/ablação **feito** (ampliado); (c) cruzar a
-  PROMISSORA low_vol_20×vol_60 com MotorExecucao (OOS) e testar rolagem/multívia
-  para confirmar antes de qualquer promoção; (d) integrar fatores ao MotorExecucao;
-  (e) macro/portfólio/ML/GP conforme fases.
+- Próximos (V7.1, em ordem): (a) fonte legítima de eventos corporativos (licenciada)
+  e de CDI/Selic diário correto + Ibovespa (B3) → destravar P0/P1 e benchmarks;
+  (b) integrar benchmarks/CAPITAL OCIOSO/alfa ao MotorExecucao e reavaliar campanhas
+  (FBB/FBC) com dados corrigidos; (c) CVM (se permitido) → fundamentais; (d) seguir
+  fases 5-11 com validação rigorosa preservada.

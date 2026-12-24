@@ -184,3 +184,21 @@
 - ETAPA 9: 7 relatórios em reports/research/v62/ (MD/JSON/CSV).
 - Suprorte: 627 passed, 4 falhas PostgreSQL esperadas (servidor desligado).
 
+
+## V7.1 (2026-12-24) — Integridade de dados e benchmarks (ETAPAS 1-4)
+
+- P1 SGS: corrigido mapeamento. 432=Meta Selic (% a.a., confirmado por ancoras);
+  11/12 (Selic/CDI diario) NAO confiaveis (~4-5% vs ~14% historico) -> CDI benchmark
+  BLOQUEADO/nao verificado; 7 Ibovespa fora da SGS (404). Ver SGS_AUDIT.md
+- P0 Eventos corporativos: core/corporate_actions/pipeline.py separa
+  original/ajustado/retorno_total/volume, datas PIT distintas, quarentena; testes
+  deterministicos de preservacao de patrimonio (split 2:1, grupamento 1->5,
+  bonificacao) e sem dupla contabilizacao de proventos. Ingestao real BLOQUEADA
+  (engine stub, COTAHIST bruto) — sem inventar dados. Ver DATA_INTEGRITY.md
+- P2 Benchmark engine: core/benchmark/ (metrics/cdi/ibov/buyhold) implementado e
+  testado (18 testes); gate de verificacao bloqueia CDI com dado incorreto.
+- CAMP-FBA executado (5 ativos 2021-2026, preco bruto): carteira iguais ~0%,
+  B&H PETR4 +43.8% (Sharpe 0.35, beta 1.09), estrategia momentum20/60+custos
+  -37.2% (alfa -0.066 anual, beta 0.81) -> negativo preservado. CDI/Ibovespa N/A.
+  Ver BENCHMARK_STRATS.md / ALPHA_RESEARCH.md
+- Suite: 700 passed, 4 failed (apenas PostgreSQL integracao, servidor offline)
