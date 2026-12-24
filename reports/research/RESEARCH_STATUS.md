@@ -157,3 +157,30 @@
 - **QDL-R**: robustez/sensibilidade/walk-forward; nenhuma estratégia robusta sob custos elevados ou entre períodos.
 - Documentação ETAPA 7-8 atualizada (HYPOTHESIS_REGISTRY com H-26..H-28, NEGATIVE_RESULTS com QDL-F/G/R/H).
 
+## V6.2 — Engenharia científica e integridade (ETAPAS 1-10)
+
+- ETAPA 1: eventos corporativos auditados/detectados/ajustados retroativamente
+  (PETR4 10/4/2, BBAS3 3/2, VALE3 3/2, WEGE3 2/2, LEVE3 3, BBDC4 10/3/2/2,
+  SAPR4 3, PSSA3 3/2); volume financeiro = voltot (não preofv); PN incluído;
+  faccot como fator_cotacao (não lote); quarentena WEGE3 2007; integridade e
+  hashes por ativo. Relatório: reports/research/v62/DATA_INTEGRITY_REPORT.md.
+- ETAPA 2: motor corrigido (sem alavancagem, caixa não negativo, execução em
+  abertura, stop/alvo com motivo/gap, liquidação no fechamento, exposição/
+  turnover); cenários de conhecimento e 3 cenários de custos. Relatório:
+  FINANCIAL_ENGINE_AUDIT.md.
+- ETAPA 3: B&H via MotorExecucao (100% exposição, sem stop/alvo); CDI/Ibovespa
+  indisponíveis (formalizado); comparabilidade por exposição/turnover.
+- ETAPA 4: auditoria estatística vs scipy/statsmodels (p-valores JB/SW/LB
+  conferem; ADF diverge em regime/quebra; Hurst R/S viesado → usar agregado/VR/
+  DFA); Holm/BH implementados e testados vs statsmodels. Relatório:
+  STATISTICAL_AUDIT.md.
+- ETAPA 5: QDL-V6.2 reexecução (10 ativos × 3 períodos, 432 execuções) com
+  dados ajustados e motor corrigido: 0 PROMISSORA, 0 HOMOLOGADA; 282 DESCARTADA,
+  66 INCONCLUSIVA, 55 SEM OPERAÇÕES, 29 EXPLORATÓRIA. Classificação individual
+  e revalidação das campanhas anteriores. Relatórios: EXPERIMENT_REVALIDATION.md,
+  STRATEGY_RESULTS.md.
+- ETAPA 6: testes adversariais de look-ahead (futuro não altera passado) aprovados;
+  validação temporal (expanding/rolling/purged/embargo) implementada/validada.
+- ETAPA 9: 7 relatórios em reports/research/v62/ (MD/JSON/CSV).
+- Suprorte: 627 passed, 4 falhas PostgreSQL esperadas (servidor desligado).
+
