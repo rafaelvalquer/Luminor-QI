@@ -75,49 +75,46 @@ def test_interacoes_macro_alinhado_tem_overlap():
 
 def test_walkforward_estrutura_e_resumo():
     import scripts.v7_fator_walkforward as wf
-    # painel sintético com 20 ativos e ~4 anos de datas
     idx = pd.bdate_range("2018-01-01", periods=1000)
     rng = np.random.default_rng(1)
-    # retornos com um componente que torna low_vol_20 x vol_60 positivo OOS:
-    # constroi precos tal que baixa vol acompanha retornos positivos futuros
-    base = rng.standard_normal((1000, 20))
-    P = pd.DataFrame(100 + np.cumsum(base, axis=0), index=idx,
-                     columns=[f"A{i}" for i in range(20)])
+    P = pd.DataFrame(100 + np.cumsum(rng.standard_normal((1000, 20)), axis=0),
+                     index=idx, columns=[f"A{i}" for i in range(20)])
     reg = wf.walk_forward(P, h=20)
-    # não deve quebrar; pode vir vazio se treino/test insuficiente, mas estrutura ok
     assert isinstance(reg, list)
     resumo = wf._resumo_por_fator(reg)
     assert isinstance(resumo, list)
     if resumo:
         for r in resumo:
-            assert {"fator", "n_anos_teste", "ic_medio_oos_medio",
-                    "frac_anos_ic_positivo", "ic_por_ano"} <= set(r)
-            assert r["n_anos_teste"] >= 1
+            assert {"fator", "horizonte", "n_folds", "ic_medio_sobreposto",
+                    "ic_medio_nao_sobreposto", "nw_t_nao_sobreposto",
+                    "bb_inferior_nao_sobreposto", "bb_superior_nao_sobreposto",
+                    "frac_obs_nao_sobreposto_ic_positivo", "promissora_oos",
+                    "folds"} <= set(r)
+            assert r["n_folds"] >= 1
+            assert isinstance(r["promissora_oos"], bool)
 
 
 def test_walkforward_sintetico_positivo():
     import scripts.v7_fator_walkforward as wf
-    # fator vol20*vol60 positivamente ligado a retorno futuro via precos
     idx = pd.bdate_range("2015-01-01", periods=1500)
     rng = np.random.default_rng(7)
     n = len(idx)
-    # 'estado' que dura ~60d e acompanha baixa vol -> retorno futuro positivo
-    estado = (np.arange(n) % 60) < 30  # True (baixa vol) 30 dias, False (alta) 30
+    estado = (np.arange(n) % 60) < 30
     r = np.where(estado, 0.002, -0.002) + rng.standard_normal(n) * 0.01
-    # um ativo sozinho bastaria, mas o painel exige >=10 na transversal:
     cols = {f"A{i}": 100 + np.cumsum(r + rng.standard_normal(n) * 0.002, axis=0)
             for i in range(15)}
     P = pd.DataFrame(cols, index=idx)
     reg = wf.walk_forward(P, h=60)
     resumo = wf._resumo_por_fator(reg)
     f = [x for x in resumo if x["fator"] == "inter_lowvol20_x_vol60"]
-    if f and f[0]["n_anos_teste"] >= 1:
-        # em sintetico posicional, o ic medio OOS pode ser positivo; nao exige
-        # assercao economica forte, mas estrutura de anos coerente
-        assert f[0]["ic_medio_oos_medio"] == pytest.approx(
-            np.mean(list(f[0]["ic_por_ano"].values())))
+    if f:
+        for x in f:
+            # estrutura de folds coerente por horizonte
+            assert len(x["folds"]) == x["n_folds"]
+            for fd in x["folds"]:
+                assert {"test_start", "test_end", "ic_sobreposto"} <= set(fd)
     else:
-        assert f == []  # sem dados suficientes -> ok em painel curto/sintetico
+        assert f == []
 
 
 def test_classificacao_logica_estabilidade():

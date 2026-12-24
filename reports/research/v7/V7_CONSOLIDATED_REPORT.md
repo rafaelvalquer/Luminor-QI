@@ -43,27 +43,36 @@ composto não sobreposto; guard de amostra.
   - Resultado: **1 PROMISSORA** (interação low_vol_20×vol_60, H20/H60); restante EXPLORATÓRIA/DESCARTADA. Nenhum fator HOMOLOGADO.
 - Limitação: interações/ablação ampliadas e ML/GP ainda pendentes; fundamentoais pendentes; cautela de collinearidade (fatores de vol correlacionados).
 
-### Validação out-of-sample (`scripts/v7_fator_walkforward.py` → `FACTOR_WALKFORWARD.*`)
-- Walk-forward por ano de teste, treino até o ano anterior com **embargo de 1 ano**,
-  IC calculado **somente no teste** (11 anos de teste × H5/H20/H60).
-- `inter_lowvol20_x_vol60`: IC médio OOS positivo e crescente com o horizonte
-  (H5 +0,0116 / H20 +0,0364 / H60 +0,0519), mas apenas **~64% dos anos de teste
-  com IC>0** → sinal positivo em média, **não consistente ano a ano**.
-- `mom126`: OOS médio positivo (H20 +0,0240) mas só 36–55% dos anos positivos →
-  **não robusto OOS** (o momentum_126 in-sample não se confirma fora da amostra).
-- Veredito: a interação permanece PROMISSORA in-sample, com OOS em média positivo
-  mas inconsistentes → **não homologável**; candidata a rolagem/multívia e teste em
-  ativo único/tempos alternativos antes de qualquer promoção.
+### Validação out-of-sample rigorosa (`scripts/v7_fator_walkforward.py` + `core/research/fator_validacao.py`)
+- Walk-forward com **separação treino/validação/teste**, **PURGE** de labels h-dias
+  que invadem o teste, IC só no teste, **Newey-West (HAC)**, **bootstrap por blocos**
+  e IC com **retornos não sobrepostos** (passo=h), agregado sobre 11 folds purgados.
+  Transparência: a janela 2015-2026 já foi usada em in-sample → este é um
+  **held-out final por purga/embargo**, não um período nunca pesquisado.
+- `inter_lowvol20_x_vol60` H20: IC_no +0,0449, **t_HAC 1,97**, BB 95% [0,0089; 0,0899]
+  exclui 0, mas frac+ 0,56 (<0,60) → **sugestivo, não confirmado** (PROMISSORA_OOS=False).
+  H5/H60 não significativos (t_HAC 0,82/1,43; BB inclui 0).
+- `mom126`: t_HAC 0,34–0,80 em todos os horizontes, BB inclui 0, ~50% positivos →
+  **não significativo OOS** (o momentum_126 in-sample não sobrevive à validação rigorosa).
+- Veredito: nenhum fator confirmado OOS com critério conservador (IC_no>0, t_HAC>1,96,
+  BB exclui 0, frac+≥0,60). A interação H20 é a mais próxima (sugestiva).
+- Correções metodológicas aplicadas: embargo/purge real (labels sobrepostos removidos),
+  separação treino/validação/teste, retornos não sobrepostos, HAC/block bootstrap;
+  identificação SGS (11=Selic, 432=CDI) verificada; **eventos corporativos NÃO aplicados**
+  (engine vazio/stub; retornos de preço, sem proventos) → limitação registrada.
 
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
   pendentes de dados/fatores e infraestrutura. Execução progressiva após validação.
 
 ## 6. Classificação / homologação
-- Nenhuma estratégia HOMOLOGADO em V7. **1 fator PROMISSORA in-sample** (interação
-  low_vol_20×vol_60, H20/H60); OOS (walk-forward, embargo) tem IC médio positivo
-  mas só ~64% de anos positivos → ainda **não homologável**, exige rolagem/multívia
-  e teste em ativo único. Restante EXPLORATÓRIA/DESCARTADA.
+- Nenhuma estratégia HOMOLOGADO em V7. **Nenhum fator confirmado OOS** com critério
+  conservador (HAC/BB/não sobreposto/purga). A interação low_vol_20×vol_60 H20 é
+  **sugestiva** (t_HAC 1,97, BB exclui 0, 56% positivos) mas não confirma; mom126 não
+  sobrevive OOS. Restante EXPLORATÓRIA/DESCARTADA.
+- Limitação crítica registrada: **eventos corporativos não aplicados** (engine vazio/stub;
+  retornos de preço sem proventos) → o painel 2015-2026 pode estar contaminado por
+  desdobramentos/proventos (ex.: SAPR4 2020-03-30). Bloqueia homologação até correção.
 - Resultados negativos/bloqueios preservados (`NEGATIVE_RESULTS.md`,
   `HYPOTHESIS_REGISTRY.md`, `MATHEMATICAL_DISCOVERIES.md`, `DATA_COVERAGE.md`).
 
