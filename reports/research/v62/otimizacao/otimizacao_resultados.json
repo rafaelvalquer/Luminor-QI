@@ -1,0 +1,132 @@
+{
+  "campanha": "OTIMIZACAO_V62",
+  "motor_versao": "5.1.0",
+  "gerado_em": "2026-12-24T09:30:36.232887",
+  "treino": [
+    2010,
+    2018
+  ],
+  "oos": [
+    2019,
+    2026
+  ],
+  "trials": 25,
+  "registros": [
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "optuna",
+      "trials": 25,
+      "params_treino": {
+        "window": 20,
+        "vr_k": 1,
+        "vr_limiar": 0.8311891079080594,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.058245828039608386
+      },
+      "score_treino": 0.0,
+      "params_controle": {
+        "window": 60,
+        "vr_k": 1,
+        "vr_limiar": 0.9,
+        "z_entrada": 2.5,
+        "autocorr_limiar": 0.2
+      },
+      "score_controle": 0.000361,
+      "oos_default_ret": -0.056713,
+      "oos_best_ret": 0.0,
+      "oos_ctrl_ret": 0.0,
+      "oos_best_sharpe": 0.0,
+      "oos_best_n_trades": 0,
+      "oos_best_caro_ret": 0.0,
+      "oos_best_caro_sobrevive": false,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "ITUB4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "optuna",
+      "trials": 25,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 30,
+        "alvo_vol": 0.032867015891287314,
+        "min_sharpe": 0.18914029116193315
+      },
+      "score_treino": -0.01277,
+      "params_controle": {
+        "horizonte": 60,
+        "vol_janela": 20,
+        "alvo_vol": 0.01,
+        "min_sharpe": 0.2
+      },
+      "score_controle": -0.013584,
+      "oos_default_ret": -0.106634,
+      "oos_best_ret": -0.052863,
+      "oos_ctrl_ret": -0.073306,
+      "oos_best_sharpe": -0.3186,
+      "oos_best_n_trades": 64,
+      "oos_best_caro_ret": -0.122631,
+      "oos_best_caro_sobrevive": false,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_03_reversao_adaptativa",
+      "arm": "optuna",
+      "trials": 25,
+      "params_treino": {
+        "window": 20,
+        "vr_k": 1,
+        "vr_limiar": 0.8311891079080594,
+        "z_entrada": 2.0,
+        "autocorr_limiar": 0.058245828039608386
+      },
+      "score_treino": 0.0,
+      "params_controle": {
+        "window": 20,
+        "vr_k": 1,
+        "vr_limiar": 0.8,
+        "z_entrada": 2.5,
+        "autocorr_limiar": 0.1
+      },
+      "score_controle": 0.0,
+      "oos_default_ret": -0.011379,
+      "oos_best_ret": 0.0,
+      "oos_ctrl_ret": 0.0,
+      "oos_best_sharpe": 0.0,
+      "oos_best_n_trades": 0,
+      "oos_best_caro_ret": 0.0,
+      "oos_best_caro_sobrevive": false,
+      "motor_versao": "5.1.0"
+    },
+    {
+      "ativo": "PETR4",
+      "estrategia": "v6_exp_02_momentum_risco",
+      "arm": "optuna",
+      "trials": 25,
+      "params_treino": {
+        "horizonte": 30,
+        "vol_janela": 20,
+        "alvo_vol": 0.025787952261860887,
+        "min_sharpe": 0.19185634432963644
+      },
+      "score_treino": -0.006797,
+      "params_controle": {
+        "horizonte": 60,
+        "vol_janela": 20,
+        "alvo_vol": 0.01,
+        "min_sharpe": 0.2
+      },
+      "score_controle": -0.005513,
+      "oos_default_ret": -0.132824,
+      "oos_best_ret": -0.046368,
+      "oos_ctrl_ret": -0.088841,
+      "oos_best_sharpe": -0.1901,
+      "oos_best_n_trades": 69,
+      "oos_best_caro_ret": -0.12195,
+      "oos_best_caro_sobrevive": false,
+      "motor_versao": "5.1.0"
+    }
+  ]
+}

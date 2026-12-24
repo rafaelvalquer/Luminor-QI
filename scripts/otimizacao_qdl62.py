@@ -192,6 +192,18 @@ def main() -> int:
                    "trials": args.trials, "registros": registros},
                   f, ensure_ascii=False, indent=2, default=str)
     md_path = os.path.join(args.out, "otimizacao_relatorio.md")
+    csv_path = os.path.join(args.out, "otimizacao_resultados.csv")
+    campos = ["ativo","estrategia","arm","trials","params_treino","score_treino","params_controle",
+              "score_controle","oos_default_ret","oos_best_ret","oos_ctrl_ret","oos_best_sharpe",
+              "oos_best_n_trades","oos_best_caro_ret","oos_best_caro_sobrevive","motor_versao"]
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=campos, extrasaction="ignore")
+        w.writeheader()
+        for r in registros:
+            row = {k: r.get(k, "") for k in campos}
+            row["params_treino"] = json.dumps(r.get("params_treino", {}), ensure_ascii=False)
+            row["params_controle"] = json.dumps(r.get("params_controle", {}), ensure_ascii=False)
+            w.writerow(row)
     linhas = ["# Otimização após validação (V6.2 ETAPA 7 item 18)", "",
               f"Motor: {MOTOR_VERSAO}  ", f"Treino: {TREINO}  OOS: {OOS}  ",
               f"Tentativas por arm: {args.trials} (Optuna TPE vs aleatório, orçamentos iguais)", "",
