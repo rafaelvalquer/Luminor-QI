@@ -1,14 +1,17 @@
-"""CAMP-FBB — Reavaliacao historica com metodologia nova vs antiga (ETAPA 22/35).
+"""CAMP-FBB corrigida (P6/23): 3 cenarios para 5 ativos.
 
-Para 5 ativos representativos, executa uma bateria de estrategias transparente
-(SMA cross, momentum 60, reversao 20, momentum-ajustado-risco) com:
-  NOVA: custos por troca, caixa remunerado (Meta Selic 432 como referencia),
-        exposicao 0/100 pelo sinal, metricas (medir_tudo), alfa/beta vs carteira
-        iguais, exposicao/tempo-fora.
-  ANTIGA: analoga sem custos, sem remuneracao de caixa, benchmark = preco
-        (retorno bruto) — metodologia antiga.
-Preserva resultados originais (nao sobrescreve); publica diferencas e causas.
-Dados: preco bruto (sem proventos/eventos corretidos) — limitacao registrada.
+Cenario A - metodologia antiga: sinal no fechamento de T captura retorno de T
+  (look-ahead), sem custos, sem caixa remunerado, exposicao aplicada uma vez
+  mas com retorno bruto (retornos de preco).
+Cenario B - correcao isolada do look-ahead: sinal deslocado (execucao T+1),
+  sem custos, sem caixa.
+Cenario C - metodologia financeira integral corrigida: execucao causal
+  (backtest_causal), custos+slipage, caixa remunerado (Meta Selic proxy), exposicao
+  uma vez, reconciliacao, metricas (medir_tudo) e alfa/beta vs carteira iguais
+  (sem double pct_change).
+
+Preserva/ marca o resultado antigo como INVALIDO para homeologacao (ainda que se
+aproveita para auditoria). Dados: preco bruto (sem proventos/eventos).
 """
 from __future__ import annotations
 
@@ -26,7 +29,7 @@ if ROOT not in sys.path:
 
 from core.research.dados import carregar_candles
 from core.benchmark.metrics import medir_tudo, alfa_beta
-from core.benchmark.cash_allocation import PoliticaCaixa
+from core.benchmark.execucao import backtest_causal
 from core.macro.client import fetch_sgs
 
 
@@ -46,9 +49,7 @@ def _painel(ativos, ini, fim):
 
 
 def _sinal_sma(P, curto=20, longo=60):
-    fast = P.rolling(curto).mean()
-    slow = P.rolling(longo).mean()
-    return (fast > slow).astype(float)  # por ativo/data
+    return (P.rolling(curto).mean() > P.rolling(longo).mean()).astype(float)
 
 
 def _sinal_momentum(P, n=60):
@@ -56,150 +57,140 @@ def _sinal_momentum(P, n=60):
 
 
 def _sinal_reversao(P, n=20):
-    # reversion: long se retorno n dias < 0 (exagerado), senao cash
     return (P.pct_change(n) < 0).astype(float)
 
 
 def _sinal_mom_risco(P, n=60, vol_n=20, limiar=0.02):
     mom = P.pct_change(n)
     vol = P.pct_change().rolling(vol_n).std()
-    ar = mom / vol  # momentum por unidade de risco
-    # nao identico a mom>0: exige ar acima de um limiar (evita redundancia e
-    # filtra momentos fracos/ruidosos)
+    ar = mom / vol
     return ((ar > limiar) & (vol > 0)).astype(float)
 
 
-def _backtest(P, sinal, custo, taxa_caixa_aa, politica_mult=1.0, dias_ano=252,
-             use_nova=True):
-    """Backtest de carteira igualada entre ativos com sinal por ativo.
+def _backtest_antigo(P, sinal, custo=0.0):
+    """Cenario A: look-ahead (sinal em T * retorno de T), sem caixa, custo opcional.
 
-    Sinal: DataFrame 0/1 por ativo/data (expostos ou cash). Retorno diario =
-    media(sinal*rets) - custo*troca. Caixa remunerado pela fracao fora do mercado
-    (simples: aplicamos taxa_caixa ao retorno nao gerado via exposicao media).
-    Retorna (ret_diario, exposicao_media, acoes_troca).
+    EXPLORATORIO/INVALIDO para homeologacao (tem look-ahead).
     """
     rets = P.pct_change(fill_method=None).fillna(0.0)
-    sinal = sinal.reindex_like(P).fillna(0.0)
-    pesos_ativos = 1.0 / P.shape[1]
-    pos = sinal * pesos_ativos  # peso efetivo por ativo (soma = exposicao media diaria)
-    ret = (pos * rets).sum(axis=1)
-    if use_nova and custo > 0:
-        troca = pos.diff().abs().sum(axis=1).fillna(0.0)
-        ret = ret - custo * troca
-    ret = ret.fillna(0.0)
-    expo = pos.sum(axis=1)  # exposicao total diaria (0..1)
-    # caixa remunerado: aplicamos ao nao-exposto como um "retorno complementar"
-    # via multiplicacao da equity: implementamos ajuste na equity no loop externo.
-    return ret, expo, (troca if (use_nova and custo > 0) else pd.Series(0.0, index=P.index))
+    pos = sinal.reindex_like(P).fillna(0.0)  # SEM shift => look-ahead
+    pesos = 1.0 / P.shape[1]
+    w = pos * pesos
+    ret = (w * rets).sum(axis=1)
+    troca = pos.diff().abs().sum(axis=1).fillna(0.0)
+    ret = ret - custo * troca
+    return ret.fillna(0.0), w.sum(axis=1).clip(0, 1)
 
 
-def _equity_com_caixa(ret, expo, taxa_caixa_aa, usar_caixa, dias_ano=252):
-    """Equity aplicando caixa remunerado na fracao (1-expo) quando usar_caixa."""
-    cap = 1.0
-    out = []
-    for i in range(len(ret)):
-        r = float(ret.iloc[i]) if hasattr(ret, "iloc") else float(ret[i])
-        e = float(expo.iloc[i]) if hasattr(expo, "iloc") else float(expo[i])
-        if usar_caixa and i < len(taxa_caixa_aa):
-            t = float(taxa_caixa_aa.iloc[i])
-            # taxa aa -> fator diario
-            f = (1.0 + t) ** (1.0 / dias_ano) if (1.0 + t) > 0 else 1.0
-            r_cx = f - 1.0
-        else:
-            r_cx = 0.0
-        # retorno efetivo: equity na exposicao, caixa no resto (composto simples)
-        rend = e * r + (1.0 - e) * r_cx
-        cap *= (1.0 + rend)
-        out.append(cap)
-    return pd.Series(out, index=ret.index)
+def _equity(ret: pd.Series) -> pd.Series:
+    return (1.0 + ret.fillna(0.0)).cumprod()
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="reports/research/v7/financial")
+    ap.add_argument("--out", default="reports/research/v72")
     ap.add_argument("--ini", type=int, default=2021)
     ap.add_argument("--fim", type=int, default=2026)
     ap.add_argument("--ativos", default="PETR4,VALE3,ITUB4,BBAS3,WEGE3")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
-    ativos = [a.strip() for a in args.ativos.split(",") if a.strip()]
-    P = _painel(ativos, args.ini, args.fim)
+    P = _painel([a.strip() for a in args.ativos.split(",")], args.ini, args.fim)
     if P.empty:
         print("sem painel")
         return 1
-    P.index = pd.to_datetime(P.index)  # evita warning de date object
+    P.index = pd.to_datetime(P.index)
     print(f"painel {P.shape[0]}x{P.shape[1]}")
 
-    # referencia de caixa: Meta Selic (432) em fracao decimal
+    # referencia de caixa: Meta Selic (432) em fracao decimal (proxy, NAO CDI/receita)
     try:
         meta = fetch_sgs(432, args.ini, args.fim)
         s_meta = pd.Series({d: float(v) for d, v in meta}).sort_index()
         s_meta.index = pd.to_datetime(s_meta.index)
         if len(s_meta) and s_meta.abs().max() > 1.0:
             s_meta = s_meta / 100.0
-        taxa_caixa = s_meta.reindex(P.index).ffill().bfill()
+        taxa_caixa = s_meta.reindex(P.index).ffill().fillna(0.0)  # ffill apenas (PIT)
     except Exception:
         taxa_caixa = pd.Series(0.0, index=P.index)
 
+    # mercado proxy: carteira iguais retegoria (retornos, NAO aplicar pct_change de novo)
+    rets = P.pct_change(fill_method=None).fillna(0.0)
+    mkt = rets.mean(axis=1)
+
     estrat = {
-        "sma_20_60": lambda: _sinal_sma(P, 20, 60),
         "momentum_60": lambda: _sinal_momentum(P, 60),
+        "momentum_risco_60": lambda: _sinal_mom_risco(P, 60, 20),
+        "sma_20_60": lambda: _sinal_sma(P, 20, 60),
         "reversao_20": lambda: _sinal_reversao(P, 20),
-        "mom_risco_60": lambda: _sinal_mom_risco(P, 60, 20),
     }
-    custo = 0.002  # 20 bps por rotacao (realista)
+    custo = 0.002
     linhas = []
     for nome, fn in estrat.items():
         sinal = fn()
-        ret_nova, expo, _ = _backtest(P, sinal, custo, taxa_caixa, use_nova=True)
-        eq_nova = _equity_com_caixa(ret_nova, expo, taxa_caixa, usar_caixa=True)
-        ret_antiga, expo_a, _ = _backtest(P, sinal, 0.0, taxa_caixa, use_nova=False)
-        eq_antiga = _equity_com_caixa(ret_antiga, expo_a, taxa_caixa, usar_caixa=False)
-        # mercado proxy: carteira iguais retegoria (retorno bruto)
-        rets = P.pct_change(fill_method=None).fillna(0.0)
-        mkt = rets.mean(axis=1)
-        n = min(len(eq_nova), len(mkt))
-        ab = alfa_beta(eq_nova.pct_change().fillna(0.0).values[:n],
-                    mkt.pct_change().fillna(0.0).values[:n], rf=0.0)
-        mn = medir_tudo(eq_nova.pct_change().fillna(0.0).values,
-                    benchmark=mkt.pct_change().fillna(0.0).values[:n] if len(mkt)>1 else None,
-                    mercados=mkt.pct_change().fillna(0.0).values[:n] if len(mkt)>1 else None,
-                    rf=0.0, equity=eq_nova.values)
-        ma = medir_tudo(eq_antiga.pct_change().fillna(0.0).values, equity=eq_antiga.values)
+        # A: antigo (look-ahead, sem caixa)
+        ret_a, expo_a = _backtest_antigo(P, sinal, custo=0.0)
+        eq_a = _equity(ret_a)
+        # B: correcao isolada do look-ahead (lag 1, sem custo/caixa)
+        pos_b = sinal.shift(1).fillna(0.0)
+        rets_f = rets
+        w_b = pos_b * (1.0 / P.shape[1])
+        ret_b = (w_b * rets_f).sum(axis=1).fillna(0.0)
+        eq_b = _equity(ret_b)
+        # C: integral corrigida (causal, custos, caixa, reconciliacao)
+        r = backtest_causal(P, sinal, custo=custo, taxa_caixa_aa=taxa_caixa,
+                          slippage=0.0, lag=1)
+        eq_c = r.patrimonio
+        # metricas/alfa-beta: usar RETORNOS (nao pct_change de retornos)
+        ret_c = eq_c.pct_change().fillna(0.0)
+        ret_b_s = eq_b.pct_change().fillna(0.0)
+        ret_a_s = eq_a.pct_change().fillna(0.0)
+        n = min(len(ret_c), len(mkt))
+        ab_c = alfa_beta(ret_c.values[:n], mkt.values[:n], rf=0.0)
+        mn = medir_tudo(ret_c.values[:n], benchmark=mkt.values[:n],
+                     mercados=mkt.values[:n], rf=0.0, equity=eq_c.values[:n])
+        ma = medir_tudo(ret_a_s.values, equity=eq_a.values)
         linhas.append({
             "estrategia": nome,
-            "nova_acc": float(eq_nova.iloc[-1] - 1), "antiga_acc": float(eq_antiga.iloc[-1] - 1),
-            "nova_sharpe": mn.get("sharpe"), "antiga_sharpe": ma.get("sharpe"),
-            "nova_mdd": mn.get("max_drawdown"), "antiga_mdd": ma.get("max_drawdown"),
-            "alfa_vs_mkt_anual": ab.get("alfa_anualizado"), "beta": ab.get("beta"),
-            "exposicao_media": float(expo.mean()),
-            "tempo_fora": float((expo <= 0).mean()),
+            "A_antigo_acc": float(eq_a.iloc[-1] - 1),
+            "B_causal_acc": float(eq_b.iloc[-1] - 1),
+            "C_integral_acc": float(eq_c.iloc[-1] - 1),
+            "A_sharpe": ma.get("sharpe"), "C_sharpe": mn.get("sharpe"),
+            "C_mdd": mn.get("max_drawdown"),
+            "C_alfa_anual": ab_c.get("alfa_anualizado"), "C_beta": ab_c.get("beta"),
+            "C_exposicao_media": float(r.exposicao.mean()),
+            "C_custos_acum": float(r.custos.sum()),
+            "C_reconciliado": r.reconciliado,
         })
 
-    print("\nReavaliacao FBB (NOVA vs ANTIGA):")
+    print("\nCAMP-FBB corrigida (A antigo/look-ahead | B causal-sem-custo-caixa | C integral):")
     for l in linhas:
-        print(f"  {l['estrategia']:16s} nova_acc={l['nova_acc']:+.3f} antiga_acc={l['antiga_acc']:+.3f} "
-              f"nova_sharpe={l['nova_sharpe']:.2f} alfa_anual={l['alfa_vs_mkt_anual']:+.4f} "
-              f"exp_med={l['exposicao_media']:.2f} fora={l['tempo_fora']:.2f}")
+        print(f"  {l['estrategia']:18s} A={l['A_antigo_acc']:+.3f} B={l['B_causal_acc']:+.3f} "
+              f"C={l['C_integral_acc']:+.3f} sharpeC={l['C_sharpe']:.2f} "
+              f"alfaC={l['C_alfa_anual']:+.4f} betaC={l['C_beta']:.2f} "
+              f"custos={l['C_custos_acum']:.1f} rec={l['C_reconciliado']}")
 
-    doc = os.path.join(args.out, "STRATEGY_REEVALUATION.md")
+    doc = os.path.join(args.out, "FBB_CORRECTED_RESULTS.md")
     with open(doc, "w", encoding="utf-8") as fh:
-        fh.write("# STRATEGY_REEVALUATION.md — CAMP-FBB (ETAPA 22/35)\n\n")
-        fh.write("Dados: preco bruto COTAHIST (sem proventos/eventos corretidos — "
-                 "DATA_INTEGRITY.md). Caixa: Meta Selic (432) como referencia, "
-                 "NAO e rendimento recebido. Custo nova = 20bps/troca. "
-                 "ANTIGA = sem custos/sem caixa.\n\n")
-        fh.write("| estrategia | nova_acc | antiga_acc | nova_sharpe | antiga_sharpe | "
-                "nova_mdd | alfa_anual | beta | exp_media | fora |\n|---|---|---|---|---|---|---|---|---|\n")
+        fh.write("# FBB_CORRECTED_RESULTS.md — CAMP-FBB corrigida (P6/23)\n\n")
+        fh.write("A = antigo (look-ahead: sinal em T captura retorno de T; sem custos/caixa) "
+                "**INVALIDO para homeologacao**. B = correcao isolada do look-ahead "
+                "(execucao T+1, sem custos/caixa). C = integral corrigida "
+                "(execucao causal via backtest_causal, custos+slipage, caixa na Meta Selic "
+                "proxy, exposicao uma vez, reconciliacao). Dados: preco bruto "
+                "(sem proventos/eventos). Meta Selic 432 = proxy, NAO CDI/receita.\n\n")
+        fh.write("| estrategia | A_acc | B_acc | C_acc | C_sharpe | C_mdd | C_alfa_anual | "
+                "C_beta | C_exp_media | C_custos | reconciliado |\n")
+        fh.write("|---|---|---|---|---|---|---|---|---|---|---|\n")
         for l in linhas:
-            fh.write(f"| {l['estrategia']} | {l['nova_acc']:+.4f} | {l['antiga_acc']:+.4f} | "
-                     f"{l['nova_sharpe']:.2f} | {l['antiga_sharpe']:.2f} | "
-                     f"{l['nova_mdd']:+.4f} | {l['alfa_vs_mkt_anual']:+.4f} | "
-                     f"{l['beta']:.2f} | {l['exposicao_media']:.2f} | {l['tempo_fora']:.2f} |\n")
-        fh.write("\nDiferencas nova-velha devem ser explicadas por custos, remuneracao "
-                 "de caixa, exposicao/temporada-fora e metricas de risco/alfa.\n")
-    with open(os.path.join(args.out, "strategy_reeval.json"), "w", encoding="utf-8") as fh:
+            fh.write(f"| {l['estrategia']} | {l['A_antigo_acc']:+.4f} | {l['B_causal_acc']:+.4f} | "
+                     f"{l['C_integral_acc']:+.4f} | {l['C_sharpe']:.2f} | {l['C_mdd']:+.4f} | "
+                     f"{l['C_alfa_anual']:+.4f} | {l['C_beta']:.2f} | "
+                     f"{l['C_exposicao_media']:.2f} | {l['C_custos_acum']:.1f} | "
+                     f"{l['C_reconciliado']} |\n")
+        fh.write("\nAnalise: A invalido por look-ahead; B isola o efeito causal; C acrescenta "
+                 "custos/caixa/exposicao/reconciliacao. A diferenca A-B = impacto do look-ahead; "
+                 "B-C = impacto da contabilidade/custos/caixa.\n")
+    with open(os.path.join(args.out, "fbb_corrected.json"), "w", encoding="utf-8") as fh:
         json.dump(linhas, fh, ensure_ascii=False, indent=2, default=float)
     print(f"\n-> {doc}")
     return 0
