@@ -23,9 +23,14 @@ composto não sobreposto; guard de amostra.
 ## 4. Fases 3/4 — Fatores e Factor Discovery (CAMP-B)
 - Fatores de PREÇO (momentum/low-vol) e MACRO (Selic nível/vol, P(recessão)) com
   dados reais (COTAHIST + BCB). Fundamentais: pendentes (CVM).
-- Resultado em `reports/research/v7/FACTOR_RANKING.{md,csv,json}` (a atualizar).
-- Inferência formal (n/célula, correção Holm aplicada com n) e interações/ablação:
-  pendentes nesta versão.
+- RESULTADO CAMP-B (`reports/research/v7/FACTOR_RANKING.md`): 241 IC records.
+  Price factors: `momentum_20` IC −0,031 (n=60), `momentum_126` −0,043 (n=60),
+  `low_vol_20` −0,015 (n=60), `vol_60` −0,039 (n=60) → todas DESCARTADA
+  (IC negativo). Macro `macro_selic_nivel`: IC +0,012 (n=1, temporal) →
+  EXPLORATÓRIA (negligenciável). Nenhum fator PROMISSORA.
+- Limitação: n por célula/inferência formal e interações/ablação pendentes.
+  Fundamentais: PENDENTE_BLOQUEIO (CVM 404); motor/schema/PIT/indicadores
+  implementados e testados.
 
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
