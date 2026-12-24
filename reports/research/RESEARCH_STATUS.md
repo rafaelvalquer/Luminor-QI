@@ -202,3 +202,5 @@
   -37.2% (alfa -0.066 anual, beta 0.81) -> negativo preservado. CDI/Ibovespa N/A.
   Ver BENCHMARK_STRATS.md / ALPHA_RESEARCH.md
 - Suite: 700 passed, 4 failed (apenas PostgreSQL integracao, servidor offline)
+
+- V7.1 P3/FBB: cash_allocation.py (remuneracao caixa 90-110% meta/CDI, exposicao 0-100%, vantagem/exposicao); CAMP-FBA 0% acao+caixa meta100 ~+91% vs 0% sem remunercao, 100% acoes ~0%; CAMP-FBB NOVA vs ANTIGA: momentum60 +296% (alfa +23.7%/an), SMA20/60 -8.1%->+22.1% (efeito caixa), reversao20 -75% (negativo). Suite 704 pass, 4 PG esperadas. Ver CASH_ALLOCATION_RESULTS.md / STRATEGY_REEVALUATION.md / FINANCIAL_CONSOLIDATED_REPORT.md

@@ -89,6 +89,18 @@ composto não sobreposto; guard de amostra.
   estratégia exemplo momentum20/60 com custos **-37.2% (alfa -0.066 anual, beta 0.81)**
   → negativo preservado. CDI/Ibovespa N/A (bloqueados/inauteis). Ver
   `BENCHMARK_STRATS.md`.
+- **P3 Capital ocioso / alocação (executado)**: `core/benchmark/cash_allocation.py`
+  remunera só o caixa (nunca em dobro; testado) com políticas CDI/meta 90-110% e
+  exposição 0-100%; função de decisão (vantagem = retorno_líq − CDI − risco). 
+  CAMP-FBA: 0% em ações com caixa na Meta Selic **+91%** (vs 0% sem remuneracao);
+  100% ações ~0%. Efeito: estratégias seletivas não são mais penalizadas por
+  capital parado. (Meta Selic usada como proxy — não é CDI/rendimento recebido.)
+- **CAMP-FBB (executado)**: reavaliação NOVA vs ANTIGA (5 ativos, 2021-2026, preço
+  bruto): momentum-60 **+296%** (Sharpe 2.56, alfa +23.7%/ano vs iguais) — forte,
+  mas janela de alta + Selic alta, sem OOS/proventos; SMA-20/60 **−8.1% → +22.1%**
+  (ganho majoritariamente por remunerar caixa no time-out); reversão-20 **−75%**
+  (negativo preservado). mom_risco ajustado ao risco (não redundante). Diferenças
+  explicadas por custos/caixa/exposição/métricas. Ver `STRATEGY_REEVALUATION.md`.
 
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
