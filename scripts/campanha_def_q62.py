@@ -249,19 +249,19 @@ def main() -> int:
         _cache[ativo] = adj
 
     for ativo in ATIVOS_D:
-        for pname, (a, b) in PERIODOS:
+        for pname, a, b in PERIODOS:
             r = qdl_d(ativo, a, b, _cfg())
             if r:
                 registros.append(r)
     for ativo in ATIVOS_EFG:
-        for pname, (a, b) in PERIODOS:
+        for pname, a, b in PERIODOS:
             r = qdl_e(ativo, a, b, _cfg())
             if r:
                 registros.append(r)
             r = qdl_f(ativo, a, b, _cfg())
             if r:
                 registros.append(r)
-    for pname, (a, b) in PERIODOS:
+    for pname, a, b in PERIODOS:
         r = qdl_g(ATIVOS_EFG, a, b, _cfg())
         if r:
             registros.append(r)
