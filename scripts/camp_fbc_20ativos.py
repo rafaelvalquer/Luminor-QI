@@ -108,10 +108,11 @@ def main() -> int:
     print(f"painel {P.shape[0]} datas x {P.shape[1]} ativos: {list(P.columns)}")
     P.index = pd.to_datetime(P.index)
 
-    # CDI (serie SGS 12) como referencia de caixa (taxa diaria anualizada)
+    # CDI (serie SGS 12, % ao dia) -> taxa anualizada decimal
     try:
         cdi = fetch_sgs(12, args.ini, args.fim)
-        s_cdi = pd.Series({d: float(v) for d, v in cdi}).sort_index()
+        # SGS 12 = CDI diario em % ao dia. Converter para taxa anualizada decimal.
+        s_cdi = pd.Series({d: float((1.0 + v/100.0)**252 - 1.0) for d, v in cdi}).sort_index()
         s_cdi.index = pd.to_datetime(s_cdi.index)
         s_meta = s_cdi  # compat: variavel usada abaixo
     except Exception:

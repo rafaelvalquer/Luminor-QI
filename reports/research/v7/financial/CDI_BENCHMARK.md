@@ -1,6 +1,16 @@
 # CDI_BENCHMARK.md — Benchmark CDI (CAMP-FBA)
 
-**BLOQUEADO / NAO VERIFICADO.** A serie diaria (SGS 12/11) retorna
-valores incompativeis com o historico (2015=4.97%, 2023=4.92%; esperado ~14%/~13.7%).
-Nao ha curva CDI valida nesta obtencao. Requer fonte correta
-(ver reports/research/v7/financial/SGS_AUDIT.md).
+Fonte: SGS 12 (CDI diario, % a.a.), 2015-2026. Composicao diaria com
+`dias_ano=252`. Cenarios comparativos (nao ofertas).
+
+| cenario | patrimonio_final | retorno_acumulado |
+|---|---|---|
+| cdi_bruto_100 | 3.1454 | +214.5389% |
+| cdi_liquidado_100 | 2.6487 | +164.8727% |
+| cdi_90 | 2.8205 | +182.0478% |
+| cdi_100 | 3.1454 | +214.5389% |
+| cdi_105 | 3.3202 | +232.0205% |
+| cdi_110 | 3.5038 | +250.3753% |
+
+Limitações: SGS sem vintages (PIT estrito nao garantido); taxa % a.a.
+convertida por `(1+t)^(1/dias_ano)` por dia de pregao.

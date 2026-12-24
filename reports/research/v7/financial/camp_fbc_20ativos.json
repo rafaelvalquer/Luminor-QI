@@ -23,20 +23,20 @@
     "estrategia": "momentum_60",
     "regime_crit": "selic_regime",
     "regime": "selic_alta",
-    "n": 1308,
-    "acc": 0.07389222091743419,
-    "alfa_anual": -0.010874981866250064,
-    "beta": 0.539651833019054,
+    "n": 1323,
+    "acc": 0.10826724806526311,
+    "alfa_anual": -0.009745179851194113,
+    "beta": 0.5396314379346095,
     "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "momentum_60",
     "regime_crit": "selic_regime",
     "regime": "selic_baixa",
-    "n": 922,
-    "acc": 0.07634275144794311,
-    "alfa_anual": -0.0005822987701557642,
-    "beta": 0.3128339513609581,
+    "n": 907,
+    "acc": 0.042957923586266045,
+    "alfa_anual": -0.005076794727258192,
+    "beta": 0.31194285382469766,
     "metodologia": "causal_lag1_sem_custos"
   },
   {
@@ -73,20 +73,20 @@
     "estrategia": "sma_20_60",
     "regime_crit": "selic_regime",
     "regime": "selic_alta",
-    "n": 1308,
-    "acc": -0.023378613033896656,
-    "alfa_anual": -0.028628061396035843,
-    "beta": 0.5294842789384713,
+    "n": 1323,
+    "acc": 0.00788885571475273,
+    "alfa_anual": -0.027190728297351186,
+    "beta": 0.529166079658909,
     "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "sma_20_60",
     "regime_crit": "selic_regime",
     "regime": "selic_baixa",
-    "n": 922,
-    "acc": 0.13514658256695977,
-    "alfa_anual": 0.012248759392522093,
-    "beta": 0.3340203764398854,
+    "n": 907,
+    "acc": 0.09993123109810065,
+    "alfa_anual": 0.008241628904699682,
+    "beta": 0.33345228865760385,
     "metodologia": "causal_lag1_sem_custos"
   },
   {
@@ -104,11 +104,11 @@
     "regime_crit": "global_integral",
     "regime": "todos",
     "n": 2230,
-    "acc": -0.9839288619564467,
-    "alfa_anual": -0.48704707719885093,
-    "beta": 0.39646574105069143,
+    "acc": -0.9839934001249231,
+    "alfa_anual": -0.48750041832220126,
+    "beta": 0.3964645751858057,
     "metodologia": "integral_causal_custos_caixa_reconciliado",
     "reconciliado": true,
-    "custos_acum": 1.0917683999144383
+    "custos_acum": 1.0906163178715071
   }
 ]

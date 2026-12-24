@@ -1,6 +1,31 @@
 {
-  "verificado": false,
-  "media_2015": 0.049745148,
-  "media_2023": 0.0492356546184739,
-  "motivo": "serie incorreta/placeholder"
+  "n_obs": 3004,
+  "primeiro": "2015-01-02",
+  "ultimo": "2026-12-23",
+  "cenarios": {
+    "cdi_bruto_100": {
+      "patrimonio_final": 3.145389418549926,
+      "retorno_acumulado": 2.145389418549926
+    },
+    "cdi_liquidado_100": {
+      "patrimonio_final": 2.6487274601551296,
+      "retorno_acumulado": 1.6487274601551296
+    },
+    "cdi_90": {
+      "patrimonio_final": 2.8204776143585963,
+      "retorno_acumulado": 1.8204776143585963
+    },
+    "cdi_100": {
+      "patrimonio_final": 3.145389418549926,
+      "retorno_acumulado": 2.145389418549926
+    },
+    "cdi_105": {
+      "patrimonio_final": 3.3202048063296443,
+      "retorno_acumulado": 2.3202048063296443
+    },
+    "cdi_110": {
+      "patrimonio_final": 3.5037533900192694,
+      "retorno_acumulado": 2.5037533900192694
+    }
+  }
 }

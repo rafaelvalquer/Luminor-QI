@@ -102,10 +102,12 @@ def main() -> int:
     P.index = pd.to_datetime(P.index)
     print(f"painel {P.shape[0]}x{P.shape[1]}")
 
-    # referencia de caixa: CDI (serie SGS 12) em fracao decimal
+    # referencia de caixa: CDI (serie SGS 12, % ao dia) -> taxa anualizada decimal
     try:
         cdi = fetch_sgs(12, args.ini, args.fim)
-        s_cdi = pd.Series({d: float(v) for d, v in cdi}).sort_index()
+        # SGS 12 = CDI diario em % ao dia. Converter para taxa anualizada decimal:
+        # taxa_anual = (1 + CDI_diario/100)^252 - 1
+        s_cdi = pd.Series({d: float((1.0 + v/100.0)**252 - 1.0) for d, v in cdi}).sort_index()
         s_cdi.index = pd.to_datetime(s_cdi.index)
         taxa_caixa = s_cdi.reindex(P.index).ffill().fillna(0.0)  # ffill apenas (PIT)
     except Exception:

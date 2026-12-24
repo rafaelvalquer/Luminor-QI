@@ -31,14 +31,15 @@ def main() -> int:
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
-    taxas = fetch_sgs(12, args.ini, args.fim)  # CDI diario (% a.a.)
+    taxas = fetch_sgs(12, args.ini, args.fim)  # CDI diario (% ao dia)
     if not taxas:
         print("sem dados CDI")
         return 1
-    s = pd.Series({d: v for d, v in taxas}).sort_index()
-    # Verificacao de identidade por ancoras historicas: CDI/Selic diario deveria
-    # ser ~14% em 2015 e ~13.7% em 2023. Se a serie estiver ~4-5% constante,
-    # ela NAO e CDI/Selic confiavel -> nao reportar curva como real.
+    # SGS 12 = CDI diario em % ao dia. Converter para taxa anualizada decimal:
+    # taxa_anual = (1 + CDI_diario/100)^252 - 1
+    s = pd.Series({d: (1.0 + v/100.0)**252 - 1.0 for d, v in taxas}).sort_index()
+    # Verificacao de identidade por ancoras historicas: CDI anualizado deveria
+    # ser ~14% em 2015 e ~13.7% em 2023.
     def _media_ano(ser: pd.Series, ano: int) -> float:
         idx = pd.DatetimeIndex(pd.to_datetime(ser.index))
         m = idx.year == ano
