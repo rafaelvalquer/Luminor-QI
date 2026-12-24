@@ -299,6 +299,7 @@ def pesquisa_genetica(
 
     return {
         "melhor_expressao": str(melhor_global),
+        "melhor_arvore": copy.deepcopy(melhor_global),
         "melhor_correlacao": melhor_res["correlacao"],
         "melhor_mse": melhor_res["mse"],
         "melhor_complexidade": melhor_res["complexidade"],
