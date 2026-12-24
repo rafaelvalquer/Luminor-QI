@@ -126,7 +126,7 @@
 - **FASE 8**: core/research/risk.py (Kelly, Risk Parity, HRP, CVaR, Black-Litterman). Testes: 15/15.
 - **FASE 9**: core/research/validacao_avancada.py (Purged CV, White RC, Hansen SPA, Bootstrap). Testes: 12/12.
 - **Total de testes V6**: 109 novos (23+11+16+10+10+12+15+12).
-- **Suite total**: 598/598 passando (sem Postgres).
+- **Suite total**: 600/600 passando (sem Postgres).
 
 ## Campanhas V6.1 — Descoberta Quantitativa (ETAPA 2 a 6)
 
@@ -134,7 +134,9 @@
 |----------|--------|---------|-------------|-----------|--------|
 | QDL-A | 5 (ITUB4, WEGE3, PETR4, VALE3, EGIE3) | 2015-2018 | 15 famílias | Nenhuma supera B&H consistentemente | CONCLUÍDA |
 | QDL-B | 20 (universo completo) | 2023-2024 | 15 famílias | Nenhuma supera B&H consistentemente | CONCLUÍDA |
+| QDL-C | 6 (ITUB4, WEGE3, PETR4, VALE3, BBAS3, BBDC4) | 2008-2009, 2020, 2025-2026 | 12 hipóteses geradas automaticamente | 0 promissoras (filtro seletividade 0/3) | CONCLUÍDA |
 | QDL-D | 8 (GP) | treino 2010-2014 / teste 2015-2018 | GP (regressão simbólica) | Correlação treino 0.04-0.10; não generaliza | CONCLUÍDA |
+| QDL-E | 3 (ITUB4, PETR4, VALE3) | 2008-2009, 2020, 2025-2026 | 3 híbridas com ablação | 0 valor incremental vs componentes | CONCLUÍDA |
 
 - Módulo: core/research/estrategias_v6.py (15 famílias causais, MotorExecucao).
 - Scripts: scripts/campanha_qdl_a.py, scripts/campanha_qdl_d.py.
