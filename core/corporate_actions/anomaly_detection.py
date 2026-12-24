@@ -50,13 +50,15 @@ def _fator_plausivel(ret: float) -> tuple[float | None, bool]:
 
 def detectar_anomalias(precos: pd.DataFrame, limiar_z: float = 6.0,
                     limiar_ret: float = 0.40, vol_ratio: float = 4.0,
+                    volumes: pd.DataFrame | None = None,
                     faccot_col: str | None = None,
                     ) -> pd.DataFrame:
     """Detecta possiveis eventos/anomalias em precos brutos (por coluna=ativo).
 
     So sinaliza saltos >= limiar_ret (default 40%) ou outlier MAD, e APENAS se o
-    fator implícito for plausivel (proximo de fator comum) ou movimento >=55%.
-    Retorna hipoteses (NAO ajusta). NAO remove retornos legitimos.
+    fator implicito for plausivel (proximo de fator comum) ou movimento >=55%.
+    Se `volumes` for fornecido, registra volume_ratio (advisory: eventos costumam
+    vir com volume anormal; nao e confirmação). Retorna hipoteses (NAO ajusta).
     """
     rets = precos.pct_change(fill_method=None)
     registros = []
@@ -81,10 +83,18 @@ def detectar_anomalias(precos: pd.DataFrame, limiar_z: float = 6.0,
             fator_est, plausivel = _fator_plausivel(ret)
             if not plausivel:
                 continue  # movimentos fora de fatores comuns -> nao hipotese de evento
+            # volume ratio na data (advisory)
+            vr = None
+            if volumes is not None and col in volumes.columns:
+                v = volumes[col].reindex(precos.index)
+                vmed = np.nanmedian(v.values)
+                if vmed and np.isfinite(vmed) and vmed > 0 and pd.notna(v.at[data]):
+                    vr = float(v.at[data] / vmed)
             registros.append({
                 "ativo": col, "data": str(data.date()) if hasattr(data, "date") else str(data),
                 "retorno": round(ret, 6), "fator_estimado": fator_est,
                 "z_mad": round(float(z), 2) if np.isfinite(scale) and scale > 0 else None,
+                "volume_ratio": round(vr, 3) if vr is not None and np.isfinite(vr) else None,
                 "motivo": motivo, "faccot": None, "indopc": None,
                 "hipotese": "desdobramento/grupamento" if ret < 0 else "bonificacao/subscription",
                 "status": "PENDENTE_CONFIRMACAO",

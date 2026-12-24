@@ -24,7 +24,9 @@
 5. **Decomposição da perda FBC (−98.9%)**: ajuste hipotético de 216 spikes NÃO
    recupera a perda (delta −0.3%); dominante é custos/turnover e/ou comportamento
    da estratégia, não os spikes (report; ressalva de interação).
-6. **Docs/registros**: master plan, data model, metodologia (docs/data); source
+6. **Integracao CA-APM** (position_management/ca_integration.py): PosicaoCA escala quantidade/stop/alvo/trailing por F no evento (desdobramento 2x -> stop 90->45, alvo 110->55, qtd 100->200; grupamento 10->1 inverso), preservando nivel relativo e evitando STOP/TP artificial no split (testado: 50 > stop-ajustado-45, nao falso stop); PIT (evento futuro nao afeta decisao passada). 8 testes.
+7. **Detector** com corroboracao de volume (olume_ratio, advisory) e gating de fator comum.
+8. **Docs/registros**: master plan, data model, metodologia (docs/data); source
    registry, status por ativo, validação, consolidado, reconciliação, anomalies,
    coverage, pending (reports/data); antes/depois + decomposição (v72).
 
