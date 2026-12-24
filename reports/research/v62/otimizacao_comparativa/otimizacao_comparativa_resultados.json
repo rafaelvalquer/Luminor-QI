@@ -1,7 +1,7 @@
 {
   "campanha": "OTIMIZACAO_COMPARATIVA_V62",
   "motor_versao": "5.1.0",
-  "gerado_em": "2026-12-24T10:18:37.883597",
+  "gerado_em": "2026-12-24T10:52:10.726391",
   "treino": [
     2010,
     2018
@@ -25,6 +25,7 @@
         "autocorr_limiar": 0.06
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -46,6 +47,7 @@
         "autocorr_limiar": 0.11
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -67,6 +69,7 @@
         "autocorr_limiar": 0.09
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -88,6 +91,7 @@
         "autocorr_limiar": 0.11812193958683403
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -108,7 +112,8 @@
         "z_entrada": 2.0,
         "autocorr_limiar": 0.1
       },
-      "score_treino": -0.008485,
+      "score_treino": -0.007502,
+      "nested_treino_composto": -0.128298,
       "oos_ret": -0.056713,
       "oos_sharpe": -0.4631,
       "oos_trades": 26,
@@ -128,7 +133,8 @@
         "alvo_vol": 0.025,
         "min_sharpe": 0.15000000000000002
       },
-      "score_treino": -0.012995,
+      "score_treino": -0.010628,
+      "nested_treino_composto": -0.154949,
       "oos_ret": -0.056124,
       "oos_sharpe": -0.3385,
       "oos_trades": 69,
@@ -148,7 +154,8 @@
         "alvo_vol": 0.015,
         "min_sharpe": 0.1
       },
-      "score_treino": -0.013144,
+      "score_treino": -0.010678,
+      "nested_treino_composto": -0.160484,
       "oos_ret": -0.062672,
       "oos_sharpe": -0.3801,
       "oos_trades": 72,
@@ -168,7 +175,8 @@
         "alvo_vol": 0.02,
         "min_sharpe": 0.2
       },
-      "score_treino": -0.012522,
+      "score_treino": -0.010256,
+      "nested_treino_composto": -0.138036,
       "oos_ret": -0.055304,
       "oos_sharpe": -0.3342,
       "oos_trades": 67,
@@ -184,15 +192,16 @@
       "trials": 20,
       "params_treino": {
         "horizonte": 30,
-        "vol_janela": 30,
-        "alvo_vol": 0.0277182909380251,
-        "min_sharpe": 0.08949031185466688
+        "vol_janela": 20,
+        "alvo_vol": 0.018654529722516883,
+        "min_sharpe": 0.06095748677036059
       },
-      "score_treino": -0.013292,
-      "oos_ret": -0.064337,
-      "oos_sharpe": -0.3903,
+      "score_treino": -0.010805,
+      "nested_treino_composto": -0.169712,
+      "oos_ret": -0.063454,
+      "oos_sharpe": -0.3845,
       "oos_trades": 73,
-      "oos_caro_ret": -0.142503,
+      "oos_caro_ret": -0.1417,
       "sobrevive_caro": false,
       "robusto": true,
       "motor_versao": "5.1.0"
@@ -208,7 +217,8 @@
         "alvo_vol": 0.02,
         "min_sharpe": 0.0
       },
-      "score_treino": -0.016398,
+      "score_treino": -0.012864,
+      "nested_treino_composto": -0.2252,
       "oos_ret": -0.106634,
       "oos_sharpe": -0.6452,
       "oos_trades": 97,
@@ -230,6 +240,7 @@
         "autocorr_limiar": 0.06
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -251,6 +262,7 @@
         "autocorr_limiar": 0.11
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -272,6 +284,7 @@
         "autocorr_limiar": 0.14
       },
       "score_treino": 0.000486,
+      "nested_treino_composto": -0.025554,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -293,6 +306,7 @@
         "autocorr_limiar": 0.11812193958683403
       },
       "score_treino": 0.0,
+      "nested_treino_composto": 0.0,
       "oos_ret": 0.0,
       "oos_sharpe": 0.0,
       "oos_trades": 0,
@@ -313,7 +327,8 @@
         "z_entrada": 2.0,
         "autocorr_limiar": 0.1
       },
-      "score_treino": -0.016465,
+      "score_treino": -0.015249,
+      "nested_treino_composto": -0.235034,
       "oos_ret": -0.011379,
       "oos_sharpe": -0.0543,
       "oos_trades": 26,
@@ -333,7 +348,8 @@
         "alvo_vol": 0.035,
         "min_sharpe": 0.1
       },
-      "score_treino": -0.007111,
+      "score_treino": -0.005027,
+      "nested_treino_composto": 0.091352,
       "oos_ret": -0.049253,
       "oos_sharpe": -0.2034,
       "oos_trades": 75,
@@ -353,7 +369,8 @@
         "alvo_vol": 0.035,
         "min_sharpe": 0.15000000000000002
       },
-      "score_treino": -0.005807,
+      "score_treino": -0.004791,
+      "nested_treino_composto": 0.116523,
       "oos_ret": -0.098201,
       "oos_sharpe": -0.4206,
       "oos_trades": 60,
@@ -373,7 +390,8 @@
         "alvo_vol": 0.02,
         "min_sharpe": 0.2
       },
-      "score_treino": -0.006739,
+      "score_treino": -0.004773,
+      "nested_treino_composto": 0.101081,
       "oos_ret": -0.051489,
       "oos_sharpe": -0.2138,
       "oos_trades": 69,
@@ -393,7 +411,8 @@
         "alvo_vol": 0.03279359836730593,
         "min_sharpe": 0.07373676295364136
       },
-      "score_treino": -0.006074,
+      "score_treino": -0.005007,
+      "nested_treino_composto": 0.108732,
       "oos_ret": -0.084055,
       "oos_sharpe": -0.355,
       "oos_trades": 62,
@@ -413,7 +432,8 @@
         "alvo_vol": 0.02,
         "min_sharpe": 0.0
       },
-      "score_treino": -0.012043,
+      "score_treino": -0.009376,
+      "nested_treino_composto": 0.120089,
       "oos_ret": -0.132824,
       "oos_sharpe": -0.6223,
       "oos_trades": 97,

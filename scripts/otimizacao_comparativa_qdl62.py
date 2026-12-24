@@ -93,7 +93,11 @@ def _score_train(adj, fn, nome, params, cfg):
             if "erro" not in r2 and r2["n_folds"] >= 5:
                 drops.append(float(np.mean([x["retorno"] for x in r2["folds"]])) - media)
     sens = float(np.mean(drops)) if drops else 0.0
-    score = media - 0.5 * std + sens - 0.0005 * turn
+    n_trades_folds = [f.get("n_trades", 0) for f in r["folds"]]
+    trades_med = float(np.mean(n_trades_folds)) if n_trades_folds else 0.0
+    # cap na penalidade de sensibilidade (evita colapso para 0 trades) + bônus de atividade
+    sens_pen = max(sens, -0.05)
+    score = media - 0.5 * std + sens_pen - 0.0005 * turn + 0.0005 * min(trades_med, 200.0)
     return score, sens, turn
 
 
@@ -210,6 +214,32 @@ def arm_random(adj, fn, nome, cfg, n_trials, seed=3):
     return best_p, best_s
 
 
+def _grid_em_torcimento(nome, params, fator=0.2):
+    grid = [dict(params)]
+    for (k, lo, hi, step) in ESPACOS[nome]:
+        if isinstance(params.get(k), (int, float)) and params[k] != 0:
+            for f in (1 + fator, 1 - fator):
+                p2 = dict(params)
+                p2[k] = params[k] * f
+                grid.append(p2)
+    return grid
+
+
+def nested_confirmacao(treino, fn, nome, params, cfg):
+    """Confirmação com validação aninhada (seleção no inner-train, teste externo)."""
+    try:
+        from core.research.validacao_temporal import nested_temporal_eval, ConfigWF
+        grid = _grid_em_torcimento(nome, params)
+        wf = ConfigWF(modo="expanding", janela_treino=252, janela_teste=126,
+                      passo=63, embargo=5, min_train=252)
+        r = nested_temporal_eval(treino, fn, grid, cfg, wf, embargo=5)
+        if "erro" in r:
+            return None
+        return round(r.get("retorno_composto", 0.0), 6)
+    except Exception:
+        return None
+
+
 def _oos(adj_treino, adj_oos, fn, nome, params, cfg):
     m = avaliar_estrategia(adj_oos, fn, params, cfg, historico_candles=adj_treino)
     mc = avaliar_estrategia(adj_oos, fn, params, _cfg(0.005, 0.003, 0.005), historico_candles=adj_treino)
@@ -267,10 +297,12 @@ def main() -> int:
             arms["default"] = (default_params, _score_train(treino, fn, nome, default_params, cfg)[0])
             for arm_name, (params, score_treino) in arms.items():
                 oos_m = _oos(treino, oos, fn, nome, params, cfg)
+                nested_tr = nested_confirmacao(treino, fn, nome, params, cfg)
                 registros.append({
                     "ativo": ativo, "estrategia": nome, "arm": arm_name,
                     "trials": args.trials, "params_treino": params,
                     "score_treino": round(score_treino, 6),
+                    "nested_treino_composto": nested_tr,
                     "oos_ret": oos_m["oos_ret"], "oos_sharpe": oos_m["oos_sharpe"],
                     "oos_trades": oos_m["oos_trades"], "oos_caro_ret": oos_m["oos_caro_ret"],
                     "sobrevive_caro": oos_m["sobrevive_caro"], "robusto": oos_m["robusto"],
@@ -285,7 +317,7 @@ def main() -> int:
                   f, ensure_ascii=False, indent=2, default=str)
     import csv
     csv_path = os.path.join(args.out, "otimizacao_comparativa_resultados.csv")
-    campos = ["ativo","estrategia","arm","trials","params_treino","score_treino","oos_ret",
+    campos = ["ativo","estrategia","arm","trials","params_treino","score_treino","nested_treino_composto","oos_ret",
               "oos_sharpe","oos_trades","oos_caro_ret","sobrevive_caro","robusto","motor_versao"]
     with open(csv_path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=campos, extrasaction="ignore")
@@ -298,11 +330,13 @@ def main() -> int:
     linhas = ["# Otimização comparativa V6.2 (ETAPA 7 item 18)", "",
               f"Motor: {MOTOR_VERSAO}  ", f"Treino: {TREINO}  OOS: {OOS}  ",
               f"Tentativas por arm: {args.trials} (Optuna/NSGA-II/GA/aleatório/default)", "",
-              "| Ativo | Estratégia | Arm | score treino | OOS ret | OOS sharpe | Trades | Custos caros | Sobrevive | Robusto |",
-              "|-------|-----------|-----|--------------|---------|------------|--------|--------------|----------|---------|"]
+              "| Ativo | Estratégia | Arm | score treino | nested treino | OOS ret | OOS sharpe | Trades | Custos caros | Sobrevive | Robusto |",
+              "|-------|-----------|-----|--------------|---------------|---------|------------|--------|--------------|----------|---------|"]
     for r in registros:
+        nested = r.get("nested_treino_composto")
+        nested_s = f"{nested:+.4f}" if nested is not None else "n/d"
         linhas.append(f"| {r['ativo']} | {r['estrategia']} | {r['arm']} | {r['score_treino']:+.4f} | "
-                      f"{r['oos_ret']:+.4f} | {r['oos_sharpe']:.2f} | {r['oos_trades']} | "
+                      f"{nested_s} | {r['oos_ret']:+.4f} | {r['oos_sharpe']:.2f} | {r['oos_trades']} | "
                       f"{r['oos_caro_ret']:+.4f} | {'sim' if r['sobrevive_caro'] else 'não'} | "
                       f"{'sim' if r['robusto'] else 'não'} |")
     linhas += ["", "## Conclusão", "",
