@@ -199,8 +199,9 @@ def test_reprocessamento_pit_e_preservacao():
     res = reprocessar_precos(raw, reg)
     # antes do evento: fator 1 -> igual raw; depois: /2
     assert res.capital_adjusted.loc["2020-01-20", "A"] == pytest.approx(100.0)
-    assert res.capital_adjusted.loc["2020-02-01", "A"] == pytest.approx(50.0)
-    assert res.capital_adjusted.loc["2020-03-01", "A"] == pytest.approx(50.0)
+    # split 2x em 2020-02-01: ajuste progressivo MULTIPLICA por F=2 -> 200 (nao 50)
+    assert res.capital_adjusted.loc["2020-02-01", "A"] == pytest.approx(200.0)
+    assert res.capital_adjusted.loc["2020-03-01", "A"] == pytest.approx(200.0)
     assert res.validado is True
 
 
@@ -228,5 +229,63 @@ def test_reprocessamento_evento_futuro_nao_altera_passado():
     # antes do evento (incl. 2021-01-01): fator 1 -> igual raw (PIT preservado)
     assert res.capital_adjusted.loc["2020-02-01", "A"] == pytest.approx(100.0)
     assert res.capital_adjusted.loc["2021-01-01", "A"] == pytest.approx(100.0)
-    # depois do evento: /2
-    assert res.capital_adjusted.loc["2021-12-01", "A"] == pytest.approx(50.0)
+    # depois do evento: ajuste PROGRESSIVO multiplica por F (nao divide!)
+    assert res.capital_adjusted.loc["2021-12-01", "A"] == pytest.approx(200.0)
+
+
+def test_ajuste_progressivo_multiplica_fator():
+    """CORRICAO: P_ajustado(t) = P_bruto(t) * F_acumulado(t) (nao dividir).
+
+    Split 2x: 100->50 ajustado 100->100 (retorno 0%). Split 3x: 90->30 -> 90.
+    Grupamento 10:1: 10->100 com F=0.1 -> 10*0.1=1 antes... (ver casos).
+    """
+    from core.corporate_actions.reprocess import reprocessar_precos
+    # Split 2x: 100 antes, 50 depois (F=2)
+    idx = pd.to_datetime(["2020-01-01", "2020-01-02"])
+    raw = pd.DataFrame({"A": [100.0, 50.0]}, index=idx)
+    reg = RegistroEventos()
+    reg.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=2, qtd_ant=1, qtd_post=2,
+                     ex=date(2020,1,2), eid="s2", inst="A"))
+    adj = reprocessar_precos(raw, reg).capital_adjusted["A"]
+    assert adj.iloc[0] == pytest.approx(100.0)   # antes: F=1
+    assert adj.iloc[1] == pytest.approx(100.0)   # depois: 50*2=100 (retorno 0%)
+    assert (adj.pct_change().iloc[1]) == pytest.approx(0.0, abs=1e-9)
+
+    # Split 3x: 90 -> 30 (F=3)
+    raw3 = pd.DataFrame({"A": [90.0, 30.0]}, index=idx)
+    reg3 = RegistroEventos()
+    reg3.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=3, qtd_ant=1, qtd_post=3,
+                      ex=date(2020,1,2), eid="s3", inst="A"))
+    adj3 = reprocessar_precos(raw3, reg3).capital_adjusted["A"]
+    assert adj3.iloc[0] == pytest.approx(90.0)
+    assert adj3.iloc[1] == pytest.approx(90.0)   # 30*3=90
+    assert adj3.pct_change().iloc[1] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_grupamento_10_para_1_ajuste_progressivo():
+    # grupamento 10:1: 10 -> 100 (F=0.1). P_ajustado = P * F_acum (100*0.1=10 antes->? )
+    from core.corporate_actions.reprocess import reprocessar_precos
+    idx = pd.to_datetime(["2020-01-01", "2020-01-02"])
+    raw = pd.DataFrame({"A": [10.0, 100.0]}, index=idx)
+    reg = RegistroEventos()
+    reg.adicionar(_ev(TipoEvento.GRUPAMENTO, fator=0.1, qtd_ant=10, qtd_post=1,
+                     ex=date(2020,1,2), eid="g", inst="A"))
+    adj = reprocessar_precos(raw, reg).capital_adjusted["A"]
+    assert adj.iloc[0] == pytest.approx(10.0)    # antes F=1
+    assert adj.iloc[1] == pytest.approx(10.0)    # 100*0.1=10 (retorno 0%)
+    assert adj.pct_change().iloc[1] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_sapr4_ajuste_progressivo_364():
+    # SAPR4 real: 14.30 -> 4.94, F=3 (split 3x). Ajustado: 4.94*3=14.82 -> +3.64%
+    from core.corporate_actions.reprocess import reprocessar_precos
+    idx = pd.to_datetime(["2020-03-27", "2020-03-30"])
+    raw = pd.DataFrame({"SAPR4": [14.30, 4.94]}, index=idx)
+    reg = RegistroEventos()
+    reg.adicionar(_ev(TipoEvento.DESDOBRAMENTO, fator=3, qtd_ant=1, qtd_post=3,
+                     ex=date(2020,3,30), eid="sapr", inst="SAPR4"))
+    adj = reprocessar_precos(raw, reg).capital_adjusted["SAPR4"]
+    assert adj.iloc[0] == pytest.approx(14.30)
+    assert adj.iloc[1] == pytest.approx(14.82)   # 4.94*3
+    ret = adj.pct_change().iloc[1]
+    assert ret == pytest.approx(0.036363, abs=1e-4)  # +3.64% (doc)

@@ -41,13 +41,18 @@ def _painel(ativos, ini, fim):
 
 
 def _ajustar_hipoteses(precos: pd.DataFrame, limiar: float = 0.40) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Ajusta (hipotetico) spikes de queda por fator estimado (retroativo descritivo).
+    """Ajusta (hipotetico) spikes por fator estimado, com a DIRECAO correta.
 
-    Detecta no painel inteiro e aplica, por ativo, a partir da data do evento.
-    Retorna (precos_ajustados, tabela_de_eventos). NAO confirma eventos.
+    Para um desdobramento (queda, r<0, F=1/(1+r)>1): P_ajustado = P_bruto * F a
+    partir do evento (preserva o preco; ex. SAPR4 4.94*3=14.82). Para bonificacao
+    (subida, r>0, F=1+r): P_ajustado = P_bruto / F a partir do evento (retorna ao
+    nivel anterior). Aplicar retroativamente e alternativa equivalente (dividir
+    precos anteriores por F). NAO confirma eventos; NAO altera quedas legitimas
+    fora de fatores comuns.
+    Retorna (precos_ajustados, tabela_de_eventos).
     """
     aj = precos.copy()
-    aj.index = pd.to_datetime(aj.index)  # garante Timestamp para casamento de datas
+    aj.index = pd.to_datetime(aj.index)
     det = detectar_anomalias(aj, limiar_ret=limiar)
     evs = []
     if len(det) == 0:
@@ -62,8 +67,12 @@ def _ajustar_hipoteses(precos: pd.DataFrame, limiar: float = 0.40) -> tuple[pd.D
         d = pd.Timestamp(r["data"])
         if d not in aj.index:
             continue
-        mask = aj.index >= d
-        aj.loc[mask, col] = aj.loc[mask, col] / F
+        ret = float(r["retorno"])
+        # direcao: queda (desdobramento) -> multiplica post por F; subida (bonif) -> divide
+        if ret < 0:
+            aj.loc[aj.index >= d, col] = aj.loc[aj.index >= d, col] * F
+        else:
+            aj.loc[aj.index >= d, col] = aj.loc[aj.index >= d, col] / F
         evs.append({"ativo": col, "data": str(d.date()), "retorno": r["retorno"],
                   "fator": F, "status": "HIPOTESE"})
     return aj, pd.DataFrame(evs)

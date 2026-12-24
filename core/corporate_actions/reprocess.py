@@ -57,10 +57,12 @@ def reprocessar_precos(
     fator_por_data: dict = {}
     for col in normalized.columns:
         # aplicar fator composto retroativo ao preco: P_ajustado(t) = P_raw(t) / F(t)
+        # Ajuste PROGRESSIVO: P_ajustado(t) = P_bruto(t) * F_acumulado(t),
         # onde F(t) = produto dos fatores de capital com data_ex <= t (PIT).
-        # Para manter o nivel historicamente consistente, dividimos pelo fator
-        # acumulado (eventos antes de t). Isso e ajuste retrospectivo DESCRITIVO;
-        # simulacao deve usar precos reais + ajuste de posicoes (ver motor).
+        # Multiplicar preserva o preco apos desdobramento: SAPR4 14.30 x 3 (split 3x)
+        # = 14.82 no evento -> retorno ajustado +3.64% vs 14.30. Dividir pelo fator
+        # agravava artificialmente a queda (bug corrigido).
+        # Equivalente (ajuste retrospectivo): dividir os precos ANTES do evento por F.
         serie = normalized[col]
         fatores = []
         for data in serie.index:
@@ -68,9 +70,9 @@ def reprocessar_precos(
             fatores.append(f)
             fator_por_data[(col, data)] = f
         fatores_s = pd.Series(fatores, index=serie.index, dtype=float)
-        # evita divisao por zero
+        # evita fator 0/NA
         fatores_s = fatores_s.replace(0, pd.NA).ffill().fillna(1.0)
-        adjusted[col] = serie / fatores_s
+        adjusted[col] = serie * fatores_s  # PROGRESSIVO: multiplica por F acumulado
     # validacao: preservacao em dias de evento (fator != 1) e finais positivos
     validado = True
     for (col, data), f in fator_por_data.items():
