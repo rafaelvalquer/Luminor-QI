@@ -43,12 +43,27 @@ composto não sobreposto; guard de amostra.
   - Resultado: **1 PROMISSORA** (interação low_vol_20×vol_60, H20/H60); restante EXPLORATÓRIA/DESCARTADA. Nenhum fator HOMOLOGADO.
 - Limitação: interações/ablação ampliadas e ML/GP ainda pendentes; fundamentoais pendentes; cautela de collinearidade (fatores de vol correlacionados).
 
+### Validação out-of-sample (`scripts/v7_fator_walkforward.py` → `FACTOR_WALKFORWARD.*`)
+- Walk-forward por ano de teste, treino até o ano anterior com **embargo de 1 ano**,
+  IC calculado **somente no teste** (11 anos de teste × H5/H20/H60).
+- `inter_lowvol20_x_vol60`: IC médio OOS positivo e crescente com o horizonte
+  (H5 +0,0116 / H20 +0,0364 / H60 +0,0519), mas apenas **~64% dos anos de teste
+  com IC>0** → sinal positivo em média, **não consistente ano a ano**.
+- `mom126`: OOS médio positivo (H20 +0,0240) mas só 36–55% dos anos positivos →
+  **não robusto OOS** (o momentum_126 in-sample não se confirma fora da amostra).
+- Veredito: a interação permanece PROMISSORA in-sample, com OOS em média positivo
+  mas inconsistentes → **não homologável**; candidata a rolagem/multívia e teste em
+  ativo único/tempos alternativos antes de qualquer promoção.
+
 ## 5. Fases 5-11
 - Estratégias V7-EXP, ML/GP V7, adaptativa, portfólio, otimização ampliada:
   pendentes de dados/fatores e infraestrutura. Execução progressiva após validação.
 
 ## 6. Classificação / homologação
-- Nenhuma estratégia HOMOLOGADO em V7. **1 fator PROMISSORA consolidado** (interação low_vol_20×vol_60, H20/H60) aguardando OOS/engine; restante EXPLORATÓRIA/DESCARTADA.
+- Nenhuma estratégia HOMOLOGADO em V7. **1 fator PROMISSORA in-sample** (interação
+  low_vol_20×vol_60, H20/H60); OOS (walk-forward, embargo) tem IC médio positivo
+  mas só ~64% de anos positivos → ainda **não homologável**, exige rolagem/multívia
+  e teste em ativo único. Restante EXPLORATÓRIA/DESCARTADA.
 - Resultados negativos/bloqueios preservados (`NEGATIVE_RESULTS.md`,
   `HYPOTHESIS_REGISTRY.md`, `MATHEMATICAL_DISCOVERIES.md`, `DATA_COVERAGE.md`).
 
