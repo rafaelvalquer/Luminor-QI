@@ -1,0 +1,54 @@
+{
+  "campanha": "QDL-G",
+  "gerado_em": "2026-12-24T04:27:35.400214",
+  "periodos": [
+    "2008-2009",
+    "2020",
+    "2025-2026"
+  ],
+  "ativos": [
+    "ITUB4",
+    "BBAS3",
+    "PETR4",
+    "WEGE3",
+    "VALE3"
+  ],
+  "estrategias_portfolio": [
+    "reversao_robusta",
+    "momento_risco",
+    "reversao_adaptativa",
+    "adaptativo"
+  ],
+  "resultados": {
+    "2008-2009": {
+      "portifolio": -0.007034614334835565,
+      "buy_and_hold_medio": -0.14046619971918356,
+      "estrategias_medias": {
+        "reversao_robusta": 0.009889423606660586,
+        "momento_risco": -0.03022830167845314,
+        "reversao_adaptativa": 0.002722340509041854,
+        "adaptativo": -0.01052191977659156
+      }
+    },
+    "2020": {
+      "portifolio": 0.007174463572965655,
+      "buy_and_hold_medio": 0.24697971736569152,
+      "estrategias_medias": {
+        "reversao_robusta": -0.00012740604181935567,
+        "momento_risco": 0.0241165237677728,
+        "reversao_adaptativa": -0.02083874831228958,
+        "adaptativo": 0.025547484878198756
+      }
+    },
+    "2025-2026": {
+      "portifolio": -0.023257245708887004,
+      "buy_and_hold_medio": -0.006536342005645726,
+      "estrategias_medias": {
+        "reversao_robusta": -0.03945618990216382,
+        "momento_risco": -0.032532915109060534,
+        "reversao_adaptativa": -0.008188386426762917,
+        "adaptativo": -0.012851491397560744
+      }
+    }
+  }
+}
