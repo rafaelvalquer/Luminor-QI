@@ -45,20 +45,20 @@ def _painel(ativos, ini, fim):
 def _ret_estrategias(P):
     rets = P.pct_change(fill_method=None).fillna(0.0)
     out = {}
-    # momentum 60 (long se mom>0), 10% cash
+    # momentum 60 (long se mom>0), 10% cash — sinal deslocado 1 (causal, execucao T+1)
     mom = P.pct_change(60)
-    sig = (mom > 0).astype(float)
+    sig = (mom > 0).astype(float).shift(1).fillna(0.0)
     out["momentum_60"] = (sig * rets).mean(axis=1)
     # SMA 20/60
-    sig2 = (P.rolling(20).mean() > P.rolling(60).mean()).astype(float)
+    sig2 = (P.rolling(20).mean() > P.rolling(60).mean()).astype(float).shift(1).fillna(0.0)
     out["sma_20_60"] = (sig2 * rets).mean(axis=1)
     # reversao 20
-    sig3 = (P.pct_change(20) < 0).astype(float)
+    sig3 = (P.pct_change(20) < 0).astype(float).shift(1).fillna(0.0)
     out["reversao_20"] = (sig3 * rets).mean(axis=1)
     # mom/risco
     vol = P.pct_change().rolling(20).std()
     ar = mom / vol
-    sig4 = ((ar > 0.02) & (vol > 0)).astype(float)
+    sig4 = ((ar > 0.02) & (vol > 0)).astype(float).shift(1).fillna(0.0)
     out["mom_risco_60"] = (sig4 * rets).mean(axis=1)
     return pd.DataFrame(out).fillna(0.0)
 

@@ -1,30 +1,35 @@
 {
-  "melhor": "momentum_60",
+  "melhor": "reversao_20",
   "sharpe": {
-    "momentum_60": 2.3118949560423827,
-    "sma_20_60": -0.03816122139476374,
-    "reversao_20": -2.780545124490674,
-    "mom_risco_60": 2.302076665868992
+    "momentum_60": 0.1155667861271574,
+    "sma_20_60": -0.23937577058503198,
+    "reversao_20": 0.16763627336126577,
+    "mom_risco_60": 0.11700326671203341
   },
   "dsr": {
-    "sharpe": 2.3118949560423827,
-    "sr_esperanca_max": 1.0521228241882976,
-    "dsr": 31.168472325665856,
+    "sharpe_periodo": 0.010560092619703596,
+    "sharpe_anualizado": 0.16763627336126577,
+    "sr_esperanca_max": 0.027284943895462228,
+    "dsr_probabilidade": 0.26123845704644416,
+    "assimetria": -1.5441022457469007,
+    "curtura": 25.05897942808508,
     "n_testeadas": 4.0,
-    "n_observacoes": 1488.0
+    "n_observacoes": 1488.0,
+    "z_score": -0.639531983286943
   },
   "cscv": {
-    "n_combinacoes": 1022,
-    "prob_mesma_melhor": 1.0,
-    "pbo_estimado": 0.0,
+    "n_combinacoes": 252,
+    "n_blocos": 10,
     "n_estrategias": 4,
-    "n_blocos": 10
+    "pbo": 0.8690476190476191,
+    "logit_medio": -3.8293364498946314,
+    "rel_medio": 0.2371031746031746
   },
   "stationary_bootstrap": {
-    "sharpe": 2.3118949560423827,
-    "ic_inferior": 2.020008288924819,
-    "ic_superior": 2.6494109175040883,
+    "sharpe": 0.16763627336126577,
+    "ic_inferior": -0.11875865400446306,
+    "ic_superior": 0.49628091179986744,
     "n_bootstrap": 400
   },
-  "sobrevive": true
+  "sobrevive": false
 }

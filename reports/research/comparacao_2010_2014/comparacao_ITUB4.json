@@ -1,0 +1,64 @@
+{
+  "gerado_em": "2026-12-23T21:25:35.150103",
+  "commit": "bff28a9b39c6",
+  "ativo": "ITUB4",
+  "periodo": "2010-2014",
+  "nsga2": {
+    "melhor_genoma": [
+      "rsi",
+      [],
+      [
+        "confirma"
+      ],
+      [],
+      [
+        [
+          "n_std",
+          2.0
+        ],
+        [
+          "window",
+          20
+        ]
+      ]
+    ],
+    "treino_retorno": 0.00971336219930019,
+    "treino_sharpe": 0.14372975173611924,
+    "teste_retorno": 0.0,
+    "teste_sharpe": 0.0,
+    "teste_ops": 0.0
+  },
+  "optuna": {
+    "melhor_genoma": [
+      "macd",
+      [
+        "rsi"
+      ],
+      [
+        "confirma",
+        "veto"
+      ],
+      [],
+      [
+        [
+          "fast",
+          86
+        ],
+        [
+          "sinal",
+          9
+        ],
+        [
+          "slow",
+          103
+        ]
+      ]
+    ],
+    "treino_retorno": 0.019869222167756773,
+    "treino_sharpe": 0.23360531813752056,
+    "teste_retorno": -0.009912437906920646,
+    "teste_sharpe": -3.144498537626139,
+    "teste_ops": 2.0,
+    "n_avaliados": 40
+  }
+}

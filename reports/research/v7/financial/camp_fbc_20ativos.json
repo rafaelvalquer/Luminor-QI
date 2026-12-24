@@ -4,89 +4,111 @@
     "regime_crit": "vol_regime",
     "regime": "vol_alta",
     "n": 604,
-    "acc": 0.6491308829781322,
-    "alfa_anual": 0.24614684366925899,
-    "beta": 0.24083363116697384
+    "acc": -0.2825079939602131,
+    "alfa_anual": -0.08898131925847141,
+    "beta": 0.3134414758868814,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "momentum_60",
     "regime_crit": "vol_regime",
     "regime": "vol_baixa",
     "n": 1626,
-    "acc": 5.230585937161447,
-    "alfa_anual": 0.21557148787349606,
-    "beta": 0.513954920339843
+    "acc": 0.6109951025108988,
+    "alfa_anual": 0.006059880858610419,
+    "beta": 0.5115776337817634,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "momentum_60",
     "regime_crit": "selic_regime",
     "regime": "selic_alta",
     "n": 1308,
-    "acc": 3.000270938971373,
-    "alfa_anual": 0.24538652180843992,
-    "beta": 0.47012217811908547
+    "acc": 0.07389222091743419,
+    "alfa_anual": -0.010874981866250064,
+    "beta": 0.539651833019054,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "momentum_60",
     "regime_crit": "selic_regime",
     "regime": "selic_baixa",
     "n": 922,
-    "acc": 1.5685889392942816,
-    "alfa_anual": 0.2393346339426373,
-    "beta": 0.28588239674343174
+    "acc": 0.07634275144794311,
+    "alfa_anual": -0.0005822987701557642,
+    "beta": 0.3128339513609581,
+    "metodologia": "causal_lag1_sem_custos"
+  },
+  {
+    "estrategia": "momentum_60",
+    "regime_crit": "global",
+    "regime": "todos",
+    "n": 2230,
+    "acc": 0.15587610782081152,
+    "alfa_anual": -0.0049106572527217425,
+    "beta": 0.3953831108817962,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "sma_20_60",
     "regime_crit": "vol_regime",
     "regime": "vol_alta",
     "n": 604,
-    "acc": -0.1570874389270971,
-    "alfa_anual": -0.019768507826040498,
-    "beta": 0.32759103466331113
+    "acc": -0.20202762717956968,
+    "alfa_anual": -0.04044363727475358,
+    "beta": 0.341443431599791,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "sma_20_60",
     "regime_crit": "vol_regime",
     "regime": "vol_baixa",
     "n": 1626,
-    "acc": 0.5499193623193401,
-    "alfa_anual": 0.0020145783919638415,
-    "beta": 0.49645787335448976
+    "acc": 0.38928171906253506,
+    "alfa_anual": -0.01488973270427468,
+    "beta": 0.4961933679395704,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "sma_20_60",
     "regime_crit": "selic_regime",
     "regime": "selic_alta",
     "n": 1308,
-    "acc": 0.05755461778771065,
-    "alfa_anual": -0.013194490304719348,
-    "beta": 0.5266915041283632
+    "acc": -0.023378613033896656,
+    "alfa_anual": -0.028628061396035843,
+    "beta": 0.5294842789384713,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "sma_20_60",
     "regime_crit": "selic_regime",
     "regime": "selic_baixa",
     "n": 922,
-    "acc": 0.2353465978731435,
-    "alfa_anual": 0.036114147097475804,
-    "beta": 0.3229206115875321
-  },
-  {
-    "estrategia": "momentum_60",
-    "regime_crit": "global",
-    "regime": "todos",
-    "n": 2230,
-    "acc": 9.2750516880222,
-    "alfa_anual": 0.24427310047448977,
-    "beta": 0.35292460138736675
+    "acc": 0.13514658256695977,
+    "alfa_anual": 0.012248759392522093,
+    "beta": 0.3340203764398854,
+    "metodologia": "causal_lag1_sem_custos"
   },
   {
     "estrategia": "sma_20_60",
     "regime_crit": "global",
     "regime": "todos",
     "n": 2230,
-    "acc": 0.3064464991490754,
-    "alfa_anual": 0.008725417339831017,
-    "beta": 0.3971121909579833
+    "acc": 0.10860842987637898,
+    "alfa_anual": -0.01025648392049796,
+    "beta": 0.40518258920841693,
+    "metodologia": "causal_lag1_sem_custos"
+  },
+  {
+    "estrategia": "momentum_60",
+    "regime_crit": "global_integral",
+    "regime": "todos",
+    "n": 2230,
+    "acc": -0.9839288619564467,
+    "alfa_anual": -0.48704707719885093,
+    "beta": 0.39646574105069143,
+    "metodologia": "integral_causal_custos_caixa_reconciliado",
+    "reconciliado": true,
+    "custos_acum": 1.0917683999144383
   }
 ]

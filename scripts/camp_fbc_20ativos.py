@@ -56,7 +56,7 @@ def _regimes_pit(P, meta_selic_aa: pd.Series | None, vol_n=60, q=0.33):
     vol_cut = vol.expanding(min_periods=250).median()
     vol_regime = np.where(vol > vol_cut, "vol_alta", "vol_baixa")
     if meta_selic_aa is not None and len(meta_selic_aa) > 0:
-        selic = meta_selic_aa.reindex(P.index).ffill().bfill()
+        selic = meta_selic_aa.reindex(P.index).ffill().fillna(0.0)
         selic_cut = selic.expanding(min_periods=250).median()
         selic_regime = np.where(selic > selic_cut, "selic_alta", "selic_baixa")
     else:

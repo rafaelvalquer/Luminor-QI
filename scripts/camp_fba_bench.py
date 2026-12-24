@@ -57,7 +57,7 @@ def _estrategia_retornos(P: pd.DataFrame, h_curto=20, h_long=60,
     rets = P.pct_change(fill_method=None)
     mom_curto = P.pct_change(h_curto)
     mom_long = P.pct_change(h_long)
-    sinal = (mom_curto > mom_long).astype(float)  # 1/0 por ativo/data
+    sinal = (mom_curto > mom_long).astype(float).shift(1).fillna(0.0)  # causal: sinal T-1, execucao T
     # posicao da carteira igualada entre os selecionados
     cap = sinal.where(sinal > 0, np.nan)
     pesos = cap.div(cap.sum(axis=1, skipna=True), axis=0).fillna(0.0)

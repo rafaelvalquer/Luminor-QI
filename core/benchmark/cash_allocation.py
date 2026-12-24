@@ -77,7 +77,7 @@ def simular_alocacao(
     if isinstance(exposicao, (int, float)):
         exp = pd.Series(float(exposicao), index=precos_equity.index)
     else:
-        exp = pd.Series(exposicao).reindex(precos_equity.index).ffill().bfill().astype(float)
+        exp = pd.Series(exposicao).reindex(precos_equity.index).ffill().fillna(0.0).astype(float)
     exp = exp.clip(0.0, 1.0)
     if politica_caixa is None:
         politica_caixa = PoliticaCaixa("zero", tipo="zero")
@@ -96,7 +96,7 @@ def simular_alocacao(
     # taxa caixa anualizada por data
     if taxa_caixa_aa is None:
         taxa_caixa_aa = pd.Series(0.0, index=precos_equity.index)
-    taxa_caixa_aa = pd.Series(taxa_caixa_aa).reindex(precos_equity.index).ffill().bfill().astype(float)
+    taxa_caixa_aa = pd.Series(taxa_caixa_aa).reindex(precos_equity.index).ffill().fillna(0.0).astype(float)
 
     cap = float(capital_inicial)
     pats, eqs, cxs = [], [], []
