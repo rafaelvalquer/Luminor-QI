@@ -138,7 +138,9 @@ def qdl_e(ativo, a, b, cfg):
     comps = {}
     for nome in COMPONENTS[:2]:
         comps[nome] = avaliar_estrategia(cp, _fn(nome), PARAMS[nome], cfg, historico_candles=hist)
-    out = {"ativo": ativo, "periodo": f"{a}-{b}", "componentes": {k: round(v["retorno_liq"], 6) for k, v in comps.items()}}
+    out = {"ativo": ativo, "periodo": f"{a}-{b}", "estrategia": "QDL-E-hibrido_ablao",
+           "componentes": {k: round(v["retorno_liq"], 6) for k, v in comps.items()}}
+    # componentes
     for kind in ("AND", "OR"):
         m = avaliar_estrategia(cp, _hybrid_signal(kind), {}, cfg, historico_candles=hist)
         out[f"hibrido_{kind}"] = round(m["retorno_liq"], 6)
@@ -180,7 +182,7 @@ def qdl_f(ativo, a, b, cfg):
     hist = _slice(_cache[ativo], max(2000, a - 2), a - 1)
     if len(cp) < 100:
         return None
-    out = {"ativo": ativo, "periodo": f"{a}-{b}"}
+    out = {"ativo": ativo, "periodo": f"{a}-{b}", "estrategia": "QDL-F-adaptativo_ensemble"}
     # 15_adaptativo
     m15 = avaliar_estrategia(cp, _fn("v6_exp_15_adaptativo_nao_operar"), PARAMS["v6_exp_15_adaptativo_nao_operar"], cfg, historico_candles=hist)
     out["adaptativo_nao_operar"] = round(m15["retorno_liq"], 6)
@@ -224,7 +226,7 @@ def qdl_g(ativos, a, b, cfg):
     port = {k: composto(v) for k, v in rets_comp.items()}
     port_media = float(np.mean([port[k] for k in port])) if port else 0.0
     bh = composto(rets_bh)
-    return {"ativo": "PORTFOLIO", "periodo": f"{a}-{b}", "componentes": port,
+    return {"ativo": "PORTFOLIO", "estrategia": "QDL-G-portfolio", "periodo": f"{a}-{b}", "componentes": port,
             "portfolio_medio": round(port_media, 6), "bh_composto": round(bh, 6),
             "classificacao": "DESCARTADA" if port_media <= bh else "EXPLORATÓRIA",
             "motivo": f"portfólio {port_media:+.4f} vs B&H {bh:+.4f}",

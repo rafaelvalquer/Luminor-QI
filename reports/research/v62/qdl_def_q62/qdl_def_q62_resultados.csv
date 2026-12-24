@@ -22,30 +22,30 @@ LEVE3,QDL-D-GP,2025-2026,DESCARTADA,correlação treino=-0.116,5.1.0
 SAPR4,QDL-D-GP,2008-2009,DESCARTADA,correlação treino=0.076,5.1.0
 SAPR4,QDL-D-GP,2020-2020,DESCARTADA,correlação treino=0.076,5.1.0
 SAPR4,QDL-D-GP,2025-2026,DESCARTADA,correlação treino=0.076,5.1.0
-ITUB4,,2008-2009,DESCARTADA,melhor componente +0.0096; incremental máximo -0.0070,5.1.0
-ITUB4,,2008-2009,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-ITUB4,,2020-2020,EXPLORATÓRIA,melhor componente +0.0084; incremental máximo +0.0204,5.1.0
-ITUB4,,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-ITUB4,,2025-2026,DESCARTADA,melhor componente -0.0233; incremental máximo -0.0103,5.1.0
-ITUB4,,2025-2026,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-PETR4,,2008-2009,EXPLORATÓRIA,melhor componente -0.0187; incremental máximo +0.0106,5.1.0
-PETR4,,2008-2009,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-PETR4,,2020-2020,EXPLORATÓRIA,melhor componente +0.0020; incremental máximo +0.0007,5.1.0
-PETR4,,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-PETR4,,2025-2026,DESCARTADA,melhor componente +0.0036; incremental máximo -0.0207,5.1.0
-PETR4,,2025-2026,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-WEGE3,,2008-2009,EXPLORATÓRIA,melhor componente -0.0132; incremental máximo +0.0111,5.1.0
-WEGE3,,2008-2009,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-WEGE3,,2020-2020,EXPLORATÓRIA,melhor componente +0.0640; incremental máximo +0.0117,5.1.0
-WEGE3,,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-WEGE3,,2025-2026,EXPLORATÓRIA,melhor componente -0.0430; incremental máximo +0.0246,5.1.0
-WEGE3,,2025-2026,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-VALE3,,2008-2009,DESCARTADA,melhor componente +0.0605; incremental máximo -0.0144,5.1.0
-VALE3,,2008-2009,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-VALE3,,2020-2020,EXPLORATÓRIA,melhor componente +0.0449; incremental máximo +0.0325,5.1.0
-VALE3,,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-VALE3,,2025-2026,DESCARTADA,melhor componente +0.0016; incremental máximo -0.0016,5.1.0
-VALE3,,2025-2026,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
-PORTFOLIO,,2008-2009,EXPLORATÓRIA,portfólio -0.0150 vs B&H -0.3252,5.1.0
-PORTFOLIO,,2020-2020,DESCARTADA,portfólio +0.0525 vs B&H +1.6538,5.1.0
-PORTFOLIO,,2025-2026,DESCARTADA,portfólio -0.0779 vs B&H +0.3149,5.1.0
+ITUB4,QDL-E-hibrido_ablao,2008-2009,DESCARTADA,melhor componente +0.0096; incremental máximo -0.0070,5.1.0
+ITUB4,QDL-F-adaptativo_ensemble,2008-2009,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+ITUB4,QDL-E-hibrido_ablao,2020-2020,EXPLORATÓRIA,melhor componente +0.0084; incremental máximo +0.0204,5.1.0
+ITUB4,QDL-F-adaptativo_ensemble,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+ITUB4,QDL-E-hibrido_ablao,2025-2026,DESCARTADA,melhor componente -0.0233; incremental máximo -0.0103,5.1.0
+ITUB4,QDL-F-adaptativo_ensemble,2025-2026,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+PETR4,QDL-E-hibrido_ablao,2008-2009,EXPLORATÓRIA,melhor componente -0.0187; incremental máximo +0.0106,5.1.0
+PETR4,QDL-F-adaptativo_ensemble,2008-2009,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+PETR4,QDL-E-hibrido_ablao,2020-2020,EXPLORATÓRIA,melhor componente +0.0020; incremental máximo +0.0007,5.1.0
+PETR4,QDL-F-adaptativo_ensemble,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+PETR4,QDL-E-hibrido_ablao,2025-2026,DESCARTADA,melhor componente +0.0036; incremental máximo -0.0207,5.1.0
+PETR4,QDL-F-adaptativo_ensemble,2025-2026,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+WEGE3,QDL-E-hibrido_ablao,2008-2009,EXPLORATÓRIA,melhor componente -0.0132; incremental máximo +0.0111,5.1.0
+WEGE3,QDL-F-adaptativo_ensemble,2008-2009,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+WEGE3,QDL-E-hibrido_ablao,2020-2020,EXPLORATÓRIA,melhor componente +0.0640; incremental máximo +0.0117,5.1.0
+WEGE3,QDL-F-adaptativo_ensemble,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+WEGE3,QDL-E-hibrido_ablao,2025-2026,EXPLORATÓRIA,melhor componente -0.0430; incremental máximo +0.0246,5.1.0
+WEGE3,QDL-F-adaptativo_ensemble,2025-2026,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+VALE3,QDL-E-hibrido_ablao,2008-2009,DESCARTADA,melhor componente +0.0605; incremental máximo -0.0144,5.1.0
+VALE3,QDL-F-adaptativo_ensemble,2008-2009,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+VALE3,QDL-E-hibrido_ablao,2020-2020,EXPLORATÓRIA,melhor componente +0.0449; incremental máximo +0.0325,5.1.0
+VALE3,QDL-F-adaptativo_ensemble,2020-2020,EXPLORATÓRIA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+VALE3,QDL-E-hibrido_ablao,2025-2026,DESCARTADA,melhor componente +0.0016; incremental máximo -0.0016,5.1.0
+VALE3,QDL-F-adaptativo_ensemble,2025-2026,DESCARTADA,seleção adaptativa/ensemble sem edge consistente,5.1.0
+PORTFOLIO,QDL-G-portfolio,2008-2009,EXPLORATÓRIA,portfólio -0.0150 vs B&H -0.3252,5.1.0
+PORTFOLIO,QDL-G-portfolio,2020-2020,DESCARTADA,portfólio +0.0525 vs B&H +1.6538,5.1.0
+PORTFOLIO,QDL-G-portfolio,2025-2026,DESCARTADA,portfólio -0.0779 vs B&H +0.3149,5.1.0

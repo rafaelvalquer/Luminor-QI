@@ -1,7 +1,7 @@
 {
   "campanha": "QDL-D/E/F/G V6.2",
   "motor_versao": "5.1.0",
-  "gerado_em": "2026-12-24T10:17:02.496185",
+  "gerado_em": "2026-12-24T10:42:21.435235",
   "registros": [
     {
       "ativo": "ITUB4",
@@ -259,6 +259,7 @@
     {
       "ativo": "ITUB4",
       "periodo": "2008-2009",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": 0.009574,
         "v6_exp_02_momentum_risco": -0.010342
@@ -277,6 +278,7 @@
     {
       "ativo": "ITUB4",
       "periodo": "2008-2009",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": -0.003728,
       "h26_volume": -0.004715,
       "ensemble_4_componentes": -0.008697,
@@ -289,6 +291,7 @@
     {
       "ativo": "ITUB4",
       "periodo": "2020-2020",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.03505,
         "v6_exp_02_momentum_risco": 0.008386
@@ -307,6 +310,7 @@
     {
       "ativo": "ITUB4",
       "periodo": "2020-2020",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 7e-06,
       "h26_volume": 0.016771,
       "ensemble_4_componentes": -0.022548,
@@ -319,6 +323,7 @@
     {
       "ativo": "ITUB4",
       "periodo": "2025-2026",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.032428,
         "v6_exp_02_momentum_risco": -0.023322
@@ -337,6 +342,7 @@
     {
       "ativo": "ITUB4",
       "periodo": "2025-2026",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": -0.007069,
       "h26_volume": -0.032384,
       "ensemble_4_componentes": -0.059951,
@@ -349,6 +355,7 @@
     {
       "ativo": "PETR4",
       "periodo": "2008-2009",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.018723,
         "v6_exp_02_momentum_risco": -0.039325
@@ -367,6 +374,7 @@
     {
       "ativo": "PETR4",
       "periodo": "2008-2009",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 0.001625,
       "h26_volume": 0.001991,
       "ensemble_4_componentes": -0.012795,
@@ -379,6 +387,7 @@
     {
       "ativo": "PETR4",
       "periodo": "2020-2020",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.038221,
         "v6_exp_02_momentum_risco": 0.002043
@@ -397,6 +406,7 @@
     {
       "ativo": "PETR4",
       "periodo": "2020-2020",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 0.030386,
       "h26_volume": 0.009248,
       "ensemble_4_componentes": 0.028541,
@@ -409,6 +419,7 @@
     {
       "ativo": "PETR4",
       "periodo": "2025-2026",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.045523,
         "v6_exp_02_momentum_risco": 0.003632
@@ -427,6 +438,7 @@
     {
       "ativo": "PETR4",
       "periodo": "2025-2026",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 0.02773,
       "h26_volume": 0.007002,
       "ensemble_4_componentes": -0.01007,
@@ -439,6 +451,7 @@
     {
       "ativo": "WEGE3",
       "periodo": "2008-2009",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.01322,
         "v6_exp_02_momentum_risco": -0.034826
@@ -457,6 +470,7 @@
     {
       "ativo": "WEGE3",
       "periodo": "2008-2009",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": -0.02025,
       "h26_volume": -0.012669,
       "ensemble_4_componentes": -0.040309,
@@ -469,6 +483,7 @@
     {
       "ativo": "WEGE3",
       "periodo": "2020-2020",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": 0.057783,
         "v6_exp_02_momentum_risco": 0.064038
@@ -487,6 +502,7 @@
     {
       "ativo": "WEGE3",
       "periodo": "2020-2020",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 0.105765,
       "h26_volume": 0.077683,
       "ensemble_4_componentes": 0.081043,
@@ -499,6 +515,7 @@
     {
       "ativo": "WEGE3",
       "periodo": "2025-2026",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.043034,
         "v6_exp_02_momentum_risco": -0.043191
@@ -517,6 +534,7 @@
     {
       "ativo": "WEGE3",
       "periodo": "2025-2026",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": -0.026074,
       "h26_volume": -0.057465,
       "ensemble_4_componentes": -0.058561,
@@ -529,6 +547,7 @@
     {
       "ativo": "VALE3",
       "periodo": "2008-2009",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": 0.060481,
         "v6_exp_02_momentum_risco": -0.001132
@@ -547,6 +566,7 @@
     {
       "ativo": "VALE3",
       "periodo": "2008-2009",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 0.003782,
       "h26_volume": 0.032638,
       "ensemble_4_componentes": -0.014389,
@@ -559,6 +579,7 @@
     {
       "ativo": "VALE3",
       "periodo": "2020-2020",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": 0.017466,
         "v6_exp_02_momentum_risco": 0.044889
@@ -577,6 +598,7 @@
     {
       "ativo": "VALE3",
       "periodo": "2020-2020",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": 0.012458,
       "h26_volume": 0.062998,
       "ensemble_4_componentes": 0.042505,
@@ -589,6 +611,7 @@
     {
       "ativo": "VALE3",
       "periodo": "2025-2026",
+      "estrategia": "QDL-E-hibrido_ablao",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.047581,
         "v6_exp_02_momentum_risco": 0.001621
@@ -607,6 +630,7 @@
     {
       "ativo": "VALE3",
       "periodo": "2025-2026",
+      "estrategia": "QDL-F-adaptativo_ensemble",
       "adaptativo_nao_operar": -0.054137,
       "h26_volume": -0.001058,
       "ensemble_4_componentes": -0.042244,
@@ -618,6 +642,7 @@
     },
     {
       "ativo": "PORTFOLIO",
+      "estrategia": "QDL-G-portfolio",
       "periodo": "2008-2009",
       "componentes": {
         "v6_exp_01_reversao_robusta": 0.037503188687495026,
@@ -633,6 +658,7 @@
     },
     {
       "ativo": "PORTFOLIO",
+      "estrategia": "QDL-G-portfolio",
       "periodo": "2020-2020",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.00043393345577880105,
@@ -648,6 +674,7 @@
     },
     {
       "ativo": "PORTFOLIO",
+      "estrategia": "QDL-G-portfolio",
       "periodo": "2025-2026",
       "componentes": {
         "v6_exp_01_reversao_robusta": -0.15713164624830467,
