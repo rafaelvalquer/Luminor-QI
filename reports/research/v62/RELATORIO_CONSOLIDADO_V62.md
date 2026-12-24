@@ -34,11 +34,14 @@ vantagem operacional — sem reduzir critérios e sem inventar resultados.
   PETR4 −0,133→−0,046) mas permanece negativo e não sobrevive a custos caros.
   reversao_adaptativa converteu para 0 trades OOS. Ver `otimizacao/`.
 - **Otimização comparativa (20 trials/arm):** Optuna vs NSGA-II vs GA vs
-  aleatório. GA/Optuna deram o melhor OOS em momentum_risco (ITUB4 −0,0553;
-  PETR4 −0,0493) vs default (−0,107/−0,133), mas todos negativos e sem
-  sobrevivência a custos caros. reversao_adaptativa converteu para 0 trades
-  (penalidade de sensibilidade seleciona região sem atividade) — documentado.
-  Ver `otimizacao_comparativa/`.
+  aleatório, com cap na penalidade de sensibilidade (−0,05) + bônus de atividade
+  (evita colapso para 0 trades) e confirmação aninhada. momentum_risco: GA/Optuna
+  melhores OOS (ITUB4 −0,0553; PETR4 −0,0493) vs default (−0,107/−0,133), mas
+  negativos e sem sobrevivência a custos caros; nested treino pode ser positivo
+  (PETR4 +0,09/+0,12) enquanto OOS negativo → sinal de overfitting/instabilidade.
+  reversao_adaptativa: arms degeneram para 0 trades/score 0 (região sem atividade),
+  documentado como limite do critério; default negativo/não robusto. Ver
+  `otimizacao_comparativa/`.
 - **Reexecução QDL-D/E/F/G (50 registros):** QDL-D-GP 23 DESCARTADA (correlação
   treino ~0,04); QDL-E híbridos com ablação; QDL-F adaptativo/ensemble/H-26
   volume; QDL-G portfólio vs B&H. 35 DESCARTADA e 15 EXPLORATÓRIA (positivos

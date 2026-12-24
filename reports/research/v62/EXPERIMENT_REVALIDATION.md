@@ -61,7 +61,12 @@ Ver: `reports/research/v62/qdl_v62/qdl_v62_resultados.{json,csv,md}`.
   inner-train e teste externo, purga/embargo, com testes adversariais. Otimização
   comparativa (Optuna/NSGA-II/GA/aleatório, 20 trials) e reexecução QDL-D/E/F/G
   (50 registros: 35 DESCARTADA, 15 EXPLORATÓRIA) — ver
-  `otimizacao_comparativa/` e `qdl_def_q62/`. Tests de look-ahead no walk-forward aprovados.
+   `otimizacao_comparativa/` e `qdl_def_q62/`. Tests de look-ahead no walk-forward aprovados.
+   Comparativa com cap na penalidade (−0,05) + bônus de atividade e confirmação
+   aninhada: momentum_risco GA/Optuna melhores OOS (ITUB4 −0,0553; PETR4 −0,0493)
+   vs default (−0,107/−0,133), negativos/sem sobrevivência; nested treino positivo
+   (PETR4 +0,09/+0,12) com OOS negativo → overfitting/instabilidade;
+   reversao_adaptativa degenera para 0 trades/score 0 (limitação documentada).
 - Otimização (`otimizacao/`): Optuna TPE vs aleatório, 25 trials cada, seleção
   só no treino (2010-2018), OOS único (2019-2026), penalidade de sensibilidade
   ±20% e turnover. momentum_risco melhorou OOS vs default/control (ITUB4

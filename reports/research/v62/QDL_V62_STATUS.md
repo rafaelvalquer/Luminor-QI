@@ -28,9 +28,12 @@
 - ETAPA 7/18: otimização após validação em duas fases:
   (a) Optuna vs aleatório, 25 trials, penalidade de sensibilidade/turnover,
   OOS único (momentum_risco melhorou OOS vs default/controle, ainda negativo);
-  (b) comparativa Optuna vs NSGA-II vs GA vs aleatório, 20 trials cada: GA/Optuna
-  melhores OOS em momentum_risco (−0,055/−0,049) vs default (−0,107/−0,133), todos
-  negativos/sem sobrevivência; reversao_adaptativa → 0 trades (penalidade). Ver
+  (b) comparativa Optuna vs NSGA-II vs GA vs aleatório, 20 trials cada, com cap
+  na penalidade de sensibilidade (−0,05) + bônus de atividade e confirmação
+  aninhada: GA/Optuna melhores OOS em momentum_risco (−0,055/−0,049) vs default
+  (−0,107/−0,133), todos negativos/sem sobrevivência; nested treino pode ser
+  positivo (PETR4 +0,09/+0,12) com OOS negativo → overfitting/instabilidade;
+  reversao_adaptativa degenera para 0 trades/score 0 (limitação documentada). Ver
   `otimizacao/` e `otimizacao_comparativa/`.
 - Reexecução QDL-D/E/F/G no pipeline corrigido (50 registros): QDL-D-GP 23
   DESCARTADA (correlação treino ~0,04); QDL-E híbridos+ablação; QDL-F
