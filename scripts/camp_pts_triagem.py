@@ -72,19 +72,15 @@ def main():
     print(f"Painel: {P.shape[0]} datas x {P.shape[1]} ativos")
 
     # CDI como serie diaria
-    cdi = fetch_sgs(12, args.ini, args.fim)
-    if cdi and len(cdi) > 0:
-        cdi_df = pd.DataFrame(cdi, columns=["data", "valor"])
-        cdi_df["data"] = pd.to_datetime(cdi_df["data"])
-        # SGS 12 = percentual ao dia -> decimal diario
-        cdi_df["taxa_diaria"] = cdi_df["valor"] / 100.0
-        cdi_series = cdi_df.set_index("data")["taxa_diaria"]
-        # capitalizacao direta pela taxa diaria
-        taxa_series = cdi_series.reindex(P.index).ffill().bfill()
-        # fallback: se ainda NaN, usar ultimo valor valido
-        taxa_series = taxa_series.ffill().bfill()
+    from core.macro.cdi import cdi_diario_decimal, cdi_para_taxa_aa_series
+    cdi_series = cdi_diario_decimal(args.ini, args.fim)
+    if len(cdi_series) > 0:
+        taxa_series = cdi_para_taxa_aa_series(cdi_series)
+        taxa_series = taxa_series.reindex(P.index).ffill()
+        # sem bfill: NaN restante = 0 (sem capitalizacao)
+        taxa_series = taxa_series.fillna(0.0)
+        print(f"CDI medio diario: {cdi_series.mean():.4%} -> AA: {cdi_para_taxa_aa_series(cdi_series).iloc[0]:.2%}")
     else:
-        # sem dados reais: classificar como exploratorio
         print("AVISO: CDI indisponivel - resultados classificados como EXPLORATORIOS")
         taxa_series = pd.Series(0.0, index=P.index)
     print(f"CDI medio: {float(taxa_series.mean()):.4%}")

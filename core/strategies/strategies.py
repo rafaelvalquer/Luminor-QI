@@ -212,10 +212,13 @@ def donchian_breakout(precos: Sequence[float], i: int, window: int = 20,
     return 0
 
 
-# --- Supertrend (OHLC real) ---
+# --- Supertrend (TradingView oficial, bandas persistentes + estado) ---
 def supertrend(precos: Sequence[float], i: int, window: int = 10, mult: float = 3.0,
                high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
-    """Supertrend tradicional usando True Range e ATR de Wilder."""
+    """Supertrend tradicional com bandas persistentes e estado de tendencia.
+
+    Referencia: TradingView Supertrend.
+    """
     if i < window + 1:
         return 0
     closes = np.asarray(precos[: i + 1], dtype=float)
@@ -225,27 +228,63 @@ def supertrend(precos: Sequence[float], i: int, window: int = 10, mult: float = 
     else:
         highs = closes
         lows = closes
+    n = len(closes)
     # True Range
-    tr = np.zeros(len(closes))
+    tr = np.zeros(n)
     tr[0] = highs[0] - lows[0]
-    for j in range(1, len(closes)):
+    for j in range(1, n):
         tr[j] = max(highs[j] - lows[j], abs(highs[j] - closes[j - 1]), abs(lows[j] - closes[j - 1]))
     # ATR Wilder
-    atr_arr = np.full(len(closes), np.nan)
+    atr_arr = np.full(n, np.nan)
     atr_arr[window - 1] = np.mean(tr[:window])
-    for j in range(window, len(closes)):
+    for j in range(window, n):
         atr_arr[j] = (atr_arr[j - 1] * (window - 1) + tr[j]) / window
-    a = atr_arr[-1]
-    if not math.isfinite(a) or a <= 0:
+
+    # bandas basicas
+    hl2 = (highs + lows) / 2.0
+    basic_upper = hl2 + mult * atr_arr
+    basic_lower = hl2 - mult * atr_arr
+
+    # bandas finais persistentes
+    final_upper = np.full(n, np.nan)
+    final_lower = np.full(n, np.nan)
+    st = np.full(n, np.nan)  # supertrend
+    for j in range(window, n):
+        if j == window:
+            final_upper[j] = basic_upper[j]
+            final_lower[j] = basic_lower[j]
+        else:
+            # final upper
+            if basic_upper[j] < final_upper[j - 1] or closes[j - 1] > final_upper[j - 1]:
+                final_upper[j] = basic_upper[j]
+            else:
+                final_upper[j] = final_upper[j - 1]
+            # final lower
+            if basic_lower[j] > final_lower[j - 1] or closes[j - 1] < final_lower[j - 1]:
+                final_lower[j] = basic_lower[j]
+            else:
+                final_lower[j] = final_lower[j - 1]
+        # supertrend state
+        if j == window:
+            st[j] = final_upper[j] if closes[j] <= final_upper[j] else final_lower[j]
+        else:
+            if st[j - 1] == final_upper[j - 1] and closes[j] <= final_upper[j]:
+                st[j] = final_upper[j]
+            elif st[j - 1] == final_upper[j - 1] and closes[j] > final_upper[j]:
+                st[j] = final_lower[j]
+            elif st[j - 1] == final_lower[j - 1] and closes[j] >= final_lower[j]:
+                st[j] = final_lower[j]
+            elif st[j - 1] == final_lower[j - 1] and closes[j] < final_lower[j]:
+                st[j] = final_upper[j]
+            else:
+                st[j] = st[j - 1]
+
+    # sinal: 1 se close > supertrend (tendencia de alta), -1 se close < supertrend
+    if not math.isfinite(st[-1]):
         return 0
-    hl2 = (highs[-1] + lows[-1]) / 2
-    upper_band = hl2 + mult * a
-    lower_band = hl2 - mult * a
-    close = closes[-1]
-    # estado de tendencia: persistir bandas
-    if close > upper_band:
+    if closes[-1] > st[-1]:
         return 1
-    if close < lower_band:
+    if closes[-1] < st[-1]:
         return -1
     return 0
 
