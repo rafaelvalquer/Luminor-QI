@@ -173,7 +173,11 @@ class MotorExecucao:
                 if idx_sinal_exec < 0:
                     continue
                 d_sig, _, _, _, p_sig = hist[ticker][idx_sinal_exec]
-                acao = int(sinal(ticker, d_sig, p_sig))
+                try:
+                    acao = int(sinal(ticker, d_sig, p_sig))
+                except TypeError:
+                    # Sinal no estilo API: (precos_lista, indice) -> int
+                    acao = int(sinal([p_sig], idx_sinal_exec))
                 if acao == 0:
                     continue
                 # Compra apenas se nao tem posicao. Venda sempre processa
