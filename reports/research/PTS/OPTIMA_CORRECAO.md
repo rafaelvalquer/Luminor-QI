@@ -171,3 +171,36 @@ nem no treino (todos os `treino_excesso` são negativos), o que reforça a
 necessidade de mais trials e de validação multiobjetivo. Este registro
 substitui a tabela V7.4 para fins de leitura atual; a tabela antiga permanece
 para auditoria (objetivo/embargo anteriores).
+
+## V7.5.2 — NSGA-II 80 trials e avaliação 5+20 ativos — 2026-12-25
+
+NSGA-II com 80 trials por estratégia no treino 2021-2024 e avaliação fora da
+amostra em 2025-2026 (5 ativos) e 2021-2026 (20 ativos), com CDI acumulado
+de referência. O avaliador filtra sentinelas, turtle inválido e duplicatas por
+parâmetros, e limita a 8 pontos por estratégia (32 no total). Todos os pontos
+terminaram `ok`; o principal teve 20/20 ativos em todos.
+
+| Estratégia | Pareto único | Máx. excesso treino | Positivas 5 ativos | Média 5 ativos | Positivas 20 ativos | Média 20 ativos | Mediana 20 ativos |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sma_cross_adx | 42 | -33,31% | 0/8 | -3,870% | 4-10/20 | -0,426% a +1,496% | -2,929% a +0,319% |
+| breakout | 33 | -50,54% | 0/8 | -2,698% | 5-6/20 | +0,345% a +0,509% | -1,763% a -1,089% |
+| turtle_trading | 29 | -33,99% | 8/8 | +7,010% | 8-10/20 | +0,564% a +1,183% | -1,860% a +1,226% |
+| donchian_breakout | 20 | -42,48% | 6/8 | +3,344% | 4-9/20 | +0,235% a +1,479% | -3,456% a -0,286% |
+
+CDI acumulado: 30,0455% (2025-2026) e 91,2903% (2021-2026). Nenhum dos 32
+pontos bate o CDI. Melhor teste 5 ativos: donchian 13 (+9,9854%; 20 ativos
++0,6281%, 8/20) e turtle 37/9 (+8,2475%; 20 ativos +0,5777%, 10/20). Melhor
+média 20 ativos: donchian 36 (+1,4792%; teste -4,3013%, 4/20) e turtle
+65/11 (+1,1825%; teste +7,9101%, 10/20). A melhor média de 20 ativos não tem
+o melhor teste, e a melhor combinação de teste e 20 ativos não aparece na
+frente; isso é mais um sinal de que a escolha por 25/80 trials não é robusta.
+
+Ressalvas: breakout 91-99 tem teste5 idêntico (-2,6983%) porque os sinais de
+2025-2026 são idênticos; o principal de 20 ativos separa 91/92/93 (6/20) de
+96/97/98/99 (5/20). Turtle 39/14 e 95/14 têm trades/retornos idênticos no
+período (os sinais diferem, mas as operações não), o que é insensibilidade
+do período, não erro do pipeline. O avaliador manteve os pontos distintos.
+
+Não houve promoção. Próximo: 100/500/1000 trials/janela, otimização nos 20
+ativos e novas sementes; só registrar promoção após evidência estável e fora
+da amostra.

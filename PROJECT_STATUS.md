@@ -196,3 +196,24 @@ V7.5.1 (2026-12-25) — Walk-forward final 25 trials/janela (corrigido):
 - Substitui a tabela V7.4 (valores anteriores, objetivo/embargo anteriores);
   registro antigo fica para auditoria. Proximo: resultados NSGA-II 80 e 100-1000
   trials/janela antes de qualquer promocao.
+
+V7.5.2 (2026-12-25) — NSGA-II 80 trials e avaliacao 5+20 ativos:
+- NSGA-II 80/estrategia: frente unica 42 (sma), 33 (breakout), 29 (turtle) e
+  20 (donchian); max excesso treino -33,31%, -50,54%, -33,99% e -42,48%;
+  0 sentinelas e 0 turtle invalido. O avaliador filtra sentinela/turtle invalido,
+  deduplica por params e limita a 8 pontos/estrategia (32 no total).
+- 32 pontos, todos status ok e 20/20 no principal. Teste 5 ativos: 14/32
+  positivas; turtle 8/8 (+6,613% a +8,248%), donchian 6/8 (-4,301% a +9,985%),
+  sma 0/8 (-9,515% a -0,766%) e breakout 0/8 (-2,698% fixo). Medias: sma
+  -3,870%, breakout -2,698%, turtle +7,010% e donchian +3,344%.
+- Principal 20: 4-10 positivas/20; medias -0,426% a +1,479%; medianas -3,456%
+  a +1,226% (exc. turtle 37/9 +1,226%). CDI teste 30,0455% e principal
+  91,2903%; nenhum ponto bate o CDI. Melhor teste: donchian 13 +9,9854%
+  (20 ativos +0,6281%, 8/20); melhor media 20 ativos: donchian 36 +1,4792%
+  (teste -4,3013%, 4/20).
+- Ressalva: breakout 91-99 tem teste5 identico (-2,6983%) porque os sinais
+  2025-2026 sao identicos; o principal20 separa 91/92/93 (6/20) de
+  96/97/98/99 (5/20). Turtle 39/14 e 95/14 resultados/trades identicos no
+  periodo (sinais diferem), mas nao e erro de pipeline.
+- Sem promocao. Proximo: 100/500/1000 trials/janela, otimizacao 20 ativos e
+  novas sementes antes de qualquer promocao.
