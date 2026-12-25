@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import optuna
 
@@ -21,12 +22,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from scripts.camp_pts_motor import _carregar_series
-from core.execution.engine import MotorExecucao, ExecucaoConfig
+from core.execution.engine import ExecucaoConfig, MotorExecucao
 from core.execution.gestor_posicao import gestor_stop_alvo
+from core.macro.cdi import cdi_diario_decimal
 from core.research.dados import _construir_sinal
 from core.strategies.strategies import ESTRATEGIAS
-from core.macro.cdi import cdi_diario_decimal
+from scripts.camp_pts_motor import _carregar_series
 
 ATIVOS_5 = ["ITUB4", "BBAS3", "PETR4", "VALE3", "WEGE3"]
 TREINO = (2021, 2024)
@@ -115,27 +116,37 @@ def _executar(series, nome, params_opt, cfg, cdi=None):
             "params_strat": params_strat, "reconciliado": res.reconciliado}
 
 
+def _sugerir_params(trial, nome):
+    """Sugere parametros OPTUNA para uma estrategia.
+
+    Retorna None quando o espaco e invalido (fast >= slow no SMA, turtle
+    com entry_w <= exit_w), mantendo o mesmo comportamento da objective original.
+    """
+    if nome == "sma_cross_adx":
+        f = trial.suggest_int("fast", 10, 50)
+        s = trial.suggest_int("slow", 20, 200)
+        if f >= s:
+            return None
+        return {"fast": f, "slow": s, "adx_w": 14,
+                "adx_lim": trial.suggest_float("adx_lim", 15.0, 40.0)}
+    if nome == "breakout":
+        return {"fast": trial.suggest_int("fast", 10, 100)}
+    if nome == "turtle_trading":
+        f = trial.suggest_int("fast", 10, 100)
+        s = trial.suggest_int("slow", 5, 50)
+        if not _turtle_valido(f, s):
+            return None
+        return {"fast": f, "slow": s}
+    if nome == "donchian_breakout":
+        return {"fast": trial.suggest_int("fast", 10, 100)}
+    return None
+
+
 def _make_obj(nome, series, cfg):
     def objective(trial):
-        if nome == "sma_cross_adx":
-            f = trial.suggest_int("fast", 10, 50)
-            s = trial.suggest_int("slow", 20, 200)
-            if f >= s:
-                return -1.0
-            p = {"fast": f, "slow": s, "adx_w": 14, "adx_lim": trial.suggest_float("adx_lim", 15.0, 40.0)}
-        elif nome == "breakout":
-            p = {"fast": trial.suggest_int("fast", 10, 100)}
-        elif nome == "turtle_trading":
-            f = trial.suggest_int("fast", 10, 100)
-            s = trial.suggest_int("slow", 5, 50)
-            if not _turtle_valido(f, s):
-                return -1.0
-            p = {"fast": f, "slow": s}
-        elif nome == "donchian_breakout":
-            p = {"fast": trial.suggest_int("fast", 10, 100)}
-        else:
+        p = _sugerir_params(trial, nome)
+        if p is None:
             return -1.0
-
         r = _executar(series, nome, p, cfg)
         if r["status"] != "ok":
             # Penaliza status != ok sem ocultar detalhe
@@ -145,9 +156,72 @@ def _make_obj(nome, series, cfg):
     return objective
 
 
-def _tune(nome, series, cfg, n_trials):
+_WORKER = {}
+
+
+def _init_worker(series, cfg, nome):
+    _WORKER["series"] = series
+    _WORKER["cfg"] = cfg
+    _WORKER["nome"] = nome
+
+
+def _worker_eval(params):
+    r = _executar(_WORKER["series"], _WORKER["nome"], params, _WORKER["cfg"])
+    valor = r["retorno"] if r["status"] == "ok" else -1.0
+    return valor, r["status"], r["detalhe"], r["ordens"], r.get("params_strat")
+
+
+def _tune_parallel(nome, series, cfg, n_trials, workers=16, seed=42):
+    """Otimiza TPE com processos paralelos e exatamente n_trials trials.
+
+    O pai proponha lotes de `workers` trials via study.ask(), envia os
+    parametros para um ProcessPoolExecutor e registra os resultados em ordem
+    de numero de trial. Isso preserva o TPE e evita o bloqueio por GIL do
+    otimizador em threads.
+    """
     study = optuna.create_study(direction="maximize",
-                               sampler=optuna.samplers.TPESampler(seed=42))
+                               sampler=optuna.samplers.TPESampler(seed=seed))
+    with ProcessPoolExecutor(max_workers=workers,
+                            initializer=_init_worker,
+                            initargs=(series, cfg, nome)) as ex:
+        while len(study.trials) < n_trials:
+            remaining = n_trials - len(study.trials)
+            size = min(workers, remaining)
+            batch = []
+            for _ in range(size):
+                trial = study.ask()
+                params = _sugerir_params(trial, nome)
+                if params is None:
+                    study.tell(trial, -1.0)
+                    continue
+                batch.append((trial, params))
+
+            if not batch:
+                raise RuntimeError(f"nenhum parametro valido para {nome}")
+
+            futures = {ex.submit(_worker_eval, p): t for t, p in batch}
+            resultados = {}
+            for fut in as_completed(futures):
+                trial = futures[fut]
+                try:
+                    resultados[trial.number] = fut.result()
+                except Exception as exc:
+                    resultados[trial.number] = (-1.0, "falta", f"worker: {exc}", 0, None)
+
+            for trial, _params in sorted(batch, key=lambda x: x[0].number):
+                valor = resultados[trial.number][0]
+                study.tell(trial, valor)
+
+            print(f"    [{nome}] trials {len(study.trials)}/{n_trials} "
+                  f"best={study.best_value:+.6f}", flush=True)
+
+    return study.best_params, study.best_value, study
+
+
+def _tune(nome, series, cfg, n_trials, seed=42):
+    """Otimizacao sequencial (padrao antigo do CLI camp_pts_optima.py)."""
+    study = optuna.create_study(direction="maximize",
+                               sampler=optuna.samplers.TPESampler(seed=seed))
     study.optimize(_make_obj(nome, series, cfg), n_trials=n_trials)
     return study.best_params, study.best_value
 
