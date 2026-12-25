@@ -1,0 +1,317 @@
+[
+  {
+    "estrategia": "breakout",
+    "cenario": "sem_gestao",
+    "retorno": -0.2809784229836235,
+    "ordens": 74,
+    "custos": 47620.13014256549,
+    "maxdd": 30.784718565644535,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "cenario": "stop_alvo",
+    "retorno": -0.12055781772881047,
+    "ordens": 176,
+    "custos": 168499.96033829844,
+    "maxdd": 16.921627524686105,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "cenario": "stop_alvo_trailing",
+    "retorno": -0.31936842185361547,
+    "ordens": 238,
+    "custos": 223328.22723317114,
+    "maxdd": 32.407158721370386,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "cenario": "parcial_25pct_2pct",
+    "retorno": -0.12186044979004174,
+    "ordens": 181,
+    "custos": 169599.60837469914,
+    "maxdd": 16.88527196649039,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "cenario": "parcial_50pct_5pct",
+    "retorno": -0.12483424699771928,
+    "ordens": 181,
+    "custos": 169389.16461682896,
+    "maxdd": 17.04918071636744,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "cenario": "parcial_dupla",
+    "retorno": -0.12065470226172714,
+    "ordens": 186,
+    "custos": 170326.80588436755,
+    "maxdd": 17.084779431576088,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "cenario": "parcial_dupla_trailing",
+    "retorno": -0.32208047794005357,
+    "ordens": 245,
+    "custos": 223048.46348328935,
+    "maxdd": 32.69992125395876,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "sem_gestao",
+    "retorno": -0.05610205943535829,
+    "ordens": 306,
+    "custos": 241790.52140173104,
+    "maxdd": 18.497151206207626,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "stop_alvo",
+    "retorno": -0.2687756483247451,
+    "ordens": 506,
+    "custos": 383504.0853945103,
+    "maxdd": 32.05927322433646,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "stop_alvo_trailing",
+    "retorno": -0.8478940593798273,
+    "ordens": 1348,
+    "custos": 626865.9351422677,
+    "maxdd": 84.78940593798274,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "parcial_25pct_2pct",
+    "retorno": -0.2647673131380027,
+    "ordens": 513,
+    "custos": 389279.14881602215,
+    "maxdd": 32.078291312990146,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "parcial_50pct_5pct",
+    "retorno": -0.27453369749529255,
+    "ordens": 511,
+    "custos": 381109.18736361706,
+    "maxdd": 31.918964126217887,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "parcial_dupla",
+    "retorno": -0.27019637906819494,
+    "ordens": 516,
+    "custos": 384056.8870034649,
+    "maxdd": 31.9684868423236,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "cenario": "parcial_dupla_trailing",
+    "retorno": -0.847664337627217,
+    "ordens": 1354,
+    "custos": 628576.9869905487,
+    "maxdd": 84.76643376272169,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "sem_gestao",
+    "retorno": -0.20521245697441093,
+    "ordens": 64,
+    "custos": 45378.59160807992,
+    "maxdd": 22.332527205287125,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "stop_alvo",
+    "retorno": -0.33655682757585803,
+    "ordens": 290,
+    "custos": 218881.13908985935,
+    "maxdd": 34.80753959101236,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "stop_alvo_trailing",
+    "retorno": -0.9291268865201296,
+    "ordens": 1894,
+    "custos": 679507.3658772854,
+    "maxdd": 92.94055591267576,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "parcial_25pct_2pct",
+    "retorno": -0.3518586248112625,
+    "ordens": 303,
+    "custos": 223132.22008158924,
+    "maxdd": 35.89386871588035,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "parcial_50pct_5pct",
+    "retorno": -0.32953240036920883,
+    "ordens": 299,
+    "custos": 226842.30944174356,
+    "maxdd": 33.76863948360874,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "parcial_dupla",
+    "retorno": -0.3514723445422925,
+    "ordens": 308,
+    "custos": 224247.57734564168,
+    "maxdd": 35.79371886858914,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "cenario": "parcial_dupla_trailing",
+    "retorno": -0.929222264446258,
+    "ordens": 1902,
+    "custos": 679168.7472514387,
+    "maxdd": 92.94671788562661,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "sem_gestao",
+    "retorno": -0.21112099183006916,
+    "ordens": 70,
+    "custos": 47441.12434995547,
+    "maxdd": 22.74321665062416,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "stop_alvo",
+    "retorno": -0.3577304987636162,
+    "ordens": 306,
+    "custos": 222187.53343223824,
+    "maxdd": 36.86777865608784,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "stop_alvo_trailing",
+    "retorno": -0.9350056249132725,
+    "ordens": 2008,
+    "custos": 691052.3135546192,
+    "maxdd": 93.52429308519764,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "parcial_25pct_2pct",
+    "retorno": -0.3649228618581264,
+    "ordens": 317,
+    "custos": 227083.4774105134,
+    "maxdd": 37.16575089983436,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "parcial_50pct_5pct",
+    "retorno": -0.3519705148141151,
+    "ordens": 315,
+    "custos": 230087.8176824058,
+    "maxdd": 35.96450432371113,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "parcial_dupla",
+    "retorno": -0.3646753905771145,
+    "ordens": 322,
+    "custos": 228207.0241403488,
+    "maxdd": 37.08056392171899,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "cenario": "parcial_dupla_trailing",
+    "retorno": -0.9350926290469934,
+    "ordens": 2016,
+    "custos": 690703.1007250148,
+    "maxdd": 93.52989943441855,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "sem_gestao",
+    "retorno": -0.27336330902187733,
+    "ordens": 188,
+    "custos": 131269.240267971,
+    "maxdd": 29.179869213703558,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "stop_alvo",
+    "retorno": -0.35059550331300215,
+    "ordens": 370,
+    "custos": 276419.5131880886,
+    "maxdd": 38.75252755052462,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "stop_alvo_trailing",
+    "retorno": -0.7436295138432442,
+    "ordens": 966,
+    "custos": 567132.7850152839,
+    "maxdd": 74.40373294610893,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "parcial_25pct_2pct",
+    "retorno": -0.35124119133348364,
+    "ordens": 377,
+    "custos": 279195.2538019179,
+    "maxdd": 38.94108837675982,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "parcial_50pct_5pct",
+    "retorno": -0.348778327430715,
+    "ordens": 375,
+    "custos": 277593.9786968751,
+    "maxdd": 37.893777158224914,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "parcial_dupla",
+    "retorno": -0.3404151607593707,
+    "ordens": 380,
+    "custos": 280727.61886032985,
+    "maxdd": 37.58777704587236,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "cenario": "parcial_dupla_trailing",
+    "retorno": -0.7433468716749576,
+    "ordens": 972,
+    "custos": 568793.4113132507,
+    "maxdd": 74.37551368995113,
+    "reconciliado": true
+  }
+]

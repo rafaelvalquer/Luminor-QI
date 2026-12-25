@@ -2,22 +2,16 @@
 
 Integrado ao MotorExecucao via parametro `gestor`.
 Distinguiria: entrada, manutencao, saida, ausencia de sinal.
-Suporta: stop, alvo, trailing ATR, realizacao parcial.
+Suporta: stop, alvo, trailing ATR, realizacao parcial por etapas.
 """
 from __future__ import annotations
 
 from typing import Any, Dict
 
-from core.execution.models import PosicaoPaper
 
-
-def _entrada_price(estado: Any, ticker: str) -> float:
-    st = estado.estado.get(ticker, {})
-    return float(st.get("entrada", 0.0) or 0.0)
-
-
-def _stop_atr(entrada: float, atr: float, mult: float) -> float:
-    return entrada - mult * atr
+def _etapa_key(etapa: dict) -> tuple:
+    """Chave única para identificar uma etapa de realizacao parcial."""
+    return (round(etapa.get("retorno", 0.0), 6), round(etapa.get("fracao", 0.0), 6))
 
 
 def gestor_stop_alvo(
@@ -31,7 +25,11 @@ def gestor_stop_alvo(
     alvo_pct: float = 0.10,
     trailing_pct: float = 0.0,
 ) -> None:
-    """Stop fixo, alvo fixo e trailing percentual sobre posicoes abertas."""
+    """Stop fixo, alvo fixo e trailing percentual sobre posicoes abertas.
+
+    Verifica stop/alvo usando maxima/minima do candle (gap realista).
+    Trailing atualiza o stop com base na maxima atingida desde a entrada.
+    """
     for ticker, st in list(estado.estado.items()):
         if st["qtd"] <= 0:
             continue
@@ -41,31 +39,29 @@ def gestor_stop_alvo(
         pos = estado.posicoes.get(ticker)
         if pos is None:
             continue
-        qtd = st["qtd"]
         stop = st["stop"]
         alvo = st["alvo"]
         minima = baixas.get(ticker, 0.0)
         maxima = altas.get(ticker, 0.0)
         abertura = aberturas.get(ticker, 0.0)
-        preco = precos.get(ticker, 0.0)
 
         # atualizar trailing (sobre alta maxima desde entrada)
         if trailing_pct > 0 and maxima > 0:
-            pico = getattr(pos, "pico", entrada)
+            pico = st.get("pico", entrada)
             pico = max(pico, maxima)
-            pos.pico = pico
+            st["pico"] = pico
             trailing_stop = pico * (1.0 - trailing_pct)
             if stop is None or trailing_stop > stop:
                 stop = trailing_stop
                 st["stop"] = stop
 
-        # stop com gap (usar minima para disparo, abertura para execucao)
+        # stop com gap: dispara na minima, executa na abertura (ou stop se pior)
         if stop is not None and minima > 0 and minima <= stop:
             preco_exec = min(abertura if abertura > 0 else stop, stop)
             estado.processar(ticker, -1, preco_exec, ts, motivo="stop")
             continue
 
-        # alvo com gap (usar maxima para disparo, abertura para execucao)
+        # alvo com gap: dispara na maxima, executa na abertura (ou alvo se melhor)
         if alvo is not None and maxima > 0 and maxima >= alvo:
             preco_exec = max(abertura if abertura > 0 else alvo, alvo)
             estado.processar(ticker, -1, preco_exec, ts, motivo="alvo")
@@ -85,7 +81,10 @@ def gestor_realizacao_parcial(
 
     `etapas`: lista de dict {"retorno": 0.02, "fracao": 0.25, "ajuste_stop": True}
     Quando o retorno da posicao atinge `retorno`, vende `fracao` da posicao.
-    Uma etapa so e aplicada uma vez por trade.
+    Cada etapa e aplicada apenas uma vez por trade (rastreado por chave de retorno+fracao).
+
+    Se `ajuste_stop` for True, o stop e movido para break-even (preco de entrada)
+    apos a realizacao parcial.
     """
     if not etapas:
         return
@@ -103,27 +102,25 @@ def gestor_realizacao_parcial(
             continue
         retorno = (preco - entrada) / entrada
 
-        realizado = getattr(pos, "parcial_realizada", 0.0)
-        etapas_usadas = getattr(pos, "etapas_usadas", set())
+        etapas_usadas: set = st.setdefault("etapas_usadas", set())
 
         for etapa in etapas:
-            etape_id = id(etapa)
-            if etape_id in etapas_usadas:
+            chave = _etapa_key(etapa)
+            if chave in etapas_usadas:
                 continue
             alvo_ret = etapa.get("retorno", 0.0)
             fracao = etapa.get("fracao", 0.0)
             if retorno >= alvo_ret:
-                estado.processar_parcial(ticker, fracao, preco, ts, motivo=f"parcial_{alvo_ret:.0%}")
-                etapas_usadas.add(etape_id)
+                estado.processar_parcial(ticker, fracao, preco, ts,
+                                         motivo=f"parcial_{alvo_ret:.0%}")
+                etapas_usadas.add(chave)
                 # ajustar stop para break-even se configurado
                 if etapa.get("ajuste_stop", False):
                     st["stop"] = entrada
-                # recarregar posicao atualizada
+                # recarregar posicao atualizada (pode ter sido zerada)
                 pos = estado.posicoes.get(ticker)
                 if pos is None:
                     break
-        pos.etapas_usadas = etapas_usadas
-        pos.parcial_realizada = realizado
 
 
 __all__ = ["gestor_stop_alvo", "gestor_realizacao_parcial"]
