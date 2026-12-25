@@ -1,0 +1,232 @@
+[
+  {
+    "estrategia": "sma_cross_adx",
+    "janela": [
+      2021,
+      2024,
+      2025,
+      2025
+    ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.11702062131493973,
+    "params_optuna": {
+      "fast": 40,
+      "slow": 45,
+      "adx_lim": 16.3377845165981
+    },
+    "params_estrategia": {
+      "fast": 40,
+      "slow": 45,
+      "adx_w": 14,
+      "adx_lim": 16.3377845165981
+    },
+    "treino": 0.24578762586996983,
+    "treino_status": "ok",
+    "treino_excesso": -0.15307234163991967,
+    "cdi_treino_acumulado": 0.47094927597737035,
+    "teste_status": "ok",
+    "teste": 0.00945934829967987,
+    "ordens_teste": 46,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "janela": [
+      2022,
+      2025,
+      2026,
+      2026
+    ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.24627475159877155,
+    "params_optuna": {
+      "fast": 14,
+      "slow": 69,
+      "adx_lim": 22.486686394828055
+    },
+    "params_estrategia": {
+      "fast": 14,
+      "slow": 69,
+      "adx_w": 14,
+      "adx_lim": 22.486686394828055
+    },
+    "treino": 0.22136046703723689,
+    "treino_status": "ok",
+    "treino_excesso": -0.2415854920761198,
+    "cdi_treino_acumulado": 0.6104128471653936,
+    "teste_status": "ok",
+    "teste": -0.14262648706202619,
+    "ordens_teste": 22,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "breakout",
+    "janela": [
+      2021,
+      2024,
+      2025,
+      2025
+    ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.09646247308700096,
+    "params_optuna": {
+      "fast": 96
+    },
+    "params_estrategia": {
+      "window": 96
+    },
+    "treino": -0.034429993950800486,
+    "treino_status": "ok",
+    "treino_excesso": -0.3435735536103869,
+    "cdi_treino_acumulado": 0.47094927597737035,
+    "teste_status": "ok",
+    "teste": 0.032962292324633546,
+    "ordens_teste": 6,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "breakout",
+    "janela": [
+      2022,
+      2025,
+      2026,
+      2026
+    ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.21835305989942166,
+    "params_optuna": {
+      "fast": 64
+    },
+    "params_estrategia": {
+      "window": 64
+    },
+    "treino": -0.006838427169619132,
+    "treino_status": "ok",
+    "treino_excesso": -0.3832875994633812,
+    "cdi_treino_acumulado": 0.6104128471653936,
+    "teste_status": "ok",
+    "teste": -0.11086515367134864,
+    "ordens_teste": 8,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "turtle_trading",
+    "janela": [
+      2021,
+      2024,
+      2025,
+      2025
+    ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.08468978704366248,
+    "params_optuna": {
+      "fast": 85,
+      "slow": 11
+    },
+    "params_estrategia": {
+      "entry_w": 85,
+      "exit_w": 11
+    },
+    "treino": 0.1674833663526245,
+    "treino_status": "ok",
+    "treino_excesso": -0.20630616879913033,
+    "cdi_treino_acumulado": 0.47094927597737035,
+    "teste_status": "ok",
+    "teste": 0.04642132462813198,
+    "ordens_teste": 32,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "turtle_trading",
+    "janela": [
+      2022,
+      2025,
+      2026,
+      2026
+    ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.1667482083330435,
+    "params_optuna": {
+      "fast": 79,
+      "slow": 11
+    },
+    "params_estrategia": {
+      "entry_w": 79,
+      "exit_w": 11
+    },
+    "treino": 0.14132828265277642,
+    "treino_status": "ok",
+    "treino_excesso": -0.29128217980767324,
+    "cdi_treino_acumulado": 0.6104128471653936,
+    "teste_status": "ok",
+    "teste": -0.052163878948287,
+    "ordens_teste": 34,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "janela": [
+      2021,
+      2024,
+      2025,
+      2025
+    ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.07697101862688804,
+    "params_optuna": {
+      "fast": 11
+    },
+    "params_estrategia": {
+      "window": 11
+    },
+    "treino": 0.04612042301058783,
+    "treino_status": "ok",
+    "treino_excesso": -0.2888127142824184,
+    "cdi_treino_acumulado": 0.47094927597737035,
+    "teste_status": "ok",
+    "teste": 0.055245746946212426,
+    "ordens_teste": 30,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "janela": [
+      2022,
+      2025,
+      2026,
+      2026
+    ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.2203202706374915,
+    "params_optuna": {
+      "fast": 60
+    },
+    "params_estrategia": {
+      "window": 60
+    },
+    "treino": 0.05776892440150494,
+    "treino_status": "ok",
+    "treino_excesso": -0.3431690971272602,
+    "cdi_treino_acumulado": 0.6104128471653936,
+    "teste_status": "ok",
+    "teste": -0.11310288470764573,
+    "ordens_teste": 10,
+    "detalhe": ""
+  }
+]

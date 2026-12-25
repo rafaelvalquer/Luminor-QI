@@ -14,13 +14,15 @@ from dataclasses import replace
 
 import numpy as np
 import pandas as pd
+import optuna
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from scripts.camp_pts_motor import _carregar_series, carregar_series_warmup
-from scripts.camp_pts_optima import _turtle_valido
+from scripts.camp_pts_optima import _turtle_valido, _sugerir_params
 from core.macro.cdi import cdi_acumulado
 from core.execution.engine import MotorExecucao, ExecucaoConfig
 from core.execution.gestor_posicao import gestor_stop_alvo
@@ -51,6 +53,64 @@ def split_com_embargo(fim_treino: int, ini_teste: int, meses: int = EMBARGO_MESE
             + pd.DateOffset(months=meses))
     inicio_declarado = pd.Timestamp(year=ini_teste, month=1, day=1)
     return max(alvo, inicio_declarado).date()
+
+
+_WF_WORKER = {}
+
+
+def _wf_init_worker(series, cfg, nome, janela_treino, cdi_tr):
+    _WF_WORKER["series"] = series
+    _WF_WORKER["cfg"] = cfg
+    _WF_WORKER["nome"] = nome
+    _WF_WORKER["janela_treino"] = janela_treino
+    _WF_WORKER["cdi_tr"] = cdi_tr
+
+
+def _wf_worker_eval(params):
+    r = _executar(_WF_WORKER["series"], _WF_WORKER["nome"], params, _WF_WORKER["cfg"],
+                   _WF_WORKER["cdi_tr"], _WF_WORKER["janela_treino"])
+    return r["retorno"] if r["status"] == "ok" else -1.0, r["status"], r.get("detalhe"), r.get("ordens", 0)
+
+
+def _tune_parallel(janela_treino, nome, cfg, n_trials, workers=16, seed=42):
+    series_treino = _carregar_series(ATIVOS_WF, janela_treino[0], janela_treino[1])
+    cdi_tr, _ = cdi_acumulado(*janela_treino)
+    study = optuna.create_study(direction="maximize",
+                               sampler=optuna.samplers.TPESampler(seed=seed))
+    with ProcessPoolExecutor(max_workers=workers,
+                            initializer=_wf_init_worker,
+                            initargs=(series_treino, cfg, nome, janela_treino, cdi_tr)) as ex:
+        while len(study.trials) < n_trials:
+            remaining = n_trials - len(study.trials)
+            size = min(workers, remaining)
+            batch = []
+            for _ in range(size):
+                trial = study.ask()
+                params = _sugerir_params(trial, nome)
+                if params is None:
+                    study.tell(trial, -1.0)
+                    continue
+                batch.append((trial, params))
+            if not batch:
+                raise RuntimeError(f"nenhum parametro valido para {nome}")
+            futures = {ex.submit(_wf_worker_eval, p): t for t, p in batch}
+            resultados = {}
+            for fut in as_completed(futures):
+                trial = futures[fut]
+                try:
+                    resultados[trial.number] = fut.result()
+                except Exception as exc:
+                    resultados[trial.number] = (-1.0, "falha", str(exc), 0)
+            for trial, _params in sorted(batch, key=lambda x: x[0].number):
+                valor_ret = resultados[trial.number][0]
+                if valor_ret is None or valor_ret == -1.0:
+                    study.tell(trial, -1.0)
+                else:
+                    excesso = (1.0 + valor_ret) / (1.0 + float(cdi_tr)) - 1.0
+                    study.tell(trial, excesso)
+            print(f"    [{nome}] trials {len(study.trials)}/{n_trials} "
+                  f"best={study.best_value:+.6f}", flush=True)
+    return study.best_params, study.best_value, series_treino, cdi_tr
 
 
 def _cdi_diario(ini, fim):
@@ -150,7 +210,6 @@ def _make_obj(janela_treino, nome, cfg, series_treino, cdi_tr):
 
 
 def _tune(janela_treino, nome, cfg, n_trials):
-    import optuna
     series_treino = _carregar_series(ATIVOS_WF, janela_treino[0], janela_treino[1])
     cdi_tr, _ = cdi_acumulado(*janela_treino)
     study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=42))
@@ -161,6 +220,8 @@ def _tune(janela_treino, nome, cfg, n_trials):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=N_TESTES)
+    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=os.path.join("reports", "research", "PTS", "walk_forward.json"))
     args = ap.parse_args()
 
@@ -181,7 +242,8 @@ def main() -> int:
             ini_teste = split_com_embargo(janela[1], janela[2], EMBARGO_MESES)
             print(f"    Teste efetivo: {ini_teste} a {janela[3]}-12-31 (embargo de {EMBARGO_MESES} mes)", flush=True)
             try:
-                best_opt, best_exc, series_treino, cdi_tr = _tune(janela[:2], nome, cfg, args.trials)
+                best_opt, best_exc, series_treino, cdi_tr = _tune_parallel(janela[:2], nome, cfg, args.trials,
+                                                               workers=args.workers, seed=args.seed)
                 r_treino = _executar(series_treino, nome, best_opt, cfg, cdi_tr, janela[:2])
                 series_teste, ini_d = carregar_series_warmup(ATIVOS_WF, ini_teste, janela[3], 250)
                 cdi_te, _ = cdi_acumulado(ini_teste, janela[3])
