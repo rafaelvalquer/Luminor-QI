@@ -82,6 +82,12 @@ def _default_params(nome: str) -> dict:
         return {"fast": 20, "slow": 60, "ema_w": 200}
     if nome == "sma_cross_adx":
         return {"fast": 20, "slow": 60, "adx_w": 14, "adx_lim": 25.0}
+    if nome == "hybrid_a":
+        return {"fast": 9, "slow": 21, "ema200_w": 200, "adx_w": 14, "adx_lim": 25.0}
+    if nome == "hybrid_b":
+        return {"st_w": 10, "st_mult": 3.0, "vol_window": 20, "vol_limiar": 1.0}
+    if nome == "hybrid_c":
+        return {"fast": 9, "slow": 21, "trend_w": 50}
     return {}
 
 

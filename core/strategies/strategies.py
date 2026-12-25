@@ -485,6 +485,73 @@ ESTRATEGIAS.update({
 })
 
 
+# --- Estrategias hibridas (P5-22) ---
+# Combinam sinais de entrada com filtros de regime e gestao de posicao.
+
+def hybrid_a(precos: Sequence[float], i: int,
+             fast: int = 9, slow: int = 21, ema200_w: int = 200,
+             adx_w: int = 14, adx_lim: float = 25.0) -> int:
+    """HYBRID-A: EMA cruzamento + EMA 200 (tendencia) + ADX (forca).
+
+    Compra apenas se: EMA curta cruzou acima da longa EMA close > EMA 200 E ADX >= limiar.
+    """
+    s = ema_cross(precos, i, fast=fast, slow=slow)
+    if s != 1:
+        return 0
+    if not filtro_ema200(precos, i, window=ema200_w):
+        return 0
+    if not filtro_adx(precos, i, window=adx_w, limiar=adx_lim):
+        return 0
+    return 1
+
+
+def hybrid_b(precos: Sequence[float], i: int,
+             st_w: int = 10, st_mult: float = 3.0,
+             vol_window: int = 20, vol_limiar: float = 1.0,
+             high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
+    """HYBRID-B: Supertrend + volume relativo.
+
+    Opera apenas se Supertrend sinaliza E volume acima da media.
+    """
+    s = supertrend(precos, i, window=st_w, mult=st_mult, high=high, low=low)
+    if s == 0:
+        return 0
+    # filtro de volume: precisa de volume historico
+    # Como na temos volume no sinal, usamos proxy: volatilidade recente como proxy de volume
+    if i < vol_window:
+        return 0
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    rets = np.diff(arr) / arr[:-1]
+    vol_recent = np.std(rets[-vol_window:])
+    vol_media = np.std(rets[-vol_window * 2:-vol_window]) if len(rets) >= vol_window * 2 else vol_recent
+    if vol_media <= 0 or vol_recent <= vol_media * vol_limiar:
+        return 0
+    return s
+
+
+def hybrid_c(precos: Sequence[float], i: int,
+             fast: int = 9, slow: int = 21,
+             trend_w: int = 50) -> int:
+    """HYBRID-C: Mediana cruzamento + inclinacao da media longa (tendencia semanal proxy).
+
+    Compra apenas se: mediana cruzou acima E media longa inclinada para cima.
+    """
+    s = median_cross(precos, i, fast=fast, slow=slow)
+    if s != 1:
+        return 0
+    if not filtro_inclinacao_media(precos, i, window=trend_w, lookback=5):
+        return 0
+    return 1
+
+
+# Registro de estrategias hibridas
+ESTRATEGIAS.update({
+    "hybrid_a": hybrid_a,
+    "hybrid_b": hybrid_b,
+    "hybrid_c": hybrid_c,
+})
+
+
 def lista_estrategias() -> list[str]:
     return list(ESTRATEGIAS)
 
@@ -494,6 +561,7 @@ __all__ = [
     "breakout", "estrategia_bollinger", "adx_strategy", "macd_strategy", "combinada",
     "donchian_breakout", "supertrend", "turtle_trading", "median_cross", "pullback_ema21",
     "sma_cross_ema200", "sma_cross_adx",
+    "hybrid_a", "hybrid_b", "hybrid_c",
     "filtro_ema200", "filtro_adx", "filtro_volume_relativo", "filtro_inclinacao_media",
     "aplicar_filtro",
     "ESTRATEGIAS", "lista_estrategias",
