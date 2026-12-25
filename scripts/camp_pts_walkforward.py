@@ -33,7 +33,7 @@ WF_JANELAS = [
     (2022, 2025, 2026, 2026),
 ]
 EMBARGO_MESES = 3
-N_TESTES = 10  # seed diferente por janela para robustez
+N_TESTES = 50  # trials por janela/estrategia (500/1000 fora do orcamento deste ciclo)
 
 
 def _cdi_diario(ini, fim):
@@ -45,7 +45,11 @@ def _cdi_diario(ini, fim):
 
 
 def _executar(janela, nome, params_opt, cfg, cdi_diario):
-    series = _carregar_series(ATIVOS_WF, janela[2], janela[3])
+    if len(janela) == 2:
+        ini, fim = janela
+    else:
+        ini, fim = janela[2], janela[3]
+    series = _carregar_series(ATIVOS_WF, ini, fim)
     if not series:
         return {"status": "falha", "detalhe": "sem dados", "retorno": None}
 
@@ -95,13 +99,14 @@ def _executar(janela, nome, params_opt, cfg, cdi_diario):
 
     n = len(res.ordens)
     if n == 0:
-        return {"status": "zero_ops", "detalhe": "sem operacoes no periodo", "retorno": 0.0}
+        return {"status": "zero_ops", "detalhe": "sem operacoes no periodo", "retorno": 0.0, "ordens": 0}
 
     ret = (res.patrimonio_final / cfg.capital_inicial - 1.0)
-    return {"status": "ok", "retorno": ret, "ordens": n, "reconciliado": res.reconciliado}
+    return {"status": "ok", "retorno": ret, "ordens": n, "reconciliado": res.reconciliado,
+            "detalhe": ""}
 
 
-def _make_obj(janela, nome, cfg):
+def _make_obj(janela_treino, nome, cfg):
     def objective(trial):
         if nome == "sma_cross_adx":
             f = trial.suggest_int("fast", 10, 50)
@@ -122,15 +127,15 @@ def _make_obj(janela, nome, cfg):
         else:
             return -1.0
 
-        r = _executar(janela, nome, p, cfg, _cdi_diario(*janela[:2]))
+        r = _executar(janela_treino, nome, p, cfg, _cdi_diario(*janela_treino))
         return r["retorno"] if r["status"] == "ok" else -1.0
     return objective
 
 
-def _tune(janela, nome, cfg, n_trials):
+def _tune(janela_treino, nome, cfg, n_trials):
     import optuna
     study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=42))
-    study.optimize(_make_obj(janela, nome, cfg), n_trials=n_trials)
+    study.optimize(_make_obj(janela_treino, nome, cfg), n_trials=n_trials)
     return study.best_params, study.best_value
 
 
@@ -150,8 +155,8 @@ def main() -> int:
         for j, janela in enumerate(WF_JANELAS):
             print(f"  Janela {j+1}: treino {janela[0]}-{janela[1]} -> teste {janela[2]}-{janela[3]}", flush=True)
             try:
-                best_opt, best_train = _tune(janela, nome, cfg, N_TESTES)
-                r = _executar(janela, nome, best_opt, cfg, _cdi_diario(*janela[2:4]))
+                best_opt, best_train = _tune(janela[:2], nome, cfg, N_TESTES)
+                r = _executar(janela[2:], nome, best_opt, cfg, _cdi_diario(*janela[2:4]))
                 print(f"    Treino: {best_train:+.2%} | Teste: status={r['status']} "
                       f"ret={r['retorno'] if r['retorno'] is not None else 'N/A'} ordens={r.get('ordens', 0)}",
                       flush=True)
@@ -171,7 +176,8 @@ def main() -> int:
                     "detalhe": r["detalhe"],
                 })
             except Exception as exc:
-                print(f"    ERRO: {exc}", flush=True)
+                import traceback
+                print(f"    ERRO: {exc}\n{traceback.format_exc()}", flush=True)
                 resultados.append({"estrategia": nome, "janela": list(janela), "erro": str(exc)})
 
     out = os.path.join(ROOT, "reports", "research", "PTS", "walk_forward.json")
