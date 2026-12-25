@@ -1,0 +1,23 @@
+{
+  "estrategia": "turtle_20_10_sem_gestao",
+  "ativo": "5_ativos",
+  "periodo": "2021-2026",
+  "retorno_total": 0.18759260503674136,
+  "sharpe_anualizado": 0.37429955915770385,
+  "sharpe_excedente_cdi": -0.85775513678103,
+  "maxdd": 12.401491794590633,
+  "ordens": 306,
+  "custos": 27146.23833959161,
+  "n_obs": 1488,
+  "skew": -1.0361962361679196,
+  "kurtosis": 19.580916341855545,
+  "skew_excedente": -1.0485967988958251,
+  "kurtosis_excedente": 19.635595592114846,
+  "dsr_excedente_vs_zero": 0.0,
+  "pbo_cscv": 0.3333333333333333,
+  "bootstrap_media": -0.8294295083340916,
+  "bootstrap_ic_inferior": -1.6681449051471682,
+  "bootstrap_ic_superior": -0.04654657656561178,
+  "significativo_95": false,
+  "reconciliado": true
+}

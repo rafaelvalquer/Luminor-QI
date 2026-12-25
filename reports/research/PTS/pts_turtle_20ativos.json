@@ -1,0 +1,10 @@
+{
+  "periodo": "2021-2026",
+  "ativos": 20,
+  "estrategia": "turtle_20_10_sem_gestao_20ativos",
+  "retorno": 0.07363319966079018,
+  "ordens": 1206,
+  "custos": 25752.554997943917,
+  "maxdd": 12.461157289274185,
+  "reconciliado": true
+}
