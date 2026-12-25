@@ -398,14 +398,20 @@ def filtro_ema200(precos: Sequence[float], i: int, window: int = 200) -> bool:
     return c > e  # apenas compras em tendencia de alta
 
 
-def filtro_adx(precos: Sequence[float], i: int, window: int = 14, limiar: float = 25.0) -> bool:
+def filtro_adx(precos: Sequence[float], i: int, window: int = 14, limiar: float = 25.0,
+               high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> bool:
     """Filtro de forca de tendencia: opera apenas se ADX >= limiar (tendencia forte)."""
     from core.technical_engine.indicators import adx
     if i < window + 1:
         return False
     arr = np.asarray(precos[: i + 1], dtype=float)
-    # adx precisa de high/low/close; usa close como proxy
-    adx_arr = adx(arr, arr, arr, window=window)
+    if high is not None and low is not None:
+        highs = np.asarray(high[: i + 1], dtype=float)
+        lows = np.asarray(low[: i + 1], dtype=float)
+    else:
+        highs = arr
+        lows = arr
+    adx_arr = adx(highs, lows, arr, window=window)
     if len(adx_arr) == 0:
         return False
     a = float(adx_arr[-1])
@@ -458,11 +464,12 @@ def sma_cross_ema200(precos: Sequence[float], i: int, fast: int = 10, slow: int 
     return aplicar_filtro(s, f, direcao=1)
 
 
-def sma_cross_adx(precos: Sequence[float], i: int, fast: int = 10, slow: int = 30, adx_w: int = 14, adx_lim: float = 25.0) -> int:
+def sma_cross_adx(precos: Sequence[float], i: int, fast: int = 10, slow: int = 30, adx_w: int = 14, adx_lim: float = 25.0,
+                  high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
     s = sma_cross(precos, i, fast=fast, slow=slow)
     if s == 0:
         return 0
-    f = filtro_adx(precos, i, window=adx_w, limiar=adx_lim)
+    f = filtro_adx(precos, i, window=adx_w, limiar=adx_lim, high=high, low=low)
     return aplicar_filtro(s, f)
 
 
@@ -497,7 +504,8 @@ ESTRATEGIAS.update({
 
 def hybrid_a(precos: Sequence[float], i: int,
              fast: int = 9, slow: int = 21, ema200_w: int = 200,
-             adx_w: int = 14, adx_lim: float = 25.0) -> int:
+             adx_w: int = 14, adx_lim: float = 25.0,
+             high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
     """HYBRID-A: EMA cruzamento + EMA 200 (tendencia) + ADX (forca).
 
     Compra: EMA curta cruzou acima da longa EMA close > EMA 200 E ADX >= limiar.
@@ -510,13 +518,13 @@ def hybrid_a(precos: Sequence[float], i: int,
         return -1
     # Compra apenas se todas as condicoes de entrada estao ativas
     if s == 1:
-        if filtro_ema200(precos, i, window=ema200_w) and filtro_adx(precos, i, window=adx_w, limiar=adx_lim):
+        if filtro_ema200(precos, i, window=ema200_w) and filtro_adx(precos, i, window=adx_w, limiar=adx_lim, high=high, low=low):
             return 1
         return 0  # sinal de compra bloqueado pelo filtro, mas nao vende
     # s == 0: sem cruzamento, mas pode precisar sair se filtro inativo
     if not filtro_ema200(precos, i, window=ema200_w):
         return -1  # fecha posicao se saiu da tendencia de alta
-    if not filtro_adx(precos, i, window=adx_w, limiar=adx_lim):
+    if not filtro_adx(precos, i, window=adx_w, limiar=adx_lim, high=high, low=low):
         return -1  # fecha posicao se tendencia perdeu forca
     return 0
 
