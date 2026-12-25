@@ -1,0 +1,20 @@
+[
+  {
+    "estrategia": "regime_reversao",
+    "trials": 1000,
+    "best_params_optuna": {
+      "fast": 33,
+      "adx_lim": 10.12064132374277
+    },
+    "params_estrategia": {
+      "window": 33,
+      "adx_w": 14,
+      "adx_lateral": 10.12064132374277
+    },
+    "treino": 0.2855419347570003,
+    "teste_status": "ok",
+    "teste": -0.057445823034204646,
+    "ordens_teste": 6,
+    "detalhe": ""
+  }
+]

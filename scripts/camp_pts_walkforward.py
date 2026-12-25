@@ -146,8 +146,9 @@ def _executar(series, nome, params_opt, cfg, cdi_diario, periodo, data_inicio=No
         "sma_cross_adx": lambda p: {"fast": p["fast"], "slow": p["slow"], "adx_w": 14, "adx_lim": p["adx_lim"]},
         "breakout": lambda p: {"window": p["fast"]},
         "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
-        "donchian_breakout": lambda p: {"window": p["fast"]},
-    }
+    "donchian_breakout": lambda p: {"window": p["fast"]},
+    "regime_reversao": lambda p: {"window": p["fast"], "adx_w": 14, "adx_lateral": p["adx_lim"]},
+}
     params_strat = MAP[nome](params_opt)
 
     sinais, series_motor = {}, {}
@@ -222,6 +223,7 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=N_TESTES)
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--strategies", default="sma_cross_adx,breakout,turtle_trading,donchian_breakout,regime_reversao")
     ap.add_argument("--out", default=os.path.join("reports", "research", "PTS", "walk_forward.json"))
     args = ap.parse_args()
 
@@ -231,9 +233,12 @@ def main() -> int:
         desfase_execucao=1,
     )
 
+    nomes = [x.strip() for x in args.strategies.split(",") if x.strip()]
     print("=== Walk-forward com purging e embargo ===", flush=True)
     resultados = []
-    for nome in ["sma_cross_adx", "breakout", "turtle_trading", "donchian_breakout"]:
+    for nome in nomes:
+        if nome not in ESTRATEGIAS:
+            continue
         if nome not in ESTRATEGIAS:
             continue
         print(f"\n--- {nome} ---", flush=True)
@@ -269,6 +274,7 @@ def main() -> int:
                         "breakout": lambda p: {"window": p["fast"]},
                         "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
                         "donchian_breakout": lambda p: {"window": p["fast"]},
+                        "regime_reversao": lambda p: {"window": p["fast"], "adx_w": 14, "adx_lateral": p["adx_lim"]},
                     }[nome](best_opt),
                     "treino": r_treino.get("retorno"),
                     "treino_status": r_treino["status"],
