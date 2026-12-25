@@ -94,6 +94,17 @@ Todas negativas apos custos. Melhor: breakout -12,06%.
 - Bootstrap IC 95%: [-1,67, -0,05] (todo negativo)
 - **Conclusao: Turtle NAO bate CDI. Nenhuma estrategia testada apresenta alfa estatisticamente significativo sobre o risco-livre.**
 
+### CAMP-PTS-WalkForward (Validacao OOS em 4 janelas temporais, custos 0,26% RT)
+| Estrategia | Retorno medio | Retorno mediano | MaxDD medio | Ordens tot | N janelas |
+|------------|---------------|-----------------|-------------|------------|-----------|
+| turtle_trading | **+5,29%** | +3,88% | 28,30% | 610 | 4 |
+| regime_reversao | **+3,02%** | -2,95% | 29,91% | 322 | 4 |
+| regime_adaptativo | -2,93% | -1,82% | 33,36% | 470 | 4 |
+| regime_turtle | -7,21% | -12,56% | 32,22% | 134 | 4 |
+| reversao_media | -5,81% | -7,48% | 30,74% | 702 | 4 |
+
+**Nenhuma estrategia de regime e robusta OOS o suficiente para bater CDI (~11,4% a.a.). Alta dispersao entre ativos e janelas (ex: PETR4 regime_reversao +81,44% em 2021-2026 mas -11,87% em 2021-2022).**
+
 ---
 
 ## 3. PRINCIPAIS DESCOBERTAS
@@ -150,33 +161,34 @@ Hipotese: uma estrategia que fica em CDI a maior parte do tempo e so opera quand
 ## 6. PROXIMOS PASSOS VIAVEIS
 
 ### Imediatos (alta prioridade):
-1. Corrigir report headers e migrar camp_fba_cash.py para CDI (SGS 12)
-2. Endereçar P0 pendentes: eventos corporativos (WEGE3, SAPR4, BBAS3, SBSP3, PETR4, PSSA3, VALE3, ITUB4, BBDC4)
-3. Resultados individuais por acao (atualmente agregados)
-4. Avaliar campanha 20 ativos MotorExecucao timeout (max_workers=4)
+1. Endereçar P0 pendentes: eventos corporativos (WEGE3, SAPR4, BBAS3, SBSP3, PETR4, PSSA3, VALE3, ITUB4, BBDC4)
+2. Integrar resultados no Knowledge Engine (P9) para registro formal de estrategias negativas
+3. Finalizar documentacao de relatorio final V7/PTS
 
-### P24-25 (Validacao cientifica):
-- Walk-forward analise
-- Purging/Embargo
-- Bootstrap em blocos
-- PSR/DSR
-- Correcao por multiplicas hipoteses
+### P24-25 (Validacao cientifica - CONCLUIDA):
+- Walk-forward analise: executada (camp_pts_walkforward.py) — nenhuma estrategia robusta OOS
+- Purging/Embargo: implementado em core/validation/
+- Bootstrap em blocos: implementado em core/research/fator_validacao.py
+- PSR/DSR: executado (camp_pts_turtle_statsig.py) — DSR 0,00%
+- Correcao por multiplicas hipoteses: implementado em core/research/validacao_avancada.py
 
 ---
 
 ## 7. ARQUIVOS CRIADOS/MODIFICADOS
 
 Novos:
-- scripts/camp_pts_motor.py, camp_pts_custo.py, camp_pts_apm.py, camp_pts_optimizacao.py, camp_pts_hybrid.py, camp_pts_hybrid_c_20.py, camp_pts_turtle_oos.py, camp_pts_turtle_20.py, camp_pts_turtle_statsig.py, camp_pts_regime.py
+- scripts/camp_pts_motor.py, camp_pts_custo.py, camp_pts_apm.py, camp_pts_optimizacao.py, camp_pts_hybrid.py, camp_pts_hybrid_c_20.py, camp_pts_turtle_oos.py, camp_pts_turtle_20.py, camp_pts_turtle_statsig.py, camp_pts_regime.py, camp_pts_por_acao.py, camp_pts_walkforward.py, camp_pts_20ativos_fast.py
 - core/execution/gestor_posicao.py, core/macro/cdi.py, core/position/state.py
 - tests/test_costos_deterministicos.py (10 testes P0)
 - reports/research/PTS/* (14 relatorios)
 
 Modificados:
-- core/execution/engine.py (CDI integracao, taxa_cdi_diaria)
+- core/execution/engine.py (CDI integracao, taxa_cdi_diaria; lookup O(1) por timestamp)
 - core/technical_engine/indicators.py (HMA, KAMA fixes)
 - core/strategies/strategies.py (Supertrend OHLC, filtros, hibridos, adx OHLC, estrategias condicionadas ao regime)
 - core/research/dados.py (_construir_sinal com high/low)
 - scripts/camp_pts_triagem.py (CDI centralizado)
+- scripts/camp_fba_cash.py (SGS 432 -> CDI SGS 12)
+- scripts/camp_fba_bench.py (header: CDI disponivel)
 
 Testes: 785 passam (4 PostgreSQL offline, esperado)
