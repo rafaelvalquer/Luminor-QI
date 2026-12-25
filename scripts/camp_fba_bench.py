@@ -6,8 +6,8 @@ corretidos — bloqueio registrado), executa:
   - Estrategia de exemplo (momentum 20/60 com custos e exposicao 0/100%)
   - Carteira de pesos iguais (referencia)
 Calcula metricas (medir_tudo), alfa/beta vs carteira iguais (mercado proxy),
-exposicao media e comparacao. CDI e Ibovespa nao disponiveis/confiaveis neste
-ambiente -> registrado (N/A), nao inventado.
+exposicao media e comparacao. CDI (SGS 12) disponivel como referencia de caixa
+via core.macro.cdi; nao inventado quando indisponivel.
 """
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def main() -> int:
         fh.write("# BENCHMARK_STRATS.md — CAMP-FBA (comparação estratégia vs referências)\n\n")
         fh.write("Dados: COTAHIST (precos BRUTOS, sem proventos/eventos corretidos — "
                  "bloqueio registrado em DATA_INTEGRITY.md).\n")
-        fh.write("Ibovespa/CDI: indisponiveis/inauteis neste ambiente -> N/A (nao inventados).\n\n")
+        fh.write("CDI (SGS 12): disponivel como referencia de caixa via core.macro.cdi.\n\n")
         fh.write("| metodo | retorno_accum | cagr | sharpe | max_dd | alfa | beta |\n|---|---|---|---|---|---|---|\n")
         for k, m in res.items():
             if "retorno_acumulado" in m:
@@ -138,7 +138,7 @@ def main() -> int:
                          f"{m.get('alfa', float('nan')):+.6f} | {m.get('beta', float('nan')):.3f} |\n")
         fh.write("\nNota: carteira_iguais retegoria mensal e proxy de mercado; "
                  "bh_petr4 e buy&hold individual. Exposicao media da estrategia < 100% "
-                 "(cash nao remunerado — CDI bloqueado).\n")
+                 "(cash nao remunerado neste script; usar CDI SGS 12 via core.macro.cdi para remuneracao).\n")
     with open(os.path.join(args.out, "benchmark_strats.json"), "w", encoding="utf-8") as fh:
         json.dump({k: {kk: (vv if not isinstance(vv, (np.floating, np.floating)) else float(vv))
                       for kk, vv in v.items() if isinstance(vv, (int, float, str, bool, type(None)))}

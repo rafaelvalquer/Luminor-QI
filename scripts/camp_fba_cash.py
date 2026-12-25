@@ -1,10 +1,10 @@
 """CAMP-FBA — Alocacao dinamica e remuneracao do capital ocioso (ETAPA 3).
 
-Usa painel de precos real (5 ativos, preco bruto) e a Meta Selic (SGS 432, correta)
+Usa painel de precos real (5 ativos, preco bruto) e o CDI (SGS 12, correta)
 como REFERENCIA de caixa — explicitamente nao e rendimento recebido (CDI diario
-nao confiavel neste ambiente). Cenarios de exposicao (0/25/50/100%) x politica de
-caixa (zero, 100% meta, 90% meta) e a funcao de decisao (vantagem/exposicao).
-Registra que CDI/Selic efetivo diario e Ibovespa nao sao utilizaveis sem fonte.
+nao e provento recebido, apenas taxa de referencia). Cenarios de exposicao
+(0/25/50/100%) x politica de caixa (zero, 100% cdi, 90% cdi) e a funcao de
+decisao (vantagem/exposicao). Registra que Ibovespa nao e utilizavel sem fonte.
 """
 from __future__ import annotations
 
@@ -54,22 +54,22 @@ def main() -> int:
     if P.empty:
         print("sem painel")
         return 1
-    # referencia de caixa: Meta Selic (432) - % a.a. (NAO e CDI/rendimento recebido)
+    # referencia de caixa: CDI (SGS 12, % ao dia) -> taxa anualizada decimal
     try:
-        meta = fetch_sgs(432, args.ini, args.fim)
-        s_meta = pd.Series({d: float(v) for d, v in meta}).sort_index()
-        s_meta.index = pd.to_datetime(s_meta.index)
-        # SGS 432 (Meta Selic) esta em percentual (ex.: 13.75 = 13.75% a.a.):
-        # converter para fracao decimal para composicao (nao usar 13.75 como 1375%)
-        if len(s_meta) and s_meta.abs().max() > 1.0:
-            s_meta = s_meta / 100.0
+        cdi = fetch_sgs(12, args.ini, args.fim)
+        # SGS 12 = CDI diario em % ao dia. Converter para taxa anualizada decimal:
+        # taxa_anual = (1 + CDI_diario/100)^252 - 1
+        s_cdi = pd.Series({d: float((1.0 + v/100.0)**252 - 1.0) for d, v in cdi}).sort_index()
+        s_cdi.index = pd.to_datetime(s_cdi.index)
+        # alinhar ao painel (PIT: ffill apenas)
+        s_meta = s_cdi.reindex(P.index).ffill().fillna(0.0)
     except Exception:
         s_meta = pd.Series(dtype=float)
     if len(s_meta) == 0:
-        print("sem meta Selic; usando taxa caixa 0")
+        print("sem CDI; usando taxa caixa 0")
         s_meta = pd.Series(0.0, index=P.index)
 
-    print(f"painel {P.shape[0]}x{P.shape[1]}; meta Selic obs={len(s_meta)}")
+    print(f"painel {P.shape[0]}x{P.shape[1]}; CDI (SGS 12) obs={len(s_meta)}")
 
     cenarios = []
     for exp_label, exp_val in [("0%", 0.0), ("25%", 0.25), ("50%", 0.50),
@@ -109,8 +109,8 @@ def main() -> int:
     with open(doc, "w", encoding="utf-8") as fh:
         fh.write("# CASH_ALLOCATION_RESULTS.md — Alocacao e capital ocioso (ETAPA 3)\n\n")
         fh.write("Referencias: precos COTAHIST brutos (sem proventos/eventos corretidos — "
-                 "ver DATA_INTEGRITY.md). Caixa: **Meta Selic (SGS 432) como referencia**, "
-                 "NAO e rendimento recebido nem CDI (CDI/Selic diario 11/12 nao confiaveis; "
+                 "ver DATA_INTEGRITY.md). Caixa: **CDI (SGS 12) como referencia de taxa**, "
+                 "NAO e rendimento recebido (CDI diario nao e provento recebido; "
                  "ver SGS_AUDIT.md).\n\n")
         fh.write("| exposicao | politica caixa | retorno_accum | exp_media | tempo_fora |\n")
         fh.write("|---|---|---|---|---|\n")

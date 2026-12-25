@@ -10,14 +10,14 @@
     {
       "exposicao": "0%",
       "politica_caixa": "caixa=meta100",
-      "retorno_acumulado": 0.9136537215653313,
+      "retorno_acumulado": 0.903545521492195,
       "exposicao_media": 0.0,
       "tempo_fora_mercado": 1.0
     },
     {
       "exposicao": "0%",
       "politica_caixa": "caixa=meta90",
-      "retorno_acumulado": 0.799482730708476,
+      "retorno_acumulado": 0.7908376537271715,
       "exposicao_media": 0.0,
       "tempo_fora_mercado": 1.0
     },
@@ -31,14 +31,14 @@
     {
       "exposicao": "25%",
       "politica_caixa": "caixa=meta100",
-      "retorno_acumulado": 0.6645348927769761,
+      "retorno_acumulado": 0.6579356298782899,
       "exposicao_media": 0.25,
       "tempo_fora_mercado": 0.0
     },
     {
       "exposicao": "25%",
       "politica_caixa": "caixa=meta90",
-      "retorno_acumulado": 0.5894784019724488,
+      "retorno_acumulado": 0.5837473106536712,
       "exposicao_media": 0.25,
       "tempo_fora_mercado": 0.0
     },
@@ -52,14 +52,14 @@
     {
       "exposicao": "50%",
       "politica_caixa": "caixa=meta100",
-      "retorno_acumulado": 0.42605517051695885,
+      "retorno_acumulado": 0.4222830335246903,
       "exposicao_media": 0.5,
       "tempo_fora_mercado": 0.0
     },
     {
       "exposicao": "50%",
       "politica_caixa": "caixa=meta90",
-      "retorno_acumulado": 0.3828536422630022,
+      "retorno_acumulado": 0.3795272232628748,
       "exposicao_media": 0.5,
       "tempo_fora_mercado": 0.0
     },
@@ -73,14 +73,14 @@
     {
       "exposicao": "75%",
       "politica_caixa": "caixa=meta100",
-      "retorno_acumulado": 0.20324157727335468,
+      "retorno_acumulado": 0.20164891752849567,
       "exposicao_media": 0.75,
       "tempo_fora_mercado": 0.0
     },
     {
       "exposicao": "75%",
       "politica_caixa": "caixa=meta90",
-      "retorno_acumulado": 0.18487359013304627,
+      "retorno_acumulado": 0.18344745328591183,
       "exposicao_media": 0.75,
       "tempo_fora_mercado": 0.0
     },
