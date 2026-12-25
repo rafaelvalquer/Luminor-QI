@@ -133,5 +133,23 @@
     "custos": 260093.0107333909,
     "maxdd": 50.56929487501589,
     "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_ema200",
+    "retorno": -0.47176248683298305,
+    "patrimonio_final": 528237.5131670169,
+    "ordens": 416,
+    "custos": 274881.40863022476,
+    "maxdd": 47.34462208250547,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.3577304987636162,
+    "patrimonio_final": 642269.5012363838,
+    "ordens": 306,
+    "custos": 222187.53343223824,
+    "maxdd": 36.86777865608784,
+    "reconciliado": true
   }
 ]

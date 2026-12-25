@@ -1,0 +1,242 @@
+[
+  {
+    "custo": 0.0,
+    "estrategia": "breakout",
+    "retorno": 0.047549944266562116,
+    "ordens": 176,
+    "custos": 0.0,
+    "maxdd": 12.103725974714838
+  },
+  {
+    "custo": 0.0,
+    "estrategia": "adx",
+    "retorno": -0.12585079157039247,
+    "ordens": 290,
+    "custos": 0.0,
+    "maxdd": 20.954642958142987
+  },
+  {
+    "custo": 0.0,
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.14388453563663572,
+    "ordens": 306,
+    "custos": 0.0,
+    "maxdd": 23.67074085041434
+  },
+  {
+    "custo": 0.0,
+    "estrategia": "turtle_trading",
+    "retorno": 0.14438435317057507,
+    "ordens": 506,
+    "custos": 0.0,
+    "maxdd": 14.19227594584246
+  },
+  {
+    "custo": 0.0,
+    "estrategia": "donchian_breakout",
+    "retorno": -0.08723524325197607,
+    "ordens": 370,
+    "custos": 0.0,
+    "maxdd": 21.856607826455495
+  },
+  {
+    "custo": 0.003,
+    "estrategia": "breakout",
+    "retorno": -0.0401147763625509,
+    "ordens": 176,
+    "custos": 87895.8197540212,
+    "maxdd": 14.438305568794222
+  },
+  {
+    "custo": 0.003,
+    "estrategia": "adx",
+    "retorno": -0.23838733546276392,
+    "ordens": 290,
+    "custos": 116867.64727063461,
+    "maxdd": 26.36389286254716
+  },
+  {
+    "custo": 0.003,
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.25840654670555396,
+    "ordens": 306,
+    "custos": 118931.36451418571,
+    "maxdd": 29.453885589096508
+  },
+  {
+    "custo": 0.003,
+    "estrategia": "turtle_trading",
+    "retorno": -0.0850771869000565,
+    "ordens": 506,
+    "custos": 213654.24587653446,
+    "maxdd": 20.12585198814824
+  },
+  {
+    "custo": 0.003,
+    "estrategia": "donchian_breakout",
+    "retorno": -0.22999742528895872,
+    "ordens": 370,
+    "custos": 149676.3927366085,
+    "maxdd": 30.80541501380234
+  },
+  {
+    "custo": 0.005,
+    "estrategia": "breakout",
+    "retorno": -0.0945087366305829,
+    "ordens": 176,
+    "custos": 142404.4450780321,
+    "maxdd": 15.96193096122872
+  },
+  {
+    "custo": 0.005,
+    "estrategia": "adx",
+    "retorno": -0.30531273604763787,
+    "ordens": 290,
+    "custos": 186405.23294675234,
+    "maxdd": 31.774814602230002
+  },
+  {
+    "custo": 0.005,
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.32618194920303556,
+    "ordens": 306,
+    "custos": 189376.53763480193,
+    "maxdd": 33.801402219737945
+  },
+  {
+    "custo": 0.005,
+    "estrategia": "turtle_trading",
+    "retorno": -0.2120266093179083,
+    "ordens": 506,
+    "custos": 331169.40385633806,
+    "maxdd": 28.292063930016926
+  },
+  {
+    "custo": 0.005,
+    "estrategia": "donchian_breakout",
+    "retorno": -0.31263640513215973,
+    "ordens": 370,
+    "custos": 236490.756700376,
+    "maxdd": 36.20288158841626
+  },
+  {
+    "custo": 0.01,
+    "estrategia": "breakout",
+    "retorno": -0.21758672998364004,
+    "ordens": 176,
+    "custos": 265648.50414835504,
+    "maxdd": 23.066650852726642
+  },
+  {
+    "custo": 0.01,
+    "estrategia": "adx",
+    "retorno": -0.44821098545389293,
+    "ordens": 290,
+    "custos": 335024.08455792663,
+    "maxdd": 45.67253633361546
+  },
+  {
+    "custo": 0.01,
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.469941013774696,
+    "ordens": 306,
+    "custos": 339022.66260517534,
+    "maxdd": 47.81200865536697
+  },
+  {
+    "custo": 0.01,
+    "estrategia": "turtle_trading",
+    "retorno": -0.4579449075366001,
+    "ordens": 506,
+    "custos": 556834.8179176177,
+    "maxdd": 46.144628277625706
+  },
+  {
+    "custo": 0.01,
+    "estrategia": "donchian_breakout",
+    "retorno": -0.48274200359396535,
+    "ordens": 370,
+    "custos": 415740.8255173478,
+    "maxdd": 50.17740421321012
+  },
+  {
+    "custo": 0.02,
+    "estrategia": "breakout",
+    "retorno": -0.4164699936559454,
+    "ordens": 176,
+    "custos": 464452.5244592254,
+    "maxdd": 41.95024526172373
+  },
+  {
+    "custo": 0.02,
+    "estrategia": "adx",
+    "retorno": -0.6524041287094537,
+    "ordens": 290,
+    "custos": 548057.4155259883,
+    "maxdd": 65.65437127068947
+  },
+  {
+    "custo": 0.02,
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.6725121950337678,
+    "ordens": 306,
+    "custos": 550870.9656392959,
+    "maxdd": 67.64123083226914
+  },
+  {
+    "custo": 0.02,
+    "estrategia": "turtle_trading",
+    "retorno": -0.7442170632220158,
+    "ordens": 506,
+    "custos": 813729.5970311043,
+    "maxdd": 74.53632953348061
+  },
+  {
+    "custo": 0.02,
+    "estrategia": "donchian_breakout",
+    "retorno": -0.7077066631265967,
+    "ordens": 370,
+    "custos": 654720.0093369442,
+    "maxdd": 71.00509412162843
+  },
+  {
+    "custo": 0.04,
+    "estrategia": "breakout",
+    "retorno": -0.6768680924901478,
+    "ordens": 176,
+    "custos": 723673.1434349163,
+    "maxdd": 67.68680924901477
+  },
+  {
+    "custo": 0.04,
+    "estrategia": "adx",
+    "retorno": -0.8629202320994318,
+    "ordens": 290,
+    "custos": 770403.4882527156,
+    "maxdd": 86.3699254558681
+  },
+  {
+    "custo": 0.04,
+    "estrategia": "sma_cross_adx",
+    "retorno": -0.8757989236741062,
+    "ordens": 306,
+    "custos": 767200.9405448398,
+    "maxdd": 87.65047567040469
+  },
+  {
+    "custo": 0.04,
+    "estrategia": "turtle_trading",
+    "retorno": -0.9437014898017848,
+    "ordens": 506,
+    "custos": 981265.7808486294,
+    "maxdd": 94.37297060365374
+  },
+  {
+    "custo": 0.04,
+    "estrategia": "donchian_breakout",
+    "retorno": -0.9074746058713884,
+    "ordens": 370,
+    "custos": 872140.7223750948,
+    "maxdd": 90.7550707302401
+  }
+]
