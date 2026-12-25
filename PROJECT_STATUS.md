@@ -160,3 +160,26 @@ V7.4 CORRECAO MATEMATICA CA: reprocess.py e camp_ca_decomposicao corrigidos para
 V7.4 CORRECAO+CONFIRMACAO: ajuste CA corrigido para P=P_bruto*F_acumulado (multiplicar split); testes 22 (incl SAPR4 +3.64%, split2x/3x/grupamento 0%); WEGE3 CONFIRMADO via RI FAQ (2015 2x, 2018 bonus30%, 2021 2x) reprocessado/validado (confirmed_events.py); decomposicao recalculada (+0.27%). Suite 774 pass, 4 PG offline (antes do teste WEGE3; revalidar).
 
 V7.4/PTS Walk-forward Optuna 25 trials/janela (2 janelas x 4 estratégias, 5 ativos, purging+embargo 3m, sem look-ahead): 8/8 execucoes ok; teste positivo em 4/8 (sma 2025 +3,71% vs treino +13,79%; breakout 2025 +2,85% vs -3,44%; turtle 2026 +2,36% vs +9,43%; donchian 2025 +7,64% vs -2,68%). Nenhuma bate CDI 12,22% a.a.; nenhuma generaliza nas duas janelas (sma 2026 -14,13%, breakout 2026 -11,09%, donchian 2026 -7,79%; turtle 2025 -0,10%). Documento: reports/research/PTS/OPTIMA_CORRECAO.md. Proximo: NSGA-II e 100-1000 trials/janela antes de promover.
+
+V7.5 (2026-12-25) — Correcoes criticas NSGA-II/Turtle/CDI/warmup/purge/embargo:
+- `_turtle_valido` centralizado em camp_pts_optima (entry_w > exit_w); aplicado em
+  camp_pts_optima, camp_pts_nsga2 e camp_pts_walkforward. 20/10, 55/10 e 61/9 validos;
+  10/20 e 20/20 invalidos (testes).
+- NSGA-II: obj6 `pior_subperiodo` maximizado; falha real (invalidos/execucao)
+  invalida a solucao com [-1e3]*6, mas `zero_ops` continua valido com retorno 0
+  (distincao explicita); CDI treino acumulado por composicao diaria e Sharpe
+  excedente alinhado por data via `datas_serie`; avaliador filtra sentinela,
+  deduplica por params, descarta turtle invalido e limita a 8 pontos.
+- Motor: `ExecucaoConfig.data_inicio` purga operacoes antes da data (equity/caixa
+  continuam marcados); `ResultadoExecucao.datas_serie` populada; MOTOR_VERSAO 5.2.0.
+- `carregar_series_warmup` aceita ano (int) ou data, carrega 250d de warmup e devolve
+  data_inicio; avaliar_nsga2 usa isso para teste 5 e 20 ativos.
+- Walk-forward: embargo de 3 meses via `split_com_embargo` (teste efetivo 31/03/2025
+  e 31/03/2026), warmup 250d antes do teste efetivo, objetivo = excesso sobre CDI
+  acumulado no treino, relatorio com inicio embargoado, CDI acumulado e excesso teste.
+- Testes: tests/test_pts_correcoes.py (13 testes) — turtle, CDI acumulado/data/NaN,
+  Sharpe, embargo, sentinel pior/subperiodo, zero_ops vs falha, purgamento no motor.
+  Suite: 796 passed,
+  4 failed apenas PostgreSQL offline (esperado) com 11 testes novos; smoke 2 trials
+  8/8 ok com embargo (nao e evidencia estatistica). Jobs finais (25 trials/janela e
+  NSGA-II 80) em andamento; resultados registrados antes de qualquer promocao.

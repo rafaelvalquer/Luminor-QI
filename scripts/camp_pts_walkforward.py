@@ -1,22 +1,27 @@
 """Walk-forward verdadeiro com purging e embargo (P6).
 
-Sem reutilizar o teste final para selecionar parametros. Janelas embaralhadas
-com horizonte de validacao e embargo entre treino e teste. O objetivo final e
+Sem reutilizar o teste final para selecionar parametros. Janelas com
+horizonte de validacao e embargo entre treino e teste. O objetivo final e
 comparar retorno excedente ao CDI, Sharpe, drawdown, custos, turnover e robustez.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
+from dataclasses import replace
 
 import numpy as np
+import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from scripts.camp_pts_motor import _carregar_series
+from scripts.camp_pts_motor import _carregar_series, carregar_series_warmup
+from scripts.camp_pts_optima import _turtle_valido
+from core.macro.cdi import cdi_acumulado
 from core.execution.engine import MotorExecucao, ExecucaoConfig
 from core.execution.gestor_posicao import gestor_stop_alvo
 from core.research.dados import _construir_sinal
@@ -36,6 +41,18 @@ EMBARGO_MESES = 3
 N_TESTES = 25  # trials por janela/estrategia (500/1000 fora do orcamento deste ciclo)
 
 
+def split_com_embargo(fim_treino: int, ini_teste: int, meses: int = EMBARGO_MESES):
+    """Inicio de teste efetivo apos o embargo apos o fim do treino.
+
+    A janela declarada pode comecar antes; o motor so opera a partir da data
+    resultante, garantindo ausencia de vazamento entre treino e teste.
+    """
+    alvo = (pd.Timestamp(year=fim_treino, month=12, day=31)
+            + pd.DateOffset(months=meses))
+    inicio_declarado = pd.Timestamp(year=ini_teste, month=1, day=1)
+    return max(alvo, inicio_declarado).date()
+
+
 def _cdi_diario(ini, fim):
     try:
         s = cdi_diario_decimal(ini, fim)
@@ -44,16 +61,18 @@ def _cdi_diario(ini, fim):
         return None
 
 
-def _executar(series, nome, params_opt, cfg, cdi_diario, periodo):
+def _executar(series, nome, params_opt, cfg, cdi_diario, periodo, data_inicio=None):
     series = series if isinstance(series, dict) else _carregar_series(ATIVOS_WF, periodo[0], periodo[1])
     if not series:
         return {"status": "falha", "detalhe": "sem dados", "retorno": None}
+    if data_inicio is not None:
+        cfg = replace(cfg, data_inicio=data_inicio)
 
     def _validar(n, p):
         if n == "sma_cross_adx" and p["fast"] >= p["slow"]:
             return False, "fast >= slow"
-        if n == "turtle_trading" and p["fast"] >= p["slow"]:
-            return False, "entry >= exit"
+        if n == "turtle_trading" and not _turtle_valido(p["fast"], p["slow"]):
+            return False, "entry <= exit"
         if n in ("breakout", "donchian_breakout") and p["fast"] < 5:
             return False, "window < 5"
         return True, ""
@@ -102,7 +121,7 @@ def _executar(series, nome, params_opt, cfg, cdi_diario, periodo):
             "detalhe": ""}
 
 
-def _make_obj(janela_treino, nome, cfg, series_treino):
+def _make_obj(janela_treino, nome, cfg, series_treino, cdi_tr):
     def objective(trial):
         if nome == "sma_cross_adx":
             f = trial.suggest_int("fast", 10, 50)
@@ -115,7 +134,7 @@ def _make_obj(janela_treino, nome, cfg, series_treino):
         elif nome == "turtle_trading":
             f = trial.suggest_int("fast", 10, 100)
             s = trial.suggest_int("slow", 5, 50)
-            if f >= s:
+            if not _turtle_valido(f, s):
                 return -1.0
             p = {"fast": f, "slow": s}
         elif nome == "donchian_breakout":
@@ -124,19 +143,27 @@ def _make_obj(janela_treino, nome, cfg, series_treino):
             return -1.0
 
         r = _executar(series_treino, nome, p, cfg, _cdi_diario(*janela_treino), janela_treino)
-        return r["retorno"] if r["status"] == "ok" else -1.0
+        if r["status"] != "ok" or r["retorno"] is None:
+            return -1.0
+        return (1.0 + r["retorno"]) / (1.0 + cdi_tr) - 1.0
     return objective
 
 
 def _tune(janela_treino, nome, cfg, n_trials):
     import optuna
     series_treino = _carregar_series(ATIVOS_WF, janela_treino[0], janela_treino[1])
+    cdi_tr, _ = cdi_acumulado(*janela_treino)
     study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=42))
-    study.optimize(_make_obj(janela_treino, nome, cfg, series_treino), n_trials=n_trials)
-    return study.best_params, study.best_value
+    study.optimize(_make_obj(janela_treino, nome, cfg, series_treino, cdi_tr), n_trials=n_trials)
+    return study.best_params, study.best_value, series_treino, cdi_tr
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--trials", type=int, default=N_TESTES)
+    ap.add_argument("--out", default=os.path.join("reports", "research", "PTS", "walk_forward.json"))
+    args = ap.parse_args()
+
     cfg = ExecucaoConfig(
         capital_inicial=1_000_000.0, taxa_corretagem=0.0003, taxa_emolumentos=0.0003,
         slippage=0.001, fator_alocacao=0.20, stop_pct=0.0, alvo_pct=0.0,
@@ -151,16 +178,29 @@ def main() -> int:
         print(f"\n--- {nome} ---", flush=True)
         for j, janela in enumerate(WF_JANELAS):
             print(f"  Janela {j+1}: treino {janela[0]}-{janela[1]} -> teste {janela[2]}-{janela[3]}", flush=True)
+            ini_teste = split_com_embargo(janela[1], janela[2], EMBARGO_MESES)
+            print(f"    Teste efetivo: {ini_teste} a {janela[3]}-12-31 (embargo de {EMBARGO_MESES} mes)", flush=True)
             try:
-                best_opt, best_train = _tune(janela[:2], nome, cfg, N_TESTES)
-                series_teste = _carregar_series(ATIVOS_WF, janela[2], janela[3])
-                r = _executar(series_teste, nome, best_opt, cfg,
-                              _cdi_diario(*janela[2:4]), janela[2:])
-                print(f"    Treino: {best_train:+.2%} | Teste: status={r['status']} "
-                      f"ret={r['retorno'] if r['retorno'] is not None else 'N/A'} ordens={r.get('ordens', 0)}",
+                best_opt, best_exc, series_treino, cdi_tr = _tune(janela[:2], nome, cfg, args.trials)
+                r_treino = _executar(series_treino, nome, best_opt, cfg, cdi_tr, janela[:2])
+                series_teste, ini_d = carregar_series_warmup(ATIVOS_WF, ini_teste, janela[3], 250)
+                cdi_te, _ = cdi_acumulado(ini_teste, janela[3])
+                r = _executar(series_teste, nome, best_opt, cfg, cdi_te, (ini_d, janela[3]),
+                              data_inicio=ini_d)
+                excesso_te = (1.0 + r["retorno"]) / (1.0 + cdi_te) - 1.0 if r["retorno"] is not None else None
+                print(f"    Treino: status={r_treino['status']} "
+                      f"ret={r_treino['retorno'] if r_treino['retorno'] is not None else 'N/A'} "
+                      f"excesso={best_exc:+.2%} | Teste: status={r['status']} "
+                      f"ret={r['retorno'] if r['retorno'] is not None else 'N/A'} "
+                      f"excesso_vs_cdi={excesso_te if excesso_te is None else f'{excesso_te:+.2%}'} "
+                      f"ordens={r.get('ordens', 0)}",
                       flush=True)
                 resultados.append({
                     "estrategia": nome, "janela": list(janela),
+                    "inicio_teste_embargado": str(ini_teste),
+                    "embargo_meses": EMBARGO_MESES,
+                    "cdi_teste_acumulado": cdi_te,
+                    "excesso_teste_vs_cdi": excesso_te,
                     "params_optuna": best_opt,
                     "params_estrategia": {
                         "sma_cross_adx": lambda p: {"fast": p["fast"], "slow": p["slow"], "adx_w": 14, "adx_lim": p["adx_lim"]},
@@ -168,7 +208,10 @@ def main() -> int:
                         "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
                         "donchian_breakout": lambda p: {"window": p["fast"]},
                     }[nome](best_opt),
-                    "treino": best_train,
+                    "treino": r_treino.get("retorno"),
+                    "treino_status": r_treino["status"],
+                    "treino_excesso": best_exc,
+                    "cdi_treino_acumulado": cdi_tr,
                     "teste_status": r["status"],
                     "teste": r["retorno"],
                     "ordens_teste": r.get("ordens", 0),
@@ -179,7 +222,7 @@ def main() -> int:
                 print(f"    ERRO: {exc}\n{traceback.format_exc()}", flush=True)
                 resultados.append({"estrategia": nome, "janela": list(janela), "erro": str(exc)})
 
-    out = os.path.join(ROOT, "reports", "research", "PTS", "walk_forward.json")
+    out = os.path.join(ROOT, args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(resultados, f, indent=2, default=str)

@@ -121,3 +121,25 @@ replicável — reforça a necessidade de multiobjetivo e de validação por jan
 - Próximo: NSGA-II (retorno excedente, Sharpe, drawdown, custos, turnover e
   robustez por subperíodo) e expansão de trials por convergência, antes de
   promover qualquer estratégia.
+
+## V7.5 — Correções de integridade (2026-12-25)
+
+- Turtle: regra corrigida para `entry_w > exit_w` (20/10, 55/10 e 61/9 válidos;
+  10/20 e 20/20 inválidos), aplicada em Optuna, NSGA-II e walk-forward.
+- NSGA-II: 6 objetivos maximizados, incluindo `pior_subperiodo`; falha real
+  (invalidos/execucao) devolve sentinel `[-1e3]*6`, enquanto `zero_ops` e valido
+  com retorno 0; CDI treino acumulado por composição diária e Sharpe excedente
+  alinhado por data (`datas_serie`).
+- Motor: `ExecucaoConfig.data_inicio` purga operações antes da data
+  (patrimônio/caixa continuam marcados); `ResultadoExecucao.datas_serie` populada;
+  `MOTOR_VERSAO` 5.2.0.
+- Warmup/purge: `carregar_series_warmup` aceita ano ou data, carrega 250 dias e
+  devolve `data_inicio`; walk-forward usa embargo de 3 meses (`split_com_embargo`)
+  e teste efetivo a partir de 31/03/2025 e 31/03/2026, com 250 dias de warmup.
+- Objetivo Optuna no walk-forward passou a ser excesso sobre CDI acumulado no
+  treino; o JSON registra `treino` (retorno), `treino_excesso` e `cdi_treino_acumulado`.
+- Testes: `tests/test_pts_correcoes.py` (13) cobre turtle, CDI acumulado/data/NaN,
+  Sharpe, embargo, sentinel, zero_ops vs falha e purgamento. Suite: 796 passed, 4 failed apenas
+  PostgreSQL offline (esperado).
+- Jobs: NSGA-II 80 trials e walk-forward 25 trials/janela refeitos com as correções;
+  resultados fora da amostra serão registrados antes de qualquer promoção.

@@ -47,6 +47,20 @@ def _carregar_series(ativos, ini, fim):
     return out
 
 
+def carregar_series_warmup(ativos, ini, fim, warmup_dias=250):
+    """Carrega com warmup antes de `ini` e devolve (series, data_inicio).
+
+    O motor recebe a serie completa (com warmup) e `data_inicio=ini`; assim os
+    indicadores veem historia passada, mas nenhuma ordem ocorre antes de ini
+    (purging do warmup). O retorno e medido a partir de ini.
+    """
+    from datetime import date, timedelta
+    ini_d = date(ini, 1, 1) if isinstance(ini, int) else pd.Timestamp(ini).date()
+    fim_d = date(fim, 12, 31) if isinstance(fim, int) else pd.Timestamp(fim).date()
+    ini_w = ini_d - timedelta(days=warmup_dias)
+    return _carregar_series(ativos, ini_w.year, fim_d.year), ini_d
+
+
 def _default_params(nome: str) -> dict:
     if nome == "sma_cross":
         return {"fast": 20, "slow": 60}

@@ -1,12 +1,12 @@
 """CAMP-PTS-NSGA2: otimizacao multiobjetivo (NSGA-II) no treino.
 
 Objetivos (todos maximizados pelo otimizador):
-1. excesso_cdi_treino      : retorno treino - CDI anualizado
-2. sharpe_treino           : Sharpe anualizado da curva de patrimonio
+1. excesso_cdi_treino      : retorno treino - CDI acumulado no intervalo
+2. sharpe_treino           : Sharpe excedente ao CDI, alinhado por data
 3. neg_maxdd_treino        : -max drawdown
 4. neg_custo_treino        : -drag de custos (custos / capital inicial)
 5. neg_turnover_treino     : -turnover (nome/valor negociado / capital)
-6. neg_pior_subperiodo     : -min(retorno 2021-2022, retorno 2023-2024)
+6. pior_subperiodo         : min(retorno 2021-2022, retorno 2023-2024), maximizado
 
 O teste final (2025-2026) NAO entra na selecao: e avaliado depois apenas para
 reportar a frente de Pareto out-of-sample. Nao reutiliza o teste para escolher
@@ -16,8 +16,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
+from dataclasses import replace
 
 import optuna
 
@@ -26,26 +28,25 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from scripts.camp_pts_motor import _carregar_series
-from scripts.camp_pts_optima import (ATIVOS_5, E_STRAT, TREINO, TESTE, _validar_params,
-                                    _preparar)
+from scripts.camp_pts_optima import (ATIVOS_5, E_STRAT, TREINO, TESTE, _turtle_valido,
+                                    _validar_params, _preparar)
 from core.execution.engine import MotorExecucao, ExecucaoConfig
 from core.execution.gestor_posicao import gestor_stop_alvo
 from core.research.dados import _construir_sinal
-from core.macro.cdi import cdi_diario_decimal
+from core.macro.cdi import cdi_acumulado, cdi_diario_decimal, sharpe_excedente
 
 ESTRATEGIAS_LISTA = ["sma_cross_adx", "breakout", "turtle_trading", "donchian_breakout"]
 OBJETIVOS = ["excesso_cdi_treino", "sharpe_treino", "neg_maxdd_treino",
-             "neg_custo_treino", "neg_turnover_treino", "neg_pior_subperiodo"]
+             "neg_custo_treino", "neg_turnover_treino", "pior_subperiodo"]
 
 
 def _cdi_total(ini, fim):
+    """CDI acumulado no intervalo por composicao diaria (nao usa media anualizada)."""
     try:
-        s = cdi_diario_decimal(ini, fim)
-        if len(s) == 0:
-            return 0.0
-        return float((1.0 + float(s.mean())) ** 252 - 1.0)
+        v, _ = cdi_acumulado(ini, fim)
+        return v
     except Exception:
-        return 0.0
+        return float("nan")
 
 
 def _sharpe(serie):
@@ -65,8 +66,14 @@ def _sharpe(serie):
     return float(media / math.sqrt(var) * math.sqrt(252))
 
 
-def _executar_full(series, nome, params_opt, cfg):
-    """Como _executar, mas devolve metrics do sol (serie, custos, turnover)."""
+def _executar_full(series, nome, params_opt, cfg, data_inicio=None):
+    """Como _executar, mas devolve metrics do sol (serie, custos, turnover).
+
+    `data_inicio` habilita warmup causal: a serie pode incluir candles anteriores,
+    mas o motor nao opera antes dessa data.
+    """
+    if data_inicio is not None:
+        cfg = replace(cfg, data_inicio=data_inicio)
     params_strat = E_STRAT[nome](params_opt)
     ok, motivo = _validar_params(nome, params_strat)
     if not ok:
@@ -99,8 +106,17 @@ def _executar_full(series, nome, params_opt, cfg):
             "sol": res, "params_strat": params_strat}
 
 
-def _objeto(nome, series, series_halves, cfg, cdi_tr):
+def _retorno_valido(r):
+    """Distinguiu execucao ok/zero_ops (valido) de falha/invalidos (sentinel)."""
+    if r["status"] in ("ok", "zero_ops"):
+        return r["retorno"], r.get("sol")
+    return None, None
+
+
+def _objeto(nome, series, series_halves, cfg, cdi_tr, cdi_serie_tr):
     def objective(trial):
+        if not math.isfinite(cdi_tr) or cdi_serie_tr is None or len(cdi_serie_tr) == 0:
+            return [-1e3] * 6
         if nome == "sma_cross_adx":
             fast = trial.suggest_int("fast", 10, 50)
             slow = trial.suggest_int("slow", 20, 200)
@@ -113,7 +129,7 @@ def _objeto(nome, series, series_halves, cfg, cdi_tr):
         elif nome == "turtle_trading":
             fast = trial.suggest_int("fast", 10, 100)
             slow = trial.suggest_int("slow", 5, 50)
-            if fast >= slow:
+            if not _turtle_valido(fast, slow):
                 return [-1e3] * 6
             params = {"fast": fast, "slow": slow}
         elif nome == "donchian_breakout":
@@ -122,23 +138,24 @@ def _objeto(nome, series, series_halves, cfg, cdi_tr):
             return [-1e3] * 6
 
         r = _executar_full(series, nome, params, cfg)
-        if r["status"] != "ok":
+        ret, sol = _retorno_valido(r)
+        if sol is None:
             return [-1e3] * 6
-        sol = r["sol"]
-        ret = r["retorno"]
 
-        sharpe = _sharpe(getattr(sol, "patrimonio_serie", None))
+        sharpe = sharpe_excedente(getattr(sol, "patrimonio_serie", None),
+                              getattr(sol, "datas_serie", None), cdi_serie_tr)
         custo = float(getattr(sol, "custos_total", 0.0)) / cfg.capital_inicial
         turn = float(getattr(sol, "turnover", 0.0))
         maxdd = float(getattr(sol, "max_drawdown", 0.0)) / 100.0
 
         pior = ret
         for sh in series_halves:
-            rh = _executar_full(sh, nome, params, cfg)
-            if rh["status"] != "ok":
-                pior = -1e3
-                break
-            pior = min(pior, rh["retorno"])
+            rh, solh = _retorno_valido(_executar_full(sh, nome, params, cfg))
+            if solh is None:
+                # Falha real (invalidos/execucao) invalida a solucao; zero_ops
+                # permanece valido com retorno 0.
+                return [-1e3] * 6
+            pior = min(pior, rh)
 
         return [
             ret - cdi_tr,
@@ -146,7 +163,7 @@ def _objeto(nome, series, series_halves, cfg, cdi_tr):
             -maxdd,
             -custo,
             -turn,
-            -pior,
+            pior,
         ]
 
     return objective
@@ -171,7 +188,8 @@ def main() -> int:
         desfase_execucao=1, taxa_cdi_diaria=None,
     )
     cdi_tr = _cdi_total(*TREINO)
-    print(f"CDI treino anualizado: {cdi_tr:.4%}", flush=True)
+    cdi_serie_tr = cdi_diario_decimal(*TREINO)
+    print(f"CDI treino acumulado: {cdi_tr:.4%}", flush=True)
 
     series_halves = [series_h1, series_h2]
     nomes = [s for s in args.strategies.split(",") if s in E_STRAT]
@@ -183,20 +201,20 @@ def main() -> int:
             directions=["maximize"] * 6,
             sampler=optuna.samplers.NSGAIISampler(seed=42, population_size=40),
         )
-        study.optimize(_objeto(nome, series_train, series_halves, cfg, cdi_tr),
+        study.optimize(_objeto(nome, series_train, series_halves, cfg, cdi_tr, cdi_serie_tr),
                        n_trials=args.trials)
-        front = study.best_trials
-        print(f"  frente de Pareto: {len(front)} solicoes", flush=True)
+        front = [t for t in study.best_trials if all(v > -900 for v in t.values)]
+        print(f"  frente de Pareto: {len(front)} solicoes validas", flush=True)
         for i, t in enumerate(front):
             vals = list(t.values)
             print(f"  [{i:02d}] excesso={vals[0]:+.2%} sharpe={vals[1]:.2f} "
                   f"dd={-vals[2]:.2%} custo={-vals[3]:.4%} "
-                  f"turn={-vals[4]:.2%} pior={-vals[5]:+.2%} params={t.params}",
+                  f"turn={-vals[4]:.2%} pior={vals[5]:+.2%} params={t.params}",
                   flush=True)
         resultados.append({
             "estrategia": nome,
             "trials": args.trials,
-            "cdi_treino_anualizado": cdi_tr,
+            "cdi_treino_acumulado": cdi_tr,
             "objetivos": OBJETIVOS,
             "frente_pareto": [
                 {"params": t.params, "objetivos": dict(zip(OBJETIVOS, t.values)),

@@ -16,7 +16,7 @@ e Paper Trading. Principios:
 """
 from __future__ import annotations
 
-MOTOR_VERSAO = "5.1.0"
+MOTOR_VERSAO = "5.2.0"
 
 import math
 import uuid
@@ -50,6 +50,7 @@ class ExecucaoConfig:
     limite_liquidez: float | None = None  # max acoes por execucao; None = sem limite
     desfase_execucao: int = 1  # sinal no evento i executa no evento i+desfase
     taxa_cdi_diaria: Optional[dict] = None  # dict data -> taxa CDI diaria decimal (ex: 0.0004 = 0.04%)
+    data_inicio: Optional[object] = None  # warmup: sem operacoes antes desta data
 
 
 class MotorExecucao:
@@ -155,35 +156,39 @@ class MotorExecucao:
                     # gap a favor: se abertura já acima do alvo, executa na abertura
                     preco_execucao = max(aberturas_ts.get(ticker, alvo), alvo)
                     estado.processar(ticker, -1, preco_execucao, ts, motivo="alvo")
+            # Warmup causal: sem operacoes antes de data_inicio. A curva de
+            # patrimonio e o caixa continuam sendo marcados diariamente.
+            _entrada_valida = cfg.data_inicio is None or ts >= cfg.data_inicio
             # Gestor de posicao (APM opcional): depois de stop/alvo, antes do sinal.
-            if gestor is not None:
+            if _entrada_valida and gestor is not None:
                 gestor(estado, ts, precos_ts, altas_ts, baixas_ts, aberturas_ts)
             # Sinal defasado.
-            for ticker in hist:
-                if ticker not in precos_ts:
-                    continue
-                st = estado.estado.setdefault(
-                    ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None}
-                )
-                idx_info = _idx_by_ts[ticker].get(ts)
-                if idx_info is None:
-                    continue
-                idx_hoje = idx_info[0]
-                idx_sinal_exec = idx_hoje - cfg.desfase_execucao
-                if idx_sinal_exec < 0:
-                    continue
-                d_sig, _, _, _, p_sig = hist[ticker][idx_sinal_exec]
-                try:
-                    acao = int(sinal(ticker, d_sig, p_sig))
-                except TypeError:
-                    # Sinal no estilo API: (precos_lista, indice) -> int
-                    acao = int(sinal([p_sig], idx_sinal_exec))
-                if acao == 0:
-                    continue
-                # Compra apenas se nao tem posicao. Venda sempre processa
-                if acao > 0 and st["qtd"] > 0:
-                    continue
-                estado.processar(ticker, acao, aberturas_ts.get(ticker, precos_ts[ticker]), ts, motivo="sinal")
+            if _entrada_valida:
+                for ticker in hist:
+                    if ticker not in precos_ts:
+                        continue
+                    st = estado.estado.setdefault(
+                        ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None}
+                    )
+                    idx_info = _idx_by_ts[ticker].get(ts)
+                    if idx_info is None:
+                        continue
+                    idx_hoje = idx_info[0]
+                    idx_sinal_exec = idx_hoje - cfg.desfase_execucao
+                    if idx_sinal_exec < 0:
+                        continue
+                    d_sig, _, _, _, p_sig = hist[ticker][idx_sinal_exec]
+                    try:
+                        acao = int(sinal(ticker, d_sig, p_sig))
+                    except TypeError:
+                        # Sinal no estilo API: (precos_lista, indice) -> int
+                        acao = int(sinal([p_sig], idx_sinal_exec))
+                    if acao == 0:
+                        continue
+                    # Compra apenas se nao tem posicao. Venda sempre processa
+                    if acao > 0 and st["qtd"] > 0:
+                        continue
+                    estado.processar(ticker, acao, aberturas_ts.get(ticker, precos_ts[ticker]), ts, motivo="sinal")
             # Remuneracao do caixa pelo CDI (aplica sobre o caixa remanescente apos todas as operacoes do dia).
             if cfg.taxa_cdi_diaria is not None:
                 taxa_dia = cfg.taxa_cdi_diaria.get(ts, 0.0)
@@ -216,6 +221,7 @@ class MotorExecucao:
             custos_total=estado.custos_total,
             patrimonio_final=patrimonio_final,
             patrimonio_serie=patrimonio_serie,
+            datas_serie=list(todos_ts),
             exposicao_serie=exposicao_serie,
             turnover=(sum(o.quantidade * o.preco_execucao for o in estado.ordens) / cfg.capital_inicial)
             if cfg.capital_inicial else 0.0,

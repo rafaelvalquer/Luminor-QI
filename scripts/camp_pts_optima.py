@@ -44,6 +44,11 @@ E_STRAT = {
 }
 
 # Validacao de parametros da estrategia (aplicar antes de executar)
+def _turtle_valido(entry_w: int, exit_w: int) -> bool:
+    """Turtle classico: periodo de entrada maior que o de saida (20/10, 55/10, 61/9)."""
+    return entry_w > exit_w
+
+
 def _validar_params(nome, params):
     if nome == "sma_cross_adx":
         if params["fast"] >= params["slow"]:
@@ -51,8 +56,8 @@ def _validar_params(nome, params):
         if params["adx_w"] < 2:
             return False, "adx_w invalido"
     if nome == "turtle_trading":
-        if params["entry_w"] >= params["exit_w"]:
-            return False, "entry_w >= exit_w"
+        if not _turtle_valido(params["entry_w"], params["exit_w"]):
+            return False, "entry_w <= exit_w"
     if nome in ("breakout", "donchian_breakout"):
         if params["window"] < 5:
             return False, "window < 5"
@@ -123,7 +128,7 @@ def _make_obj(nome, series, cfg):
         elif nome == "turtle_trading":
             f = trial.suggest_int("fast", 10, 100)
             s = trial.suggest_int("slow", 5, 50)
-            if f >= s:
+            if not _turtle_valido(f, s):
                 return -1.0
             p = {"fast": f, "slow": s}
         elif nome == "donchian_breakout":

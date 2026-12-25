@@ -15,10 +15,13 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from scripts.camp_pts_motor import _carregar_series
+from scripts.camp_pts_motor import carregar_series_warmup
+from scripts.camp_pts_optima import _turtle_valido
 from scripts.camp_pts_nsga2 import (ATIVOS_5, ESTRATEGIAS_LISTA, TREINO, TESTE,
-                                   _cdi_total, _executar_full)
+                                   _executar_full)
 from scripts.camp_pts_por_acao_20 import ATIVOS_20
 from core.execution.engine import ExecucaoConfig
+from core.macro.cdi import cdi_acumulado
 
 CFG = ExecucaoConfig(
     capital_inicial=1_000_000.0, taxa_corretagem=0.0003, taxa_emolumentos=0.0003,
@@ -42,19 +45,24 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nsga2", default="reports/research/PTS/pts_nsga2.json")
     ap.add_argument("--out", default="reports/research/PTS/pts_nsga2_teste.json")
+    ap.add_argument("--max-pontos", type=int, default=8)
     args = ap.parse_args()
 
     with open(args.nsga2, encoding="utf-8") as f:
         dados = json.load(f)
 
-    series_teste = _carregar_series(ATIVOS_5, *TESTE)
-    series_20 = _carregar_series(ATIVOS_20, 2021, 2026)
-    cdi_te = _cdi_total(*TESTE)
-    print(f"Teste 5 ativos: {len(series_teste)} | 20 ativos: {len(series_20)} | "
-          f"CDI teste anualizado: {cdi_te:.4%}", flush=True)
+    series_teste, ini_teste = carregar_series_warmup(ATIVOS_5, 2025, 2026, warmup_dias=250)
+    series_20, ini_principal = carregar_series_warmup(ATIVOS_20, 2021, 2026, warmup_dias=250)
+    cdi_te, dias_te = cdi_acumulado(*TESTE)
+    cdi_principal, dias_pr = cdi_acumulado(2021, 2026)
+    print(f"Teste 5 ativos: {len(series_teste)} (warmup ate {ini_teste}) | "
+          f"20 ativos: {len(series_20)} (warmup ate {ini_principal}) | "
+          f"CDI teste acumulado: {cdi_te:.4%} ({dias_te} dias) | "
+          f"CDI principal acumulado: {cdi_principal:.4%} ({dias_pr} dias)", flush=True)
 
     saida = {"gerado_por": "scripts/avaliar_nsga2.py", "teste": list(TESTE),
-             "cdi_teste_anualizado": cdi_te, "estrategias": []}
+             "cdi_teste_acumulado": cdi_te, "cdi_principal_acumulado": cdi_principal,
+             "estrategias": []}
 
     for bloco in dados:
         nome = bloco["estrategia"]
@@ -62,14 +70,36 @@ def main() -> int:
             continue
         print(f"\n=== {nome} ===", flush=True)
         pontos = []
+        vistos = set()
+        candidatos = []
         for p in bloco["frente_pareto"]:
+            obj = p["objetivos"]
+            if any(v < -900 for v in obj.values()):
+                continue
+            if nome == "turtle_trading" and not _turtle_valido(
+                p["params"]["fast"], p["params"]["slow"]
+            ):
+                continue
+            chave = tuple(sorted((k, round(float(v), 12)) for k, v in p["params"].items()))
+            if chave in vistos:
+                continue
+            vistos.add(chave)
+            candidatos.append((obj["excesso_cdi_treino"], p))
+        candidatos.sort(key=lambda x: -x[0])
+        for _, p in candidatos[:args.max_pontos]:
             params = p["params"]
-            rt = _executar_full(series_teste, nome, params, CFG)
+            rt = _executar_full(series_teste, nome, params, CFG, data_inicio=ini_teste)
             mt = _metrics(rt)
+            if mt["retorno"] is not None:
+                mt["excesso_vs_cdi"] = mt["retorno"] - cdi_te
             por_acao = {}
             for ticker in series_20:
-                r = _executar_full({ticker: series_20[ticker][1]}, nome, params, CFG)
-                por_acao[ticker] = _metrics(r)
+                r = _executar_full({ticker: series_20[ticker]}, nome, params, CFG,
+                                   data_inicio=ini_principal)
+                m = _metrics(r)
+                if m["retorno"] is not None:
+                    m["excesso_vs_cdi"] = m["retorno"] - cdi_principal
+                por_acao[ticker] = m
             pos = sum(1 for v in por_acao.values() if v["retorno"] is not None and v["retorno"] > 0)
             validos = [v["retorno"] for v in por_acao.values() if v["retorno"] is not None]
             pontos.append({
