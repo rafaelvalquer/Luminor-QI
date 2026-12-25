@@ -48,5 +48,41 @@ selecionar parâmetros (look-ahead). Agora `_tune` otimiza em `janela[:2]`
 (treino) e executa em `janela[2:]` (teste). Também adicionado `detalhe` ao
 retorno do `ok` (KeyError) e suporte a janelas de 2 ou 4 elementos.
 
-Janelas: (2021-2024 → 2025) e (2022-2025 → 2026), com 50 trials por
-estratégia/janela. Embargo de 3 meses entre treino e teste.
+Janelas: (2021-2024 → 2025) e (2022-2025 → 2026), com 25 trials por
+estratégia/janela (reduzido de 50 por orçamento de tempo). Embargo de 3
+meses entre treino e teste.
+
+## Resultados walk-forward (25 trials/janela, 5 ativos)
+
+| Estratégia | Janela | Treino | Teste | Ordens teste | Generaliza |
+|---|---|---|---|---|---|
+| sma_cross_adx | 2021-2024 → 2025 | +13,79% | +3,71% | 32 | sim |
+| sma_cross_adx | 2022-2025 → 2026 | +20,35% | -14,13% | 24 | não |
+| breakout | 2021-2024 → 2025 | -3,44% | +2,85% | 6 | sim (teste) |
+| breakout | 2022-2025 → 2026 | -0,68% | -11,09% | 8 | não |
+| turtle_trading | 2021-2024 → 2025 | +10,12% | -0,10% | 54 | neutro |
+| turtle_trading | 2022-2025 → 2026 | +9,43% | +2,36% | 46 | sim |
+| donchian_breakout | 2021-2024 → 2025 | -2,68% | +7,64% | 10 | sim (teste) |
+| donchian_breakout | 2022-2025 → 2026 | +5,36% | -7,79% | 8 | não |
+
+Parâmetros escolhidos por janela: sma 34/48/adx18.9 (janela 1) e
+23/56/adx17.25 (janela 2); breakout 96 e 64; turtle 10/23 e 10/16;
+donchian 61 e 71.
+
+Leitura: 4 de 8 janelas com teste positivo, mas **nenhuma bate o CDI** e
+nenhuma estratégia generaliza nas duas janelas. A seleção por janela não
+produz um conjunto robusto: os melhores parâmetros trocam entre janelas e
+volatilidade/custo dominam resultados com poucas ordens (6 a 54). O
+walk-forward prova que o Optuna não está olhando para o teste, mas também
+que a busca por 15-25 trials não encontra uma vantagem estatística
+reproduzível.
+
+## Limitações e próximos passos
+
+- 25 trials/janela é orçamento pequeno; 100-1000 por janela é necessário para
+  estabilidade do ótimo (16 workers quando disponível).
+- Universo de 5 ativos: sem verificação de se a seleção se mantém em 20.
+- Janelas curtas (1 ano de teste) com 6-54 ordens: estatística fraca.
+- Próximo: NSGA-II (retorno excedente, Sharpe, drawdown, custos, turnover)
+  e expansão de trials por convergência, antes de promover qualquer
+  estratégia.

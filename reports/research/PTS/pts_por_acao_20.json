@@ -1,0 +1,3447 @@
+[
+  {
+    "periodo": "principal",
+    "ativo": "ITUB4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.04781697962024645,
+    "ordens": 26,
+    "custos": 3032.3362614758453,
+    "maxdd": 9.359122916980487
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBAS3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.11118154390182822,
+    "ordens": 26,
+    "custos": 3501.7152997393378,
+    "maxdd": 9.030753848718682
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBDC4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.08227687233156955,
+    "ordens": 26,
+    "custos": 3008.7212583203154,
+    "maxdd": 12.690851448991475
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SANB11",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.06100957226291137,
+    "ordens": 16,
+    "custos": 1835.7152362570412,
+    "maxdd": 8.049157161441855
+  },
+  {
+    "periodo": "principal",
+    "ativo": "TAEE4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.029964377787321528,
+    "ordens": 24,
+    "custos": 2843.7675605956547,
+    "maxdd": 6.760344190588946
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EGIE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.09705797399526883,
+    "ordens": 26,
+    "custos": 3024.8645812056848,
+    "maxdd": 14.402752618285028
+  },
+  {
+    "periodo": "principal",
+    "ativo": "CPFE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.050673390998722145,
+    "ordens": 26,
+    "custos": 3088.363282852756,
+    "maxdd": 11.90758846558955
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SAPR4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.059046887686219574,
+    "ordens": 18,
+    "custos": 2282.6213557879537,
+    "maxdd": 7.866274111192919
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SBSP3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.12492302001231015,
+    "ordens": 22,
+    "custos": 2576.32153446182,
+    "maxdd": 25.05663951101862
+  },
+  {
+    "periodo": "principal",
+    "ativo": "WEGE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.06901238380275454,
+    "ordens": 22,
+    "custos": 2748.546061303403,
+    "maxdd": 8.242938910816603
+  },
+  {
+    "periodo": "principal",
+    "ativo": "LEVE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.06830258962518498,
+    "ordens": 22,
+    "custos": 2862.6966756690235,
+    "maxdd": 9.636130142230986
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EMBR3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.436194959997106,
+    "ordens": 18,
+    "custos": 2897.1275095030405,
+    "maxdd": 9.639870736977944
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PETR4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.0751596581888665,
+    "ordens": 32,
+    "custos": 4027.566314373651,
+    "maxdd": 9.984562018823743
+  },
+  {
+    "periodo": "principal",
+    "ativo": "VALE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.06595231154981418,
+    "ordens": 26,
+    "custos": 2993.1322810267475,
+    "maxdd": 11.928094774996813
+  },
+  {
+    "periodo": "principal",
+    "ativo": "KLBN4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.071554615511908,
+    "ordens": 24,
+    "custos": 2706.636599670057,
+    "maxdd": 7.731498788171311
+  },
+  {
+    "periodo": "principal",
+    "ativo": "MDIA3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.06944789521485306,
+    "ordens": 16,
+    "custos": 1839.085526581519,
+    "maxdd": 9.337687276775448
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ABEV3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.000158634146899983,
+    "ordens": 22,
+    "custos": 2625.9461085064786,
+    "maxdd": 7.069491493703493
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PSSA3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.01239212208205065,
+    "ordens": 28,
+    "custos": 3308.761674937911,
+    "maxdd": 8.316843137246238
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBSE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.035298247150127415,
+    "ordens": 22,
+    "custos": 2531.4191790881023,
+    "maxdd": 7.874705686457564
+  },
+  {
+    "periodo": "principal",
+    "ativo": "FLRY3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.04694927906795976,
+    "ordens": 20,
+    "custos": 2385.7079033060327,
+    "maxdd": 8.64706491400128
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ITUB4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.048039402204420156,
+    "ordens": 56,
+    "custos": 6951.157655003279,
+    "maxdd": 5.96308364940332
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBAS3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.027903991446492915,
+    "ordens": 52,
+    "custos": 6634.811657172176,
+    "maxdd": 10.675672910736871
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBDC4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.002384961172188005,
+    "ordens": 48,
+    "custos": 5759.540497315989,
+    "maxdd": 6.953162131802906
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SANB11",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.028785351346115817,
+    "ordens": 56,
+    "custos": 6564.216479410173,
+    "maxdd": 6.343588930495309
+  },
+  {
+    "periodo": "principal",
+    "ativo": "TAEE4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.025021147787257725,
+    "ordens": 52,
+    "custos": 6040.342089441729,
+    "maxdd": 6.343147773158013
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EGIE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.07517574085720113,
+    "ordens": 54,
+    "custos": 6261.936846600617,
+    "maxdd": 9.787079666018437
+  },
+  {
+    "periodo": "principal",
+    "ativo": "CPFE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.041528668129983126,
+    "ordens": 58,
+    "custos": 6909.202201711283,
+    "maxdd": 7.844135046858092
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SAPR4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.04694723201135664,
+    "ordens": 50,
+    "custos": 5982.276173738785,
+    "maxdd": 6.018419670605901
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SBSP3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.0008464368426654989,
+    "ordens": 50,
+    "custos": 6389.558675337746,
+    "maxdd": 19.515657605355944
+  },
+  {
+    "periodo": "principal",
+    "ativo": "WEGE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.017744046287117454,
+    "ordens": 54,
+    "custos": 6481.546302010288,
+    "maxdd": 8.133699267085346
+  },
+  {
+    "periodo": "principal",
+    "ativo": "LEVE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.00535275905588084,
+    "ordens": 52,
+    "custos": 6414.635253010768,
+    "maxdd": 9.346406796464041
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EMBR3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.12985009648187607,
+    "ordens": 48,
+    "custos": 5968.035802957603,
+    "maxdd": 15.445821138458705
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PETR4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.14363420397720228,
+    "ordens": 56,
+    "custos": 6960.635891184842,
+    "maxdd": 10.274956677181125
+  },
+  {
+    "periodo": "principal",
+    "ativo": "VALE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.012108538710815964,
+    "ordens": 48,
+    "custos": 5652.12822121546,
+    "maxdd": 11.858405925850127
+  },
+  {
+    "periodo": "principal",
+    "ativo": "KLBN4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.0732065866023176,
+    "ordens": 54,
+    "custos": 6170.199712047477,
+    "maxdd": 7.926663366179255
+  },
+  {
+    "periodo": "principal",
+    "ativo": "MDIA3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.11439639018534986,
+    "ordens": 52,
+    "custos": 6251.962728509115,
+    "maxdd": 20.20025230973331
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ABEV3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.007652130301024407,
+    "ordens": 50,
+    "custos": 6192.3988620425225,
+    "maxdd": 6.427359133456512
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PSSA3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.0884355583661316,
+    "ordens": 54,
+    "custos": 7029.636243544278,
+    "maxdd": 7.224443470278294
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBSE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.017161475837711437,
+    "ordens": 52,
+    "custos": 6278.201627701846,
+    "maxdd": 6.536876669655394
+  },
+  {
+    "periodo": "principal",
+    "ativo": "FLRY3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.004756469899785953,
+    "ordens": 50,
+    "custos": 5671.1300762908495,
+    "maxdd": 9.313641867831064
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ITUB4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.039815563165270795,
+    "ordens": 12,
+    "custos": 1513.9453866432934,
+    "maxdd": 7.012676677531621
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBAS3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.09893542192407723,
+    "ordens": 14,
+    "custos": 1593.1106802652132,
+    "maxdd": 19.268090446234527
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBDC4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.04203365403410653,
+    "ordens": 12,
+    "custos": 1382.335875866315,
+    "maxdd": 11.538524422926216
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SANB11",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.0712386911615569,
+    "ordens": 14,
+    "custos": 1578.2010426986087,
+    "maxdd": 8.278072259276755
+  },
+  {
+    "periodo": "principal",
+    "ativo": "TAEE4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.04105344253309462,
+    "ordens": 14,
+    "custos": 1616.3815927417188,
+    "maxdd": 6.628768200606007
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EGIE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.11391024737071409,
+    "ordens": 14,
+    "custos": 1570.5336785686764,
+    "maxdd": 14.325510781356218
+  },
+  {
+    "periodo": "principal",
+    "ativo": "CPFE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.015499890809462569,
+    "ordens": 12,
+    "custos": 1445.635945567811,
+    "maxdd": 10.874021785395417
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SAPR4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.08518945136627232,
+    "ordens": 8,
+    "custos": 1078.1289173811156,
+    "maxdd": 8.87267950121562
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SBSP3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.05341903040643048,
+    "ordens": 14,
+    "custos": 1787.581082058283,
+    "maxdd": 22.771374297287522
+  },
+  {
+    "periodo": "principal",
+    "ativo": "WEGE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.013705094535452766,
+    "ordens": 14,
+    "custos": 1652.555497935306,
+    "maxdd": 7.660511217252264
+  },
+  {
+    "periodo": "principal",
+    "ativo": "LEVE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.05450647993648294,
+    "ordens": 12,
+    "custos": 1574.6623068918343,
+    "maxdd": 13.198401393813269
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EMBR3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.6213910087891599,
+    "ordens": 6,
+    "custos": 1107.6502425173835,
+    "maxdd": 11.645095863177215
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PETR4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.06378029591711476,
+    "ordens": 10,
+    "custos": 1274.335450405965,
+    "maxdd": 9.179723902794002
+  },
+  {
+    "periodo": "principal",
+    "ativo": "VALE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.055945822493473796,
+    "ordens": 12,
+    "custos": 1329.3940911931008,
+    "maxdd": 13.996272106291876
+  },
+  {
+    "periodo": "principal",
+    "ativo": "KLBN4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.08738731499531216,
+    "ordens": 12,
+    "custos": 1326.9645341670866,
+    "maxdd": 9.270369700119526
+  },
+  {
+    "periodo": "principal",
+    "ativo": "MDIA3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.13068450751821092,
+    "ordens": 14,
+    "custos": 1500.1864188844638,
+    "maxdd": 13.590243883480507
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ABEV3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.11782772644869799,
+    "ordens": 18,
+    "custos": 1947.9597035803342,
+    "maxdd": 15.364858349717414
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PSSA3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.004032989709497059,
+    "ordens": 14,
+    "custos": 1657.990734755053,
+    "maxdd": 8.4205673646849
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBSE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.04854193719530753,
+    "ordens": 12,
+    "custos": 1503.3538982157431,
+    "maxdd": 7.39610004777298
+  },
+  {
+    "periodo": "principal",
+    "ativo": "FLRY3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.06010706385533693,
+    "ordens": 10,
+    "custos": 1223.3608845302092,
+    "maxdd": 8.470550191483525
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ITUB4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.03853780830043507,
+    "ordens": 2,
+    "custos": 263.2806533722844,
+    "maxdd": 7.08378768805402
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBAS3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.1742580111120886,
+    "ordens": 6,
+    "custos": 579.8739403790205,
+    "maxdd": 26.28635493614909
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBDC4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.02038490615983002,
+    "ordens": 2,
+    "custos": 227.90579978397233,
+    "maxdd": 10.838994708772825
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SANB11",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.01976764112599727,
+    "ordens": 2,
+    "custos": 228.2763811530935,
+    "maxdd": 8.782425370559325
+  },
+  {
+    "periodo": "principal",
+    "ativo": "TAEE4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.005738631386161153,
+    "ordens": 4,
+    "custos": 471.75638400345764,
+    "maxdd": 4.615561910495943
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EGIE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.0488582546680848,
+    "ordens": 4,
+    "custos": 450.59314714168374,
+    "maxdd": 7.961434048498249
+  },
+  {
+    "periodo": "principal",
+    "ativo": "CPFE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.010887446786232435,
+    "ordens": 6,
+    "custos": 719.3853295582983,
+    "maxdd": 10.848397954230139
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SAPR4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.06800334752250814,
+    "ordens": 4,
+    "custos": 546.7375440560132,
+    "maxdd": 15.851989916585635
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SBSP3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.1101216542683785,
+    "ordens": 4,
+    "custos": 395.312045583485,
+    "maxdd": 39.79026674801736
+  },
+  {
+    "periodo": "principal",
+    "ativo": "WEGE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.02875649135628877,
+    "ordens": 4,
+    "custos": 508.82397137571485,
+    "maxdd": 8.63583977483906
+  },
+  {
+    "periodo": "principal",
+    "ativo": "LEVE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.062051816450455544,
+    "ordens": 6,
+    "custos": 668.0438513883114,
+    "maxdd": 16.398725574391538
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EMBR3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.5072657765939441,
+    "ordens": 4,
+    "custos": 770.1909264436827,
+    "maxdd": 11.64509586317721
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PETR4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.041108272044643845,
+    "ordens": 4,
+    "custos": 506.54224994046956,
+    "maxdd": 10.318946525737685
+  },
+  {
+    "periodo": "principal",
+    "ativo": "VALE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.010151026331300828,
+    "ordens": 4,
+    "custos": 461.3035372973001,
+    "maxdd": 5.754830838628406
+  },
+  {
+    "periodo": "principal",
+    "ativo": "KLBN4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.08106284093155058,
+    "ordens": 4,
+    "custos": 424.33735047043086,
+    "maxdd": 9.294510497625186
+  },
+  {
+    "periodo": "principal",
+    "ativo": "MDIA3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.09966528272483333,
+    "ordens": 4,
+    "custos": 411.0877136266385,
+    "maxdd": 12.697757239476445
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ABEV3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.10044624266286495,
+    "ordens": 8,
+    "custos": 840.3967665277141,
+    "maxdd": 13.512093829963526
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PSSA3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.06104898812125392,
+    "ordens": 2,
+    "custos": 276.79547015484513,
+    "maxdd": 9.307274397657322
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBSE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.027810402042360516,
+    "ordens": 6,
+    "custos": 693.5851877827622,
+    "maxdd": 7.123300871907892
+  },
+  {
+    "periodo": "principal",
+    "ativo": "FLRY3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.019701143665709075,
+    "ordens": 6,
+    "custos": 702.0440692284134,
+    "maxdd": 9.49062140018179
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ITUB4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.01186481614985313,
+    "ordens": 28,
+    "custos": 3392.996134896172,
+    "maxdd": 8.29379495094426
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBAS3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.07104104278434853,
+    "ordens": 26,
+    "custos": 3179.927042975287,
+    "maxdd": 15.857963063916253
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBDC4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.026207675961737675,
+    "ordens": 28,
+    "custos": 3339.838247258715,
+    "maxdd": 10.988583279767564
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SANB11",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.005779718001035938,
+    "ordens": 16,
+    "custos": 1927.5674202417686,
+    "maxdd": 5.628540516204354
+  },
+  {
+    "periodo": "principal",
+    "ativo": "TAEE4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.05051780704052866,
+    "ordens": 24,
+    "custos": 2788.7362482146523,
+    "maxdd": 7.843407721331156
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EGIE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.1043080332595604,
+    "ordens": 22,
+    "custos": 2515.3203406575776,
+    "maxdd": 15.595767034068835
+  },
+  {
+    "periodo": "principal",
+    "ativo": "CPFE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.00622717295133135,
+    "ordens": 26,
+    "custos": 3130.256942649017,
+    "maxdd": 9.153108119990286
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SAPR4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.028547431668644263,
+    "ordens": 24,
+    "custos": 2949.0751035653293,
+    "maxdd": 7.158690696122143
+  },
+  {
+    "periodo": "principal",
+    "ativo": "SBSP3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.031151791649890792,
+    "ordens": 22,
+    "custos": 2780.231570918175,
+    "maxdd": 21.705920071190814
+  },
+  {
+    "periodo": "principal",
+    "ativo": "WEGE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.012043992011304239,
+    "ordens": 24,
+    "custos": 2888.789505357531,
+    "maxdd": 7.924703835210361
+  },
+  {
+    "periodo": "principal",
+    "ativo": "LEVE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.058966187647375934,
+    "ordens": 20,
+    "custos": 2579.7351901993993,
+    "maxdd": 12.577507395110821
+  },
+  {
+    "periodo": "principal",
+    "ativo": "EMBR3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.60422476808209,
+    "ordens": 12,
+    "custos": 1990.2248556572329,
+    "maxdd": 12.39434921646834
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PETR4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.04303933753074618,
+    "ordens": 28,
+    "custos": 3240.7645588436603,
+    "maxdd": 11.76379270914637
+  },
+  {
+    "periodo": "principal",
+    "ativo": "VALE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.01653881163135007,
+    "ordens": 24,
+    "custos": 2868.0938012115375,
+    "maxdd": 11.566467597858065
+  },
+  {
+    "periodo": "principal",
+    "ativo": "KLBN4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.05663146172976996,
+    "ordens": 32,
+    "custos": 3624.31809372444,
+    "maxdd": 7.795913155259725
+  },
+  {
+    "periodo": "principal",
+    "ativo": "MDIA3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.09245615450794897,
+    "ordens": 20,
+    "custos": 2314.461584989774,
+    "maxdd": 12.711595491304553
+  },
+  {
+    "periodo": "principal",
+    "ativo": "ABEV3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.010231157790501433,
+    "ordens": 22,
+    "custos": 2663.328086176029,
+    "maxdd": 7.608856290365528
+  },
+  {
+    "periodo": "principal",
+    "ativo": "PSSA3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.006015808666168132,
+    "ordens": 28,
+    "custos": 3417.5228107587304,
+    "maxdd": 9.96755637831319
+  },
+  {
+    "periodo": "principal",
+    "ativo": "BBSE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.053321241788847784,
+    "ordens": 30,
+    "custos": 3446.672965075387,
+    "maxdd": 6.806091806545724
+  },
+  {
+    "periodo": "principal",
+    "ativo": "FLRY3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.06867826747055261,
+    "ordens": 18,
+    "custos": 2218.1655007926834,
+    "maxdd": 8.58862402573508
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "ITUB4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.022884397878005336,
+    "ordens": 4,
+    "custos": 496.26600234417106,
+    "maxdd": 2.974715569231495
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBAS3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.14091335634362734,
+    "ordens": 6,
+    "custos": 828.8346237657809,
+    "maxdd": 5.859106535703633
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBDC4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.1042491607294116,
+    "ordens": 8,
+    "custos": 1019.3396835756238,
+    "maxdd": 3.2219172070086346
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "CPFE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.0243203817060339,
+    "ordens": 12,
+    "custos": 1385.4971525692276,
+    "maxdd": 7.486942145496399
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SAPR4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.13844261524223644,
+    "ordens": 4,
+    "custos": 563.422389527218,
+    "maxdd": 3.197056218837571
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SBSP3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.018393898105434126,
+    "ordens": 8,
+    "custos": 971.2662756228065,
+    "maxdd": 3.795428347511028
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "WEGE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.016093182712798915,
+    "ordens": 10,
+    "custos": 1157.4850496009615,
+    "maxdd": 6.344097716282534
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "EMBR3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.11523968360602399,
+    "ordens": 6,
+    "custos": 619.1828291371277,
+    "maxdd": 12.805289999067224
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PETR4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.02921414554830526,
+    "ordens": 8,
+    "custos": 992.8409628485038,
+    "maxdd": 4.850919938371739
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "VALE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.03264197746334041,
+    "ordens": 6,
+    "custos": 741.812468668302,
+    "maxdd": 9.27474429302015
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "KLBN4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.047385645972268575,
+    "ordens": 10,
+    "custos": 1203.8653364446147,
+    "maxdd": 6.898666909985694
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "MDIA3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.12193206968229298,
+    "ordens": 10,
+    "custos": 1243.3018608171888,
+    "maxdd": 7.985665922559085
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PSSA3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.09338612243095934,
+    "ordens": 12,
+    "custos": 1197.1436996528205,
+    "maxdd": 18.634661501546855
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "ITUB4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.015045034853465866,
+    "ordens": 6,
+    "custos": 701.1381679663383,
+    "maxdd": 2.540398850972182
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBAS3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.04021225549074603,
+    "ordens": 18,
+    "custos": 2150.342188716798,
+    "maxdd": 14.413422814785163
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBDC4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.05068464401540651,
+    "ordens": 22,
+    "custos": 2472.089216139941,
+    "maxdd": 14.159721970954067
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "CPFE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.02001745432656321,
+    "ordens": 18,
+    "custos": 2104.342944339923,
+    "maxdd": 6.824300978968615
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SAPR4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.06018433122573019,
+    "ordens": 14,
+    "custos": 1714.680429098076,
+    "maxdd": 6.979939795620378
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SBSP3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.032022639076145554,
+    "ordens": 14,
+    "custos": 1687.1558057737975,
+    "maxdd": 6.23719697311234
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "WEGE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.014268483887626138,
+    "ordens": 20,
+    "custos": 2354.3848284006167,
+    "maxdd": 9.216471520919187
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "EMBR3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.009407083739729871,
+    "ordens": 16,
+    "custos": 1827.958084809201,
+    "maxdd": 11.174178741892408
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PETR4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.12076330907008948,
+    "ordens": 22,
+    "custos": 2268.2935250226897,
+    "maxdd": 18.49187081077497
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "VALE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.08363526789886,
+    "ordens": 22,
+    "custos": 2409.101327363354,
+    "maxdd": 15.011874863669433
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "KLBN4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.012078414791443448,
+    "ordens": 16,
+    "custos": 1887.214144524019,
+    "maxdd": 10.139970907958073
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "MDIA3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.09867099658107126,
+    "ordens": 20,
+    "custos": 2492.905416538786,
+    "maxdd": 11.446261984870638
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PSSA3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.03814639524496566,
+    "ordens": 18,
+    "custos": 2172.202099268676,
+    "maxdd": 4.702279114828792
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "ITUB4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.016371050122388153,
+    "ordens": 2,
+    "custos": 249.97261364161778,
+    "maxdd": 2.9474076995622758
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBAS3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.10302806578357004,
+    "ordens": 4,
+    "custos": 529.5151553457043,
+    "maxdd": 6.325859422415368
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBDC4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.09620934503634393,
+    "ordens": 2,
+    "custos": 297.90434963158526,
+    "maxdd": 3.0727866022385535
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "CPFE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.06658391399881303,
+    "ordens": 8,
+    "custos": 886.3491709806348,
+    "maxdd": 7.816719505308607
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SAPR4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.09065561346917361,
+    "ordens": 4,
+    "custos": 528.8742004953467,
+    "maxdd": 6.012354543304774
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SBSP3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.00041910372081155334,
+    "ordens": 4,
+    "custos": 473.34445248621824,
+    "maxdd": 5.006787596525317
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "WEGE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.03357971596441689,
+    "ordens": 4,
+    "custos": 489.51613818263866,
+    "maxdd": 4.994473520961439
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "EMBR3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.09789155207281552,
+    "ordens": 6,
+    "custos": 633.771176201543,
+    "maxdd": 10.833592601005412
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PETR4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.07085166449988356,
+    "ordens": 2,
+    "custos": 282.68060706416867,
+    "maxdd": 4.275596204553776
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "VALE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.0021377776388346037,
+    "ordens": 6,
+    "custos": 698.7021645350075,
+    "maxdd": 8.5939287055734
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "KLBN4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.06875147044851193,
+    "ordens": 4,
+    "custos": 516.1719576100172,
+    "maxdd": 8.679903594456917
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "MDIA3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.16873831765397962,
+    "ordens": 4,
+    "custos": 573.6386376218833,
+    "maxdd": 8.163395201252014
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PSSA3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.04394395094619008,
+    "ordens": 4,
+    "custos": 496.733603261083,
+    "maxdd": 5.41255472746659
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "ITUB4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBAS3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.07868352889463481,
+    "ordens": 2,
+    "custos": 287.3825468648998,
+    "maxdd": 4.511704317608884
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBDC4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.05722417233830002,
+    "ordens": 2,
+    "custos": 274.49920292473485,
+    "maxdd": 2.7552452391924853
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "CPFE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SAPR4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.05579906415535696,
+    "ordens": 2,
+    "custos": 273.6436246680149,
+    "maxdd": 2.58448173766294
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SBSP3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.017598869245040616,
+    "ordens": 2,
+    "custos": 250.7097473954617,
+    "maxdd": 3.6987801369831104
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "WEGE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.060010670746687866,
+    "ordens": 2,
+    "custos": 276.1721057114395,
+    "maxdd": 4.539937027011514
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "EMBR3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PETR4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.03945265656765495,
+    "ordens": 2,
+    "custos": 263.8298918757184,
+    "maxdd": 3.890980152523017
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "VALE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.018096390018820907,
+    "ordens": 2,
+    "custos": 251.00843907473742,
+    "maxdd": 1.8458935564774726
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "KLBN4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0714805628217936,
+    "ordens": 2,
+    "custos": 283.05817259663417,
+    "maxdd": 3.9113573656510665
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "MDIA3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.12972987610814402,
+    "ordens": 2,
+    "custos": 318.0287429106327,
+    "maxdd": 1.6838714356509619
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PSSA3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.06945925760986005,
+    "ordens": 2,
+    "custos": 281.8446613627337,
+    "maxdd": 2.066895404713964
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "ITUB4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.019072770711445752,
+    "ordens": 4,
+    "custos": 492.18949556808747,
+    "maxdd": 3.1390204586069324
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBAS3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.12111188780394966,
+    "ordens": 6,
+    "custos": 776.1812381121829,
+    "maxdd": 6.795801306241132
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "BBDC4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.009821535846764151,
+    "ordens": 8,
+    "custos": 908.7068989374934,
+    "maxdd": 8.745564110267972
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "CPFE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.046320094800386125,
+    "ordens": 12,
+    "custos": 1375.8729895125089,
+    "maxdd": 7.646200645271079
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SAPR4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.11671093014868994,
+    "ordens": 6,
+    "custos": 793.2653486538538,
+    "maxdd": 2.9937387318712485
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "SBSP3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.0014995258750050144,
+    "ordens": 8,
+    "custos": 954.6138014819466,
+    "maxdd": 7.19171186311139
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "WEGE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.020235848570864134,
+    "ordens": 8,
+    "custos": 909.5630006357858,
+    "maxdd": 7.354725536435238
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "EMBR3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.08843237736180021,
+    "ordens": 8,
+    "custos": 858.7133759078754,
+    "maxdd": 11.22991383809136
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PETR4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.05026669001255646,
+    "ordens": 6,
+    "custos": 650.3572601302462,
+    "maxdd": 11.231721385852389
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "VALE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.060490668208917464,
+    "ordens": 8,
+    "custos": 991.6409919590759,
+    "maxdd": 6.062247306426435
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "KLBN4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.0288537551610899,
+    "ordens": 8,
+    "custos": 961.955767139948,
+    "maxdd": 9.223913070307761
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "MDIA3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.19724305805524311,
+    "ordens": 6,
+    "custos": 832.9005497482661,
+    "maxdd": 4.00790911188876
+  },
+  {
+    "periodo": "crise_2008",
+    "ativo": "PSSA3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.03916090174304143,
+    "ordens": 8,
+    "custos": 958.3026704475117,
+    "maxdd": 6.811574886221637
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ITUB4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.008376468314124752,
+    "ordens": 4,
+    "custos": 468.74632382094626,
+    "maxdd": 3.7687761605166807
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBAS3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.0073293174243576065,
+    "ordens": 6,
+    "custos": 724.3073929003723,
+    "maxdd": 3.9353092483644883
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBDC4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.01849833833719461,
+    "ordens": 4,
+    "custos": 490.41321171256493,
+    "maxdd": 3.719520644461323
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SANB11",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.060615885770312294,
+    "ordens": 4,
+    "custos": 511.9174258376444,
+    "maxdd": 3.0126776011654277
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "TAEE4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.0016908464808107482,
+    "ordens": 4,
+    "custos": 479.95835398191883,
+    "maxdd": 1.3383057798835267
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EGIE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.00918561606500945,
+    "ordens": 4,
+    "custos": 471.7190169777059,
+    "maxdd": 2.9505383929610542
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "CPFE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.0031091738934823088,
+    "ordens": 4,
+    "custos": 474.80300395254324,
+    "maxdd": 1.8471108622458765
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SAPR4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.010869136742293617,
+    "ordens": 4,
+    "custos": 474.22514674782445,
+    "maxdd": 3.5395156968028627
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SBSP3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.033373167512369184,
+    "ordens": 4,
+    "custos": 453.9832956680365,
+    "maxdd": 4.836963239370341
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "WEGE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.06754593493128191,
+    "ordens": 6,
+    "custos": 780.2397492989701,
+    "maxdd": 5.908769896769896
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "LEVE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.007575392009939952,
+    "ordens": 4,
+    "custos": 479.92983427596914,
+    "maxdd": 3.702180153834377
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EMBR3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.016493945808792487,
+    "ordens": 2,
+    "custos": 250.04639532246892,
+    "maxdd": 2.7382448564461517
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PETR4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.028312296090478695,
+    "ordens": 4,
+    "custos": 495.74703175035194,
+    "maxdd": 3.1555241177664133
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "VALE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.12674119378092397,
+    "ordens": 2,
+    "custos": 316.23445694272,
+    "maxdd": 1.8972148547750656
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "KLBN4",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.042066192434823346,
+    "ordens": 6,
+    "custos": 670.8168669305915,
+    "maxdd": 7.877030502576532
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "MDIA3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.016063971191138005,
+    "ordens": 4,
+    "custos": 466.1355472014139,
+    "maxdd": 4.918851510501688
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ABEV3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.013633805307250668,
+    "ordens": 4,
+    "custos": 484.0438701767485,
+    "maxdd": 4.889970708031771
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PSSA3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.019943938642003056,
+    "ordens": 2,
+    "custos": 228.17053913828104,
+    "maxdd": 3.4136825683609575
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBSE3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": -0.010739687499364048,
+    "ordens": 6,
+    "custos": 708.0561806397502,
+    "maxdd": 2.1209718956121826
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "FLRY3",
+    "estrategia": "sma_cross_adx",
+    "params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.9
+    },
+    "retorno": 0.07655842318428752,
+    "ordens": 6,
+    "custos": 797.8922435426596,
+    "maxdd": 2.8940403293168138
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ITUB4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.03942522561274986,
+    "ordens": 8,
+    "custos": 980.2795550313995,
+    "maxdd": 6.054097775580926
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBAS3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.049022067534025604,
+    "ordens": 6,
+    "custos": 763.47392447163,
+    "maxdd": 3.6663350223467317
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBDC4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.08016516173516552,
+    "ordens": 8,
+    "custos": 1023.6449354689498,
+    "maxdd": 4.068029550371054
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SANB11",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.05838063173424901,
+    "ordens": 8,
+    "custos": 979.2534542513808,
+    "maxdd": 4.5345884591152705
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "TAEE4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.021167277074930713,
+    "ordens": 4,
+    "custos": 490.9362377766109,
+    "maxdd": 1.6246590795782394
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EGIE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.025723690093211182,
+    "ordens": 12,
+    "custos": 1412.212084188273,
+    "maxdd": 4.628110944141577
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "CPFE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.0026925125633547875,
+    "ordens": 10,
+    "custos": 1204.5051372684184,
+    "maxdd": 4.533147521185015
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SAPR4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.004861630988888255,
+    "ordens": 8,
+    "custos": 954.2292617484085,
+    "maxdd": 3.934509733456145
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SBSP3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.00891330140544322,
+    "ordens": 8,
+    "custos": 974.5260398620194,
+    "maxdd": 3.2486661354943505
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "WEGE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.12128669258970026,
+    "ordens": 10,
+    "custos": 1357.6474121538927,
+    "maxdd": 4.120101904970005
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "LEVE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.00825050427984031,
+    "ordens": 10,
+    "custos": 1181.2798320869547,
+    "maxdd": 5.547168397481326
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EMBR3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.0025597247538500234,
+    "ordens": 8,
+    "custos": 959.6181701743943,
+    "maxdd": 12.103681056398788
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PETR4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.11032259819030554,
+    "ordens": 6,
+    "custos": 816.6938946059454,
+    "maxdd": 3.421506329433637
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "VALE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.1592144412276102,
+    "ordens": 6,
+    "custos": 857.2833554196378,
+    "maxdd": 1.732848320360805
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "KLBN4",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.011247558974922134,
+    "ordens": 12,
+    "custos": 1458.2233146322342,
+    "maxdd": 6.266331738619201
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "MDIA3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.004469965245367025,
+    "ordens": 8,
+    "custos": 978.8481462887854,
+    "maxdd": 4.28132322385268
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ABEV3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.031239952702576956,
+    "ordens": 12,
+    "custos": 1413.092532504536,
+    "maxdd": 6.686808582867487
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PSSA3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.016651630587008803,
+    "ordens": 6,
+    "custos": 743.8227678517865,
+    "maxdd": 4.3704950716844975
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBSE3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": 0.02121346360031917,
+    "ordens": 8,
+    "custos": 975.6592542516914,
+    "maxdd": 3.231506214627997
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "FLRY3",
+    "estrategia": "turtle_trading",
+    "params": {
+      "entry_w": 61,
+      "exit_w": 9
+    },
+    "retorno": -0.028831993109077136,
+    "ordens": 14,
+    "custos": 1652.364283982678,
+    "maxdd": 5.541458052456761
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ITUB4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.008681997755288329,
+    "ordens": 4,
+    "custos": 466.4900768818764,
+    "maxdd": 4.065252743580155
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBAS3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.018519796813356137,
+    "ordens": 2,
+    "custos": 251.26263566941532,
+    "maxdd": 0.901167329845298
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBDC4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.003874980711952025,
+    "ordens": 4,
+    "custos": 474.86921174392717,
+    "maxdd": 6.145958084921543
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SANB11",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.06571582231086404,
+    "ordens": 2,
+    "custos": 279.59725173756084,
+    "maxdd": 1.8396838650603513
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "TAEE4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.019800034920744336,
+    "ordens": 2,
+    "custos": 252.03123969626432,
+    "maxdd": 1.4010305160201242
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EGIE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.029173147139492928,
+    "ordens": 4,
+    "custos": 457.62474980700915,
+    "maxdd": 3.934367082124737
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "CPFE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.004451355109918342,
+    "ordens": 2,
+    "custos": 242.8165029677317,
+    "maxdd": 1.31614009431022
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SAPR4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.04200631350216599,
+    "ordens": 2,
+    "custos": 214.92516699889973,
+    "maxdd": 4.228790508705436
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SBSP3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.03813902059361951,
+    "ordens": 2,
+    "custos": 217.2469358053114,
+    "maxdd": 5.36806158271291
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "WEGE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.13645080920416186,
+    "ordens": 2,
+    "custos": 322.06372375675113,
+    "maxdd": 5.725853680887423
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "LEVE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.022087320692294354,
+    "ordens": 4,
+    "custos": 459.1345224975745,
+    "maxdd": 4.075456408907841
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EMBR3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.023066303203749472,
+    "ordens": 2,
+    "custos": 253.9921772285868,
+    "maxdd": 2.8023566622752902
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PETR4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.0431732445298596,
+    "ordens": 4,
+    "custos": 507.97980597816564,
+    "maxdd": 2.840474384470376
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "VALE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.1399303296703296,
+    "ordens": 2,
+    "custos": 324.1526894158473,
+    "maxdd": 1.9557851791102896
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "KLBN4",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.023384114208372386,
+    "ordens": 2,
+    "custos": 254.18297831201056,
+    "maxdd": 3.98501623108075
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "MDIA3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.015161137753438192,
+    "ordens": 2,
+    "custos": 231.0419425134451,
+    "maxdd": 2.927146381281615
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ABEV3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.007624040633429141,
+    "ordens": 4,
+    "custos": 469.41077341466894,
+    "maxdd": 6.661808546074978
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PSSA3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.01734805788785987,
+    "ordens": 2,
+    "custos": 229.72900266888536,
+    "maxdd": 3.1578537720093016
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBSE3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": 0.011124150974115343,
+    "ordens": 2,
+    "custos": 246.8225841349501,
+    "maxdd": 0.9066940470073127
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "FLRY3",
+    "estrategia": "donchian_breakout",
+    "params": {
+      "window": 55
+    },
+    "retorno": -0.009189540363992998,
+    "ordens": 2,
+    "custos": 234.62705201281184,
+    "maxdd": 2.7186867273849886
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ITUB4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.002304530733943766,
+    "ordens": 2,
+    "custos": 241.52763502137898,
+    "maxdd": 0.4152400527744446
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBAS3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.006827829069326441,
+    "ordens": 2,
+    "custos": 244.24324338762838,
+    "maxdd": 0.8460364939123338
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBDC4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SANB11",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.05249912606038043,
+    "ordens": 2,
+    "custos": 271.66247312010023,
+    "maxdd": 2.0638464586261196
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "TAEE4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.019800034920744336,
+    "ordens": 2,
+    "custos": 252.03123969626432,
+    "maxdd": 1.4010305160201242
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EGIE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "CPFE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SAPR4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SBSP3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "WEGE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.08329143547504847,
+    "ordens": 2,
+    "custos": 290.1489506554222,
+    "maxdd": 5.080702581509904
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "LEVE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EMBR3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.016223785589410622,
+    "ordens": 2,
+    "custos": 230.403971028971,
+    "maxdd": 2.9041078921078936
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PETR4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.02036679093137761,
+    "ordens": 2,
+    "custos": 252.37149745730085,
+    "maxdd": 1.0473465773399147
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "VALE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.07988934048295215,
+    "ordens": 2,
+    "custos": 288.1064681706736,
+    "maxdd": 1.6801517103336574
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "KLBN4",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "MDIA3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ABEV3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PSSA3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.028786935518469225,
+    "ordens": 2,
+    "custos": 222.8615556222918,
+    "maxdd": 4.110725731158289
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBSE3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": 0.0,
+    "ordens": 0,
+    "custos": 0.0,
+    "maxdd": 0.0
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "FLRY3",
+    "estrategia": "breakout",
+    "params": {
+      "window": 96
+    },
+    "retorno": -0.009189540363992998,
+    "ordens": 2,
+    "custos": 234.62705201281184,
+    "maxdd": 2.7186867273849886
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ITUB4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.018155666703093543,
+    "ordens": 4,
+    "custos": 484.50219749874236,
+    "maxdd": 3.3023675697353245
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBAS3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.00889732072124616,
+    "ordens": 4,
+    "custos": 479.6883002232837,
+    "maxdd": 3.0175002468795515
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBDC4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.06747744702375091,
+    "ordens": 4,
+    "custos": 521.4438105045493,
+    "maxdd": 3.3692912899959757
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SANB11",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.06046071172660805,
+    "ordens": 4,
+    "custos": 511.78982781438697,
+    "maxdd": 2.7861489279950855
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "TAEE4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.01789158820400738,
+    "ordens": 6,
+    "custos": 730.9207443894818,
+    "maxdd": 1.4010305160201266
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EGIE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.003736661060075863,
+    "ordens": 4,
+    "custos": 479.0528737663932,
+    "maxdd": 2.643769404136288
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "CPFE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.0028109748895157605,
+    "ordens": 6,
+    "custos": 718.791834476551,
+    "maxdd": 2.857083497108186
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SAPR4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.02993634334694617,
+    "ordens": 4,
+    "custos": 455.907285599366,
+    "maxdd": 2.9914751330251668
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "SBSP3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.003789712253503219,
+    "ordens": 4,
+    "custos": 476.36104516448046,
+    "maxdd": 4.442411368583117
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "WEGE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.10912822863477634,
+    "ordens": 4,
+    "custos": 577.3552801599052,
+    "maxdd": 5.084537999305307
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "LEVE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.018954734928948724,
+    "ordens": 4,
+    "custos": 489.56256313196286,
+    "maxdd": 2.014887254233886
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "EMBR3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.009649852283815985,
+    "ordens": 4,
+    "custos": 468.31838028461186,
+    "maxdd": 3.64009265422414
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PETR4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.06128105433880515,
+    "ordens": 4,
+    "custos": 522.6983989661085,
+    "maxdd": 1.9185598520735925
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "VALE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.12945753415983607,
+    "ordens": 4,
+    "custos": 569.2407996770586,
+    "maxdd": 2.043241744296355
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "KLBN4",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.02572430450015628,
+    "ordens": 4,
+    "custos": 500.814512323781,
+    "maxdd": 4.207711401153811
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "MDIA3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.006156010239760201,
+    "ordens": 2,
+    "custos": 243.83991008991006,
+    "maxdd": 2.809374978349292
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "ABEV3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.029378514893818153,
+    "ordens": 4,
+    "custos": 497.1577071893531,
+    "maxdd": 5.054511558368921
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "PSSA3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": -0.005028910160743916,
+    "ordens": 2,
+    "custos": 237.12492886087017,
+    "maxdd": 2.931636022069186
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "BBSE3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.0019500665003653328,
+    "ordens": 4,
+    "custos": 479.28005112782796,
+    "maxdd": 1.9540287764182052
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ativo": "FLRY3",
+    "estrategia": "sma_cross",
+    "params": {
+      "fast": 20,
+      "slow": 60
+    },
+    "retorno": 0.008948080942313474,
+    "ordens": 2,
+    "custos": 245.5161582603443,
+    "maxdd": 2.5942247912709435
+  }
+]

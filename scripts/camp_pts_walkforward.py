@@ -33,7 +33,7 @@ WF_JANELAS = [
     (2022, 2025, 2026, 2026),
 ]
 EMBARGO_MESES = 3
-N_TESTES = 50  # trials por janela/estrategia (500/1000 fora do orcamento deste ciclo)
+N_TESTES = 25  # trials por janela/estrategia (500/1000 fora do orcamento deste ciclo)
 
 
 def _cdi_diario(ini, fim):
@@ -44,12 +44,8 @@ def _cdi_diario(ini, fim):
         return None
 
 
-def _executar(janela, nome, params_opt, cfg, cdi_diario):
-    if len(janela) == 2:
-        ini, fim = janela
-    else:
-        ini, fim = janela[2], janela[3]
-    series = _carregar_series(ATIVOS_WF, ini, fim)
+def _executar(series, nome, params_opt, cfg, cdi_diario, periodo):
+    series = series if isinstance(series, dict) else _carregar_series(ATIVOS_WF, periodo[0], periodo[1])
     if not series:
         return {"status": "falha", "detalhe": "sem dados", "retorno": None}
 
@@ -106,7 +102,7 @@ def _executar(janela, nome, params_opt, cfg, cdi_diario):
             "detalhe": ""}
 
 
-def _make_obj(janela_treino, nome, cfg):
+def _make_obj(janela_treino, nome, cfg, series_treino):
     def objective(trial):
         if nome == "sma_cross_adx":
             f = trial.suggest_int("fast", 10, 50)
@@ -127,15 +123,16 @@ def _make_obj(janela_treino, nome, cfg):
         else:
             return -1.0
 
-        r = _executar(janela_treino, nome, p, cfg, _cdi_diario(*janela_treino))
+        r = _executar(series_treino, nome, p, cfg, _cdi_diario(*janela_treino), janela_treino)
         return r["retorno"] if r["status"] == "ok" else -1.0
     return objective
 
 
 def _tune(janela_treino, nome, cfg, n_trials):
     import optuna
+    series_treino = _carregar_series(ATIVOS_WF, janela_treino[0], janela_treino[1])
     study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=42))
-    study.optimize(_make_obj(janela_treino, nome, cfg), n_trials=n_trials)
+    study.optimize(_make_obj(janela_treino, nome, cfg, series_treino), n_trials=n_trials)
     return study.best_params, study.best_value
 
 
@@ -156,7 +153,9 @@ def main() -> int:
             print(f"  Janela {j+1}: treino {janela[0]}-{janela[1]} -> teste {janela[2]}-{janela[3]}", flush=True)
             try:
                 best_opt, best_train = _tune(janela[:2], nome, cfg, N_TESTES)
-                r = _executar(janela[2:], nome, best_opt, cfg, _cdi_diario(*janela[2:4]))
+                series_teste = _carregar_series(ATIVOS_WF, janela[2], janela[3])
+                r = _executar(series_teste, nome, best_opt, cfg,
+                              _cdi_diario(*janela[2:4]), janela[2:])
                 print(f"    Treino: {best_train:+.2%} | Teste: status={r['status']} "
                       f"ret={r['retorno'] if r['retorno'] is not None else 'N/A'} ordens={r.get('ordens', 0)}",
                       flush=True)
