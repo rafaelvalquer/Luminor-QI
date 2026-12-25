@@ -272,6 +272,14 @@ V7.5.5 (2026-12-25) — walk-forward 1000 trials (5 ativos, 2 janelas):
   +4,64%/-5,22%), donchian 11/11 (+0,0552/-0,1131; +5,52%/-11,31%). Nenhum bate CDI.
 - Train excesso: sma -15,31%/-24,16%; breakout -34,36%/-38,33%; turtle -20,63%/-29,13%;
   donchian -28,88%/-34,32%. Todos negativos.
+V7.5.6 (2026-12-25) — regime_reversao 1000 trials (prioridade 4):
+- Optuna 5 ativos 1000 trials: window 33, adx_lim 10.12 (treino +28.55%, teste -5.74%, 6 ordens).
+  O adx_lim baixo (10.12) faz a estrategia operar em quase qualquer regime, não apenas lateral.
+- Walk-forward 1000 trials: janela 1 window 33/adxl 10.12 (treino +28.55%, excesso -12.60%;
+  teste zero_ops, 0 ordens — sem operações no periodo de teste). Janela 2 window 61/adxl 18.62
+  (treino +22.25%, excesso -24.09%; teste -8.84%, excesso -19.86%, 18 ordens).
+- Instabilidade de parâmetros entre janelas (window 33 vs 61, adxl 10.12 vs 18.62).
+- Nenhum bate CDI. Sem promoção.
 - Validação: suite 802 passed / 4 failed (PostgreSQL offline, esperado). Scripts
   camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
   por sys.path).
