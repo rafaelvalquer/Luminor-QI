@@ -59,8 +59,8 @@ def main():
         for cenario in CENIOS:
             cfg = ExecucaoConfig(
                 capital_inicial=1_000_000.0,
-                taxa_corretagem=0.003,
-                taxa_emolumentos=0.003,
+                taxa_corretagem=0.0003,  # 0.03% por lado
+                taxa_emolumentos=0.0003,  # 0.03% por lado
                 slippage=0.001,
                 fator_alocacao=0.20,
                 stop_pct=cenario["stop"],

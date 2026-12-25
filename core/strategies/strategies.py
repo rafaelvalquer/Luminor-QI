@@ -133,12 +133,19 @@ def estrategia_bollinger(precos: Sequence[float], i: int, window: int = 20, n_st
     return 0
 
 
-def adx_strategy(precos: Sequence[float], i: int, window: int = 14, limiar: float = 25.0) -> int:
+def adx_strategy(precos: Sequence[float], i: int, window: int = 14, limiar: float = 25.0,
+                 high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
     if i < max(window, 26) + 2:
         return 0
     arr = np.asarray(precos[: i + 1], dtype=float)
+    if high is not None and low is not None:
+        highs = np.asarray(high[: i + 1], dtype=float)
+        lows = np.asarray(low[: i + 1], dtype=float)
+    else:
+        highs = arr
+        lows = arr
     try:
-        a = _last(adx(arr, arr, arr, window=window))
+        a = _last(adx(highs, lows, arr, window=window))
     except Exception:
         return 0
     if a is None:
@@ -493,31 +500,40 @@ def hybrid_a(precos: Sequence[float], i: int,
              adx_w: int = 14, adx_lim: float = 25.0) -> int:
     """HYBRID-A: EMA cruzamento + EMA 200 (tendencia) + ADX (forca).
 
-    Compra apenas se: EMA curta cruzou acima da longa EMA close > EMA 200 E ADX >= limiar.
+    Compra: EMA curta cruzou acima da longa EMA close > EMA 200 E ADX >= limiar.
+    Venda: EMA cruzou abaixo OU close < EMA 200 OU ADX < limiar.
+    Preserva sinais de saida: nao bloqueia vendas por filtros de entrada.
     """
     s = ema_cross(precos, i, fast=fast, slow=slow)
-    if s != 1:
-        return 0
+    # Sinal de saida do cruzamento de EMA tem prioridade
+    if s == -1:
+        return -1
+    # Compra apenas se todas as condicoes de entrada estao ativas
+    if s == 1:
+        if filtro_ema200(precos, i, window=ema200_w) and filtro_adx(precos, i, window=adx_w, limiar=adx_lim):
+            return 1
+        return 0  # sinal de compra bloqueado pelo filtro, mas nao vende
+    # s == 0: sem cruzamento, mas pode precisar sair se filtro inativo
     if not filtro_ema200(precos, i, window=ema200_w):
-        return 0
+        return -1  # fecha posicao se saiu da tendencia de alta
     if not filtro_adx(precos, i, window=adx_w, limiar=adx_lim):
-        return 0
-    return 1
+        return -1  # fecha posicao se tendencia perdeu forca
+    return 0
 
 
 def hybrid_b(precos: Sequence[float], i: int,
              st_w: int = 10, st_mult: float = 3.0,
              vol_window: int = 20, vol_limiar: float = 1.0,
              high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
-    """HYBRID-B: Supertrend + volume relativo.
+    """HYBRID-B: Supertrend + filtro de volatilidade (proxy de volume).
 
-    Opera apenas se Supertrend sinaliza E volume acima da media.
+    Opera sinal do Supertrend apenas quando volatilidade recente esta acima da media.
+    Sinal de saida do Supertrend sempre preservado.
     """
     s = supertrend(precos, i, window=st_w, mult=st_mult, high=high, low=low)
-    if s == 0:
-        return 0
-    # filtro de volume: precisa de volume historico
-    # Como na temos volume no sinal, usamos proxy: volatilidade recente como proxy de volume
+    # Sinal de saida do Supertrend sempre preservado
+    if s == -1:
+        return -1
     if i < vol_window:
         return 0
     arr = np.asarray(precos[: i + 1], dtype=float)
@@ -525,23 +541,30 @@ def hybrid_b(precos: Sequence[float], i: int,
     vol_recent = np.std(rets[-vol_window:])
     vol_media = np.std(rets[-vol_window * 2:-vol_window]) if len(rets) >= vol_window * 2 else vol_recent
     if vol_media <= 0 or vol_recent <= vol_media * vol_limiar:
-        return 0
+        return 0  # filtro inativo: nao compra, mas nao vende (saida ja tratada acima)
     return s
 
 
 def hybrid_c(precos: Sequence[float], i: int,
              fast: int = 9, slow: int = 21,
              trend_w: int = 50) -> int:
-    """HYBRID-C: Mediana cruzamento + inclinacao da media longa (tendencia semanal proxy).
+    """HYBRID-C: Mediana cruzamento + inclinacao da media longa.
 
-    Compra apenas se: mediana cruzou acima E media longa inclinada para cima.
+    Compra: mediana cruzou acima E media longa inclinada para cima.
+    Venda: mediana cruzou abaixo OU media longa inclinada para baixo.
+    Preserva sinais de saida.
     """
     s = median_cross(precos, i, fast=fast, slow=slow)
-    if s != 1:
+    if s == -1:
+        return -1
+    if s == 1:
+        if filtro_inclinacao_media(precos, i, window=trend_w, lookback=5):
+            return 1
         return 0
+    # s == 0: sem cruzamento, mas sair se tendencia inverteu
     if not filtro_inclinacao_media(precos, i, window=trend_w, lookback=5):
-        return 0
-    return 1
+        return -1
+    return 0
 
 
 # Registro de estrategias hibridas

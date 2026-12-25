@@ -30,6 +30,11 @@ from core.execution.models import (
     TradeLedger,
 )
 
+try:
+    from core.macro.cdi import cdi_diario_decimal
+except Exception:
+    cdi_diario_decimal = None
+
 
 @dataclass
 class ExecucaoConfig:
@@ -44,6 +49,7 @@ class ExecucaoConfig:
     alvo_pct: float = 0.10  # alvo a 10% acima da entrada (0 = desliga)
     limite_liquidez: float | None = None  # max acoes por execucao; None = sem limite
     desfase_execucao: int = 1  # sinal no evento i executa no evento i+desfase
+    taxa_cdi_diaria: Optional[dict] = None  # dict data -> taxa CDI diaria decimal (ex: 0.0004 = 0.04%)
 
 
 class MotorExecucao:
@@ -167,6 +173,11 @@ class MotorExecucao:
                 # Execução na abertura do pregão de execução (não no fechamento
                 # do bar do sinal): sem look-ahead e realista.
                 estado.processar(ticker, acao, aberturas_ts.get(ticker, precos_ts[ticker]), ts, motivo="sinal")
+            # Remuneracao do caixa pelo CDI (aplica sobre o caixa remanescente apos todas as operacoes do dia).
+            if cfg.taxa_cdi_diaria is not None:
+                taxa_dia = cfg.taxa_cdi_diaria.get(ts, 0.0)
+                if taxa_dia and taxa_dia != 0.0:
+                    estado.caixa *= (1.0 + taxa_dia)
             # Marcacao a mercado.
             pat = patrimonio(preco_atual)
             patrimonio_serie.append(pat)
