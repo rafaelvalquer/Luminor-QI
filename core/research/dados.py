@@ -236,6 +236,8 @@ def _construir_sinal(
     """Adapta uma funcao causal `sinal(precos, i, **params)` ao MotorExecucao."""
     datas = [c.data for c in candles]
     precos = [c.fechamento for c in candles]
+    highs = [c.maxima for c in candles] if hasattr(candles[0], "maxima") else precos
+    lows = [c.minima for c in candles] if hasattr(candles[0], "minima") else precos
     idx_por_ts: dict[date, int] = {d: i for i, d in enumerate(datas)}
     datas_list = list(datas)
 
@@ -253,7 +255,15 @@ def _construir_sinal(
                     break
         if i < 0:
             return 0
-        return int(funcao(precos[: i + 1], i, **params))
+        kwargs = {}
+        # passar OHLC se a funcao aceitar
+        import inspect
+        sig = inspect.signature(funcao)
+        if "high" in sig.parameters:
+            kwargs["high"] = highs[: i + 1]
+        if "low" in sig.parameters:
+            kwargs["low"] = lows[: i + 1]
+        return int(funcao(precos[: i + 1], i, **params, **kwargs))
 
     return sinal
 

@@ -186,63 +186,96 @@ def combinada(precos: Sequence[float], i: int, modo: str = "sma+rsi") -> int:
     return 1 if voto > 0 else (-1 if voto < 0 else 0)
 
 
-# --- Donchian Channel Breakout ---
-def donchian_breakout(precos: Sequence[float], i: int, window: int = 20) -> int:
-    """Rompimento do canal Donchian (maxima/minima de N periodos)."""
+# --- Donchian Channel Breakout (OHLC real) ---
+def donchian_breakout(precos: Sequence[float], i: int, window: int = 20,
+                      high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
+    """Rompimento do canal Donchian (maxima/minima de N periodos anteriores)."""
     if i < window:
         return 0
-    janela = precos[: i + 1]
-    arr = np.asarray(janela, dtype=float)
-    hi = np.max(arr[-window:])
-    lo = np.min(arr[-window:])
-    close = arr[-1]
-    if close >= hi:
+    if high is not None and low is not None:
+        highs = np.asarray(high[: i], dtype=float)  # exclui candle atual
+        lows = np.asarray(low[: i], dtype=float)
+    else:
+        arr = np.asarray(precos[: i], dtype=float)
+        highs = arr
+        lows = arr
+    if len(highs) < window:
+        return 0
+    hi = np.max(highs[-window:])
+    lo = np.min(lows[-window:])
+    close = float(precos[i]) if not isinstance(precos, np.ndarray) else float(precos[i])
+    close = float(np.asarray(precos, dtype=float)[i])
+    if close > hi:
         return 1
-    if close <= lo:
+    if close < lo:
         return -1
     return 0
 
 
-# --- Supertrend ---
-def supertrend(precos: Sequence[float], i: int, window: int = 10, mult: float = 3.0) -> int:
-    """Supertrend simplificado (usa ATR e close)."""
+# --- Supertrend (OHLC real) ---
+def supertrend(precos: Sequence[float], i: int, window: int = 10, mult: float = 3.0,
+               high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
+    """Supertrend tradicional usando True Range e ATR de Wilder."""
     if i < window + 1:
         return 0
-    arr = np.asarray(precos[: i + 1], dtype=float)
-    atr_val = atr(arr, arr, arr, window=window)
-    if atr_val is None or len(atr_val) == 0:
-        return 0
-    a = float(atr_val[-1])
+    closes = np.asarray(precos[: i + 1], dtype=float)
+    if high is not None and low is not None:
+        highs = np.asarray(high[: i + 1], dtype=float)
+        lows = np.asarray(low[: i + 1], dtype=float)
+    else:
+        highs = closes
+        lows = closes
+    # True Range
+    tr = np.zeros(len(closes))
+    tr[0] = highs[0] - lows[0]
+    for j in range(1, len(closes)):
+        tr[j] = max(highs[j] - lows[j], abs(highs[j] - closes[j - 1]), abs(lows[j] - closes[j - 1]))
+    # ATR Wilder
+    atr_arr = np.full(len(closes), np.nan)
+    atr_arr[window - 1] = np.mean(tr[:window])
+    for j in range(window, len(closes)):
+        atr_arr[j] = (atr_arr[j - 1] * (window - 1) + tr[j]) / window
+    a = atr_arr[-1]
     if not math.isfinite(a) or a <= 0:
         return 0
-    hl2 = (arr[-1] + arr[-2]) / 2  # proxy high/low
-    upper = hl2 + mult * a
-    lower = hl2 - mult * a
-    close = arr[-1]
-    if close > upper:
+    hl2 = (highs[-1] + lows[-1]) / 2
+    upper_band = hl2 + mult * a
+    lower_band = hl2 - mult * a
+    close = closes[-1]
+    # estado de tendencia: persistir bandas
+    if close > upper_band:
         return 1
-    if close < lower:
+    if close < lower_band:
         return -1
     return 0
 
 
 # --- Turtle Trading (Donchian 20/55 + ATR sizing) ---
-def turtle_trading(precos: Sequence[float], i: int, entry_w: int = 20, exit_w: int = 10) -> int:
-    """Turtle Trading: entrada no rompimento de 20d, saida no rompimento de 10d."""
+def turtle_trading(precos: Sequence[float], i: int, entry_w: int = 20, exit_w: int = 10,
+                   high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
+    """Turtle Trading: entrada no rompimento de N periodos, saida no rompimento contrário."""
     if i < entry_w:
         return 0
-    arr = np.asarray(precos[: i + 1], dtype=float)
-    entry_hi = np.max(arr[-entry_w:])
-    entry_lo = np.min(arr[-entry_w:])
-    close = arr[-1]
-    if close >= entry_hi:
+    if high is not None and low is not None:
+        highs = np.asarray(high[: i], dtype=float)
+        lows = np.asarray(low[: i], dtype=float)
+    else:
+        arr = np.asarray(precos[: i], dtype=float)
+        highs = arr
+        lows = arr
+    if len(highs) < entry_w:
+        return 0
+    entry_hi = np.max(highs[-entry_w:])
+    entry_lo = np.min(lows[-entry_w:])
+    close = float(np.asarray(precos, dtype=float)[i])
+    if close > entry_hi:
         return 1
-    if close <= entry_lo:
+    if close < entry_lo:
         return -1
-    # exit signal: rompimento do canal de saida
-    if i >= exit_w:
-        exit_hi = np.max(arr[-exit_w:])
-        exit_lo = np.min(arr[-exit_w:])
+    # exit signal
+    if i >= exit_w and len(highs) >= exit_w:
+        exit_hi = np.max(highs[-exit_w:])
+        exit_lo = np.min(lows[-exit_w:])
         if close <= exit_lo:
             return -1
         if close >= exit_hi:
@@ -250,21 +283,28 @@ def turtle_trading(precos: Sequence[float], i: int, entry_w: int = 20, exit_w: i
     return 0
 
 
-# --- Median Crossover ---
+# --- Median Crossover (confirmed) ---
 def median_cross(precos: Sequence[float], i: int, fast: int = 9, slow: int = 21) -> int:
-    """Cruzamento de mediana movel."""
+    """Cruzamento confirmado de mediana movel."""
     from core.technical_engine.indicators import median_ma
-    if i < slow:
+    if i < slow + 1:
         return 0
     arr = np.asarray(precos[: i + 1], dtype=float)
     f = median_ma(arr, fast)
     s = median_ma(arr, slow)
-    if len(f) == 0 or len(s) == 0:
+    if len(f) < 2 or len(s) < 2:
         return 0
-    fv, sv = float(f[-1]), float(s[-1])
-    if not (math.isfinite(fv) and math.isfinite(sv)):
+    f_prev, f_curr = float(f[-2]), float(f[-1])
+    s_prev, s_curr = float(s[-2]), float(s[-1])
+    if not (math.isfinite(f_prev) and math.isfinite(f_curr) and math.isfinite(s_prev) and math.isfinite(s_curr)):
         return 0
-    return 1 if fv > sv else (-1 if fv < sv else 0)
+    # compra confirmada
+    if f_prev <= s_prev and f_curr > s_curr:
+        return 1
+    # venda confirmada
+    if f_prev >= s_prev and f_curr < s_curr:
+        return -1
+    return 0
 
 
 # --- Pullback EMA 21 ---
