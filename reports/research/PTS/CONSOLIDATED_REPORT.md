@@ -23,34 +23,9 @@ Estrategias testadas (todas negativas vs CDI apos custos):
 - Breakout, Donchian, Turtle: -3% a -36% absoluto; negativos vs CDI
 - Filtros profissionais (EMA200, ADX): melhoram mas nao tornam positivo vs CDI
 - Estrategias hibridas (hybrid_a, hybrid_b, hybrid_c): -3% a +2% absoluto; tambem abaixo do CDI
+- Estrategias condicionadas ao regime (regime_turtle, regime_reversao, regime_adaptativo): regime_reversao +6,98% (2021-2026) supera reversao_media pura +0,81%, mas ainda abaixo do CDI
 - Gestao adaptativa (stop, alvo, trailing, realizacao parcial): nao ajuda vs CDI
-
 ---
-
----
-
-## 2. CAMPANHAS EXECUTADAS
-
-### CAMP-PTS-Triage (15 estrategias x 5 ativos, MotorExecucao, custos 0,26% RT)
-| Estrategia | Retorno | MaxDD | Ordens | Custos |
-|------------|---------|-------|--------|--------|
-| breakout | -12,06% | -16,92% | 176 | 168.5k |
-| adx | -33,66% | -34,81% | 290 | 218.9k |
-| turtle_trading | -26,88% | -32,06% | 506 | 383.5k |
-| donchian_breakout | -35,06% | -38,75% | 370 | 276.4k |
-| sma_cross_adx | -35,77% | -36,87% | 306 | 222.2k |
-| median_cross | -36,57% | -40,13% | 430 | 331.2k |
-| rsi | -44,13% | -46,70% | 506 | 322.1k |
-| supertrend | -42,78% | -46,52% | 640 | 438.7k |
-| pullback_ema21 | -49,44% | -50,57% | 354 | 260.1k |
-| bollinger | -42,96% | -45,06% | 408 | 301.7k |
-| sma_cross | -56,36% | -58,78% | 644 | 399.9k |
-| ema_cross | -61,34% | -61,34% | 742 | 399.1k |
-| macd | -61,19% | -62,73% | 996 | 524.4k |
-| combinada | -68,93% | -69,71% | 728 | 395.2k |
-| reversao_media | -67,57% | -68,34% | 854 | 445.0k |
-
-*(Usou custos antigos 0,6% RT. Reexecutar com 0,26% RT.)*
 
 ### CAMP-PTS-Custo (Sensibilidade, custos corrigidos)
 | Custo RT | breakout | turtle | adx | donchian 55 |
@@ -99,6 +74,17 @@ Todas negativas apos custos. Melhor: breakout -12,06%.
 | hybrid_c (Mediana + inclinacao) | **+2,23%** | 10 | Positivo, mas poucos trades |
 | hybrid_a (EMA9/21+EMA200+ADX) | -3,33% | 10 | Poucos trades |
 | hybrid_b (Supertrend+volatilidade) | -12,69% | 190 | Negativo |
+
+### CAMP-PTS-Regime (Estrategias condicionadas ao regime, custos 0,26% RT)
+| Estrategia | 2021-2026 | 2008-2009 | 2020 | Ordens | MaxDD |
+|------------|-----------|-----------|------|--------|-------|
+| regime_turtle | -11,38% | +1,35% | +16,61% | 66/14/16 | 19,10% |
+| regime_reversao | **+6,98%** | -2,67% | +4,18% | 162/40/28 | 11,21% |
+| regime_adaptativo | -6,43% | -7,80% | +8,97% | 238/56/40 | 17,42% |
+| turtle_trading | +18,76% | -0,41% | +28,79% | 306/80/40 | 12,40% |
+| reversao_media | +0,81% | -4,65% | -3,44% | 352/90/48 | 11,09% |
+
+**regime_reversao supera reversao_media pura em 2021-2026 (+6,98% vs +0,81%). Nenhuma estrategia condicionada ao regime bate CDI.**
 
 ### CAMP-PTS-StatSig (Significancia estatistica, turtle vs CDI)
 - Sharpe anualizado: 0,3743
@@ -157,16 +143,17 @@ Hipotese: uma estrategia que fica em CDI a maior parte do tempo e so opera quand
 - reports/research/PTS/pts_turtle_oos.json
 - reports/research/PTS/pts_turtle_20ativos.json
 - reports/research/PTS/pts_turtle_statsig.json
+- reports/research/PTS/pts_regime.json
 
 ---
 
 ## 6. PROXIMOS PASSOS VIAVEIS
 
 ### Imediatos (alta prioridade):
-1. Implementar estrategias condicionadas ao regime (P5-21)
-2. Filtro: so operar quando sinal tem confianca suficiente (ex: ADX > 30, volume acima da media)
-3. Alternancia estrategia/CDI baseado em regime de volatilidade
-4. Testar em periodos adicionais (2008-2009, 2020)
+1. Corrigir report headers e migrar camp_fba_cash.py para CDI (SGS 12)
+2. Endereçar P0 pendentes: eventos corporativos (WEGE3, SAPR4, BBAS3, SBSP3, PETR4, PSSA3, VALE3, ITUB4, BBDC4)
+3. Resultados individuais por acao (atualmente agregados)
+4. Avaliar campanha 20 ativos MotorExecucao timeout (max_workers=4)
 
 ### P24-25 (Validacao cientifica):
 - Walk-forward analise
@@ -180,7 +167,7 @@ Hipotese: uma estrategia que fica em CDI a maior parte do tempo e so opera quand
 ## 7. ARQUIVOS CRIADOS/MODIFICADOS
 
 Novos:
-- scripts/camp_pts_motor.py, camp_pts_custo.py, camp_pts_apm.py, camp_pts_optimizacao.py, camp_pts_hybrid.py, camp_pts_hybrid_c_20.py, camp_pts_turtle_oos.py, camp_pts_turtle_20.py, camp_pts_turtle_statsig.py
+- scripts/camp_pts_motor.py, camp_pts_custo.py, camp_pts_apm.py, camp_pts_optimizacao.py, camp_pts_hybrid.py, camp_pts_hybrid_c_20.py, camp_pts_turtle_oos.py, camp_pts_turtle_20.py, camp_pts_turtle_statsig.py, camp_pts_regime.py
 - core/execution/gestor_posicao.py, core/macro/cdi.py, core/position/state.py
 - tests/test_costos_deterministicos.py (10 testes P0)
 - reports/research/PTS/* (14 relatorios)
@@ -188,7 +175,7 @@ Novos:
 Modificados:
 - core/execution/engine.py (CDI integracao, taxa_cdi_diaria)
 - core/technical_engine/indicators.py (HMA, KAMA fixes)
-- core/strategies/strategies.py (Supertrend OHLC, filtros, hibridos, adx OHLC)
+- core/strategies/strategies.py (Supertrend OHLC, filtros, hibridos, adx OHLC, estrategias condicionadas ao regime)
 - core/research/dados.py (_construir_sinal com high/low)
 - scripts/camp_pts_triagem.py (CDI centralizado)
 
