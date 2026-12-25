@@ -1,0 +1,74 @@
+[
+  {
+    "periodo": "crise_2008_2009",
+    "ini": 2008,
+    "fim": 2009,
+    "ativos": 5,
+    "estrategia": "turtle_20_10_sem_gestao",
+    "retorno": -0.004055524431411328,
+    "ordens": 80,
+    "custos": 6277.932233338968,
+    "maxdd": 23.816582080438295,
+    "reconciliado": true
+  },
+  {
+    "periodo": "crise_2008_2009",
+    "ini": 2008,
+    "fim": 2009,
+    "ativos": 5,
+    "estrategia": "turtle_55_10_sem_gestao",
+    "retorno": 0.0034643253378567884,
+    "ordens": 72,
+    "custos": 5586.29604433909,
+    "maxdd": 21.41335686193546,
+    "reconciliado": true
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ini": 2020,
+    "fim": 2020,
+    "ativos": 5,
+    "estrategia": "turtle_20_10_sem_gestao",
+    "retorno": 0.28789110255853756,
+    "ordens": 40,
+    "custos": 3610.9172295404446,
+    "maxdd": 7.4034556603995965,
+    "reconciliado": true
+  },
+  {
+    "periodo": "pandemia_2020",
+    "ini": 2020,
+    "fim": 2020,
+    "ativos": 5,
+    "estrategia": "turtle_55_10_sem_gestao",
+    "retorno": 0.3520510661219005,
+    "ordens": 34,
+    "custos": 3205.6502469573334,
+    "maxdd": 5.734002012098304,
+    "reconciliado": true
+  },
+  {
+    "periodo": "principal_2021_2026",
+    "ini": 2021,
+    "fim": 2026,
+    "ativos": 5,
+    "estrategia": "turtle_20_10_sem_gestao",
+    "retorno": 0.18759260503674136,
+    "ordens": 306,
+    "custos": 27146.23833959161,
+    "maxdd": 12.401491794590633,
+    "reconciliado": true
+  },
+  {
+    "periodo": "principal_2021_2026",
+    "ini": 2021,
+    "fim": 2026,
+    "ativos": 5,
+    "estrategia": "turtle_55_10_sem_gestao",
+    "retorno": 0.20834139557371745,
+    "ordens": 300,
+    "custos": 27126.61478932329,
+    "maxdd": 12.401491794590589,
+    "reconciliado": true
+  }
+]
