@@ -372,7 +372,94 @@ def pullback_ema21(precos: Sequence[float], i: int) -> int:
     return 0
 
 
-# --- Registro de estrategias ---
+# --- Filtros profissionais (P2-13) ---
+# Retornam True se o filtro estiver ativo (permitindo operacao), False caso contrario.
+# Usados como condicao adicional sobre o sinal base.
+
+def filtro_ema200(precos: Sequence[float], i: int, window: int = 200) -> bool:
+    """Filtro de tendencia: so opera se close acima da EMA 200 (alta) ou abaixo (baixa)."""
+    if i < window:
+        return False
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    ema200 = ema(arr, window)
+    if len(ema200) == 0:
+        return False
+    e = float(ema200[-1])
+    c = float(arr[-1])
+    if not (math.isfinite(e) and math.isfinite(c)):
+        return False
+    return c > e  # apenas compras em tendencia de alta
+
+
+def filtro_adx(precos: Sequence[float], i: int, window: int = 14, limiar: float = 25.0) -> bool:
+    """Filtro de forca de tendencia: opera apenas se ADX >= limiar (tendencia forte)."""
+    from core.technical_engine.indicators import adx
+    if i < window + 1:
+        return False
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    # adx precisa de high/low/close; usa close como proxy
+    adx_arr = adx(arr, arr, arr, window=window)
+    if len(adx_arr) == 0:
+        return False
+    a = float(adx_arr[-1])
+    return math.isfinite(a) and a >= limiar
+
+
+def filtro_volume_relativo(volume: Sequence[float], i: int, window: int = 20, limiar: float = 1.0) -> bool:
+    """Filtro de volume: opera apenas se volume atual > media * limiar."""
+    if i < window:
+        return False
+    vol = np.asarray(volume[: i + 1], dtype=float)
+    media = np.mean(vol[-window:])
+    if media <= 0:
+        return False
+    return float(vol[-1]) > media * limiar
+
+
+def filtro_inclinacao_media(precos: Sequence[float], i: int, window: int = 50, lookback: int = 5) -> bool:
+    """Filtro de inclinacao: media longa tem inclinacao positiva (alta) ou negativa (baixa)."""
+    if i < window + lookback:
+        return False
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    ma = sma(arr, window)
+    if len(ma) < 2:
+        return False
+    return float(ma[-1]) > float(ma[-1 - lookback])
+
+
+def aplicar_filtro(sinal_base: int, filtro_ativo: bool, direcao: int = 0) -> int:
+    """Aplica filtro sobre sinal base.
+
+    direcao: 1 = so permite compras, -1 = so permite vendas, 0 = ambos.
+    Se filtro nao estiver ativo, retorna 0 (sem operacao).
+    """
+    if not filtro_ativo:
+        return 0
+    if direcao == 1:
+        return 1 if sinal_base > 0 else 0
+    if direcao == -1:
+        return -1 if sinal_base < 0 else 0
+    return sinal_base
+
+
+# Estrategias com filtro EMA 200 (apenas compras em tendencia de alta)
+def sma_cross_ema200(precos: Sequence[float], i: int, fast: int = 10, slow: int = 30, ema_w: int = 200) -> int:
+    s = sma_cross(precos, i, fast=fast, slow=slow)
+    if s == 0:
+        return 0
+    f = filtro_ema200(precos, i, window=ema_w)
+    return aplicar_filtro(s, f, direcao=1)
+
+
+def sma_cross_adx(precos: Sequence[float], i: int, fast: int = 10, slow: int = 30, adx_w: int = 14, adx_lim: float = 25.0) -> int:
+    s = sma_cross(precos, i, fast=fast, slow=slow)
+    if s == 0:
+        return 0
+    f = filtro_adx(precos, i, window=adx_w, limiar=adx_lim)
+    return aplicar_filtro(s, f)
+
+
+# --- Registro de estrategias base ---
 ESTRATEGIAS: dict[str, Callable[..., int]] = {
     "sma_cross": sma_cross,
     "ema_cross": ema_cross,
@@ -391,6 +478,12 @@ ESTRATEGIAS: dict[str, Callable[..., int]] = {
     "pullback_ema21": pullback_ema21,
 }
 
+# --- Registro de estrategias com filtros ---
+ESTRATEGIAS.update({
+    "sma_cross_ema200": sma_cross_ema200,
+    "sma_cross_adx": sma_cross_adx,
+})
+
 
 def lista_estrategias() -> list[str]:
     return list(ESTRATEGIAS)
@@ -400,5 +493,8 @@ __all__ = [
     "sma_cross", "ema_cross", "rsi_strategy", "momentum", "reversao_media",
     "breakout", "estrategia_bollinger", "adx_strategy", "macd_strategy", "combinada",
     "donchian_breakout", "supertrend", "turtle_trading", "median_cross", "pullback_ema21",
+    "sma_cross_ema200", "sma_cross_adx",
+    "filtro_ema200", "filtro_adx", "filtro_volume_relativo", "filtro_inclinacao_media",
+    "aplicar_filtro",
     "ESTRATEGIAS", "lista_estrategias",
 ]

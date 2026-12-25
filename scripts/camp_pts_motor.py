@@ -78,6 +78,10 @@ def _default_params(nome: str) -> dict:
         return {"fast": 9, "slow": 21}
     if nome == "pullback_ema21":
         return {}
+    if nome == "sma_cross_ema200":
+        return {"fast": 20, "slow": 60, "ema_w": 200}
+    if nome == "sma_cross_adx":
+        return {"fast": 20, "slow": 60, "adx_w": 14, "adx_lim": 25.0}
     return {}
 
 
