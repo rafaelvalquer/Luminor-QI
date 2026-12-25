@@ -1,0 +1,137 @@
+[
+  {
+    "estrategia": "sma_cross",
+    "retorno": -0.5635875549376272,
+    "patrimonio_final": 436412.4450623727,
+    "ordens": 644,
+    "custos": 399941.10757406236,
+    "maxdd": 58.780854539059966,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "ema_cross",
+    "retorno": -0.6133735649394785,
+    "patrimonio_final": 386626.4350605216,
+    "ordens": 742,
+    "custos": 399080.14540507155,
+    "maxdd": 61.33735649394784,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "rsi",
+    "retorno": -0.44128131879246624,
+    "patrimonio_final": 558718.6812075338,
+    "ordens": 506,
+    "custos": 322111.75529637636,
+    "maxdd": 46.70272772243489,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "momentum",
+    "retorno": -0.7358676249682614,
+    "patrimonio_final": 264132.37503173854,
+    "ordens": 1072,
+    "custos": 456809.802455631,
+    "maxdd": 73.67776136941076,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "reversao_media",
+    "retorno": -0.6757059046822314,
+    "patrimonio_final": 324294.09531776863,
+    "ordens": 854,
+    "custos": 445023.0722693822,
+    "maxdd": 68.335904548961,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "breakout",
+    "retorno": -0.12055781772881047,
+    "patrimonio_final": 879442.1822711895,
+    "ordens": 176,
+    "custos": 168499.96033829844,
+    "maxdd": 16.921627524686105,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "bollinger",
+    "retorno": -0.42963484124890006,
+    "patrimonio_final": 570365.1587511,
+    "ordens": 408,
+    "custos": 301657.148801483,
+    "maxdd": 45.05664795836194,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "adx",
+    "retorno": -0.33655682757585803,
+    "patrimonio_final": 663443.172424142,
+    "ordens": 290,
+    "custos": 218881.13908985935,
+    "maxdd": 34.80753959101236,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "macd",
+    "retorno": -0.6118653089646053,
+    "patrimonio_final": 388134.6910353946,
+    "ordens": 996,
+    "custos": 524429.0254659019,
+    "maxdd": 62.73453778633837,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "combinada",
+    "retorno": -0.6893260985630502,
+    "patrimonio_final": 310673.90143694985,
+    "ordens": 728,
+    "custos": 395247.6918638704,
+    "maxdd": 69.71335541687642,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "retorno": -0.35059550331300215,
+    "patrimonio_final": 649404.4966869978,
+    "ordens": 370,
+    "custos": 276419.5131880886,
+    "maxdd": 38.75252755052462,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "supertrend",
+    "retorno": -0.4278490298135562,
+    "patrimonio_final": 572150.9701864438,
+    "ordens": 640,
+    "custos": 438665.23484526033,
+    "maxdd": 46.515450127021815,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "turtle_trading",
+    "retorno": -0.2687756483247451,
+    "patrimonio_final": 731224.3516752549,
+    "ordens": 506,
+    "custos": 383504.0853945103,
+    "maxdd": 32.05927322433646,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "median_cross",
+    "retorno": -0.3656824491930337,
+    "patrimonio_final": 634317.5508069663,
+    "ordens": 430,
+    "custos": 331200.99472307786,
+    "maxdd": 40.12546771723089,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "pullback_ema21",
+    "retorno": -0.49439085075425837,
+    "patrimonio_final": 505609.14924574166,
+    "ordens": 354,
+    "custos": 260093.0107333909,
+    "maxdd": 50.56929487501589,
+    "reconciliado": true
+  }
+]
