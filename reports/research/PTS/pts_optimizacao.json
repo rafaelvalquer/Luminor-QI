@@ -1,0 +1,86 @@
+[
+  {
+    "estrategia": "turtle",
+    "entry_w": 20,
+    "exit_w": 10,
+    "retorno": -0.05610205943535829,
+    "ordens": 306,
+    "maxdd": 18.497151206207626
+  },
+  {
+    "estrategia": "turtle",
+    "entry_w": 20,
+    "exit_w": 20,
+    "retorno": -0.22453912258979913,
+    "ordens": 192,
+    "maxdd": 24.45836907400428
+  },
+  {
+    "estrategia": "turtle",
+    "entry_w": 55,
+    "exit_w": 20,
+    "retorno": -0.216155307237772,
+    "ordens": 190,
+    "maxdd": 23.601143759927172
+  },
+  {
+    "estrategia": "turtle",
+    "entry_w": 55,
+    "exit_w": 10,
+    "retorno": -0.03533436431511927,
+    "ordens": 300,
+    "maxdd": 18.42337725823547
+  },
+  {
+    "estrategia": "turtle",
+    "entry_w": 10,
+    "exit_w": 5,
+    "retorno": -0.38767692136019594,
+    "ordens": 566,
+    "maxdd": 38.77132025611041
+  },
+  {
+    "estrategia": "turtle",
+    "entry_w": 30,
+    "exit_w": 15,
+    "retorno": -0.16046530456643948,
+    "ordens": 240,
+    "maxdd": 23.924902677841523
+  },
+  {
+    "estrategia": "turtle",
+    "entry_w": 40,
+    "exit_w": 20,
+    "retorno": -0.216155307237772,
+    "ordens": 190,
+    "maxdd": 23.601143759927172
+  },
+  {
+    "estrategia": "donchian",
+    "window": 10,
+    "retorno": -0.13220935424310498,
+    "ordens": 304,
+    "maxdd": 23.94975772202009
+  },
+  {
+    "estrategia": "donchian",
+    "window": 20,
+    "retorno": -0.27336330902187733,
+    "ordens": 188,
+    "maxdd": 29.179869213703558
+  },
+  {
+    "estrategia": "donchian",
+    "window": 40,
+    "retorno": -0.19024578746628718,
+    "ordens": 102,
+    "maxdd": 23.543428224778186
+  },
+  {
+    "estrategia": "donchian",
+    "window": 55,
+    "retorno": -0.12989217191422797,
+    "ordens": 76,
+    "maxdd": 18.511194323781005
+  }
+]
