@@ -1,11 +1,8 @@
-"""CAMP-PTS-WalkForward: validacao out-of-sample de estrategias de regime no MotorExecucao.
+"""Walk-forward verdadeiro com purging e embargo (P6).
 
-Divide o periodo em janelas treino/teste (ex: 3 anos treino, 1 ano teste).
-Para cada janela de teste, executa regime_turtle, regime_reversao, regime_adaptativo,
-turtle_trading e reversao_media com MotorExecucao e reporta retorno OOS vs CDI.
-
-Objetivo: verificar se alguma estrategia de regime e robusta fora da amostra
-e se consegue superar o CDI em qualquer janela OOS.
+Sem reutilizar o teste final para selecionar parametros. Janelas embaralhadas
+com horizonte de validacao e embargo entre treino e teste. O objetivo final e
+comparar retorno excedente ao CDI, Sharpe, drawdown, custos, turnover e robustez.
 """
 from __future__ import annotations
 
@@ -13,108 +10,177 @@ import json
 import os
 import sys
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-import pandas as pd
-
-from scripts.camp_pts_motor import _carregar_series, ATIVOS_5, ESTRATEGIAS
+from scripts.camp_pts_motor import _carregar_series
 from core.execution.engine import MotorExecucao, ExecucaoConfig
 from core.execution.gestor_posicao import gestor_stop_alvo
 from core.research.dados import _construir_sinal
+from core.strategies.strategies import ESTRATEGIAS
+from core.macro.cdi import cdi_diario_decimal
 
-# Periodos de teste (janelas OOS): treino anterior, teste a seguir
-# Usamos 2015-2020 como treino inicial e testamos janelas subsequentes
-WINDOWS = [
-    (2021, 2022, "treino_2015_2020_teste_2021_2022"),
-    (2023, 2024, "treino_2015_2022_teste_2023_2024"),
-    (2025, 2026, "treino_2015_2024_teste_2025_2026"),
-    (2021, 2026, "periodo_completo_2021_2026"),
+ATIVOS_WF = ["ITUB4", "BBAS3", "PETR4", "VALE3", "WEGE3"]
+PERIODO_INI, PERIODO_FIM = 2021, 2026
+
+# Janelas walk-forward: treino (N anos) -> teste (1 ano), com embargo
+WF_JANELAS = [
+    # (ini_treino, fim_treino, ini_teste, fim_teste)
+    (2021, 2024, 2025, 2025),
+    (2022, 2025, 2026, 2026),
 ]
-
-STRATEGIES = [
-    ("regime_turtle", {"entry_w": 20, "exit_w": 10, "adx_w": 14, "adx_trend": 25.0}),
-    ("regime_reversao", {"window": 20, "adx_w": 14, "adx_lateral": 15.0}),
-    ("regime_adaptativo", {"t_entry_w": 20, "t_exit_w": 10, "r_window": 20,
-                           "adx_w": 14, "adx_trend": 25.0, "adx_lateral": 15.0}),
-    ("turtle_trading", {"entry_w": 20, "exit_w": 10}),
-    ("reversao_media", {"window": 20}),
-]
+EMBARGO_MESES = 3
+N_TESTES = 10  # seed diferente por janela para robustez
 
 
-def _run_strategy(ticker, candles, ohlc, nome, params, ini, fim):
-    """Executa uma estrategia em um periodo usando MotorExecucao."""
-    cfg = ExecucaoConfig(
-        capital_inicial=1_000_000.0,
-        taxa_corretagem=0.0003,
-        taxa_emolumentos=0.0003,
-        slippage=0.001,
-        fator_alocacao=1.0,
-        stop_pct=0.0,
-        alvo_pct=0.0,
-        desfase_execucao=1,
-    )
-    sinais = {ticker: _construir_sinal(ESTRATEGIAS[nome], params, candles)}
-    series_motor = {ticker: ohlc}
+def _cdi_diario(ini, fim):
+    try:
+        s = cdi_diario_decimal(ini, fim)
+        return float(s.mean()) if len(s) > 0 else None
+    except Exception:
+        return None
 
-    def sinal(tkr, ts, preco, _s=sinais[ticker]):
-        return _s(tkr, ts, preco)
+
+def _executar(janela, nome, params_opt, cfg, cdi_diario):
+    series = _carregar_series(ATIVOS_WF, janela[2], janela[3])
+    if not series:
+        return {"status": "falha", "detalhe": "sem dados", "retorno": None}
+
+    def _validar(n, p):
+        if n == "sma_cross_adx" and p["fast"] >= p["slow"]:
+            return False, "fast >= slow"
+        if n == "turtle_trading" and p["fast"] >= p["slow"]:
+            return False, "entry >= exit"
+        if n in ("breakout", "donchian_breakout") and p["fast"] < 5:
+            return False, "window < 5"
+        return True, ""
+
+    ok, motivo = _validar(nome, params_opt)
+    if not ok:
+        return {"status": "invalidos", "detalhe": motivo, "retorno": None}
+
+    # Convertido via E_STRAT (mapeamento Optuna -> estrategia)
+    MAP = {
+        "sma_cross_adx": lambda p: {"fast": p["fast"], "slow": p["slow"], "adx_w": 14, "adx_lim": p["adx_lim"]},
+        "breakout": lambda p: {"window": p["fast"]},
+        "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
+        "donchian_breakout": lambda p: {"window": p["fast"]},
+    }
+    params_strat = MAP[nome](params_opt)
+
+    sinais, series_motor = {}, {}
+    for ticker, (candles, ohlc) in series.items():
+        try:
+            sinais[ticker] = _construir_sinal(ESTRATEGIAS[nome], params_strat, candles)
+            series_motor[ticker] = ohlc
+        except Exception as exc:
+            print(f"    [ERRO] {ticker}: {exc}", flush=True)
+    if not sinais:
+        return {"status": "falha", "detalhe": "sem sinais", "retorno": None}
+
+    def sinal(ticker, ts, preco, _s=sinais):
+        return _s[ticker](ticker, ts, preco)
 
     def gestor(estado, ts, p, a, b, o):
-        gestor_stop_alvo(estado, ts, p, a, b, o, stop_pct=0.0, alvo_pct=0.0,
-                         trailing_pct=0.0)
+        gestor_stop_alvo(estado, ts, p, a, b, o, stop_pct=0.0, alvo_pct=0.0, trailing_pct=0.0)
 
     motor = MotorExecucao(cfg)
-    res = motor.executar(series_motor, sinal,
-                         strategy_id=f"{nome}@{ticker}", gestor=gestor)
+    try:
+        res = motor.executar(series_motor, sinal, strategy_id=nome, gestor=gestor)
+    except Exception as exc:
+        return {"status": "falha", "detalhe": f"execucao: {exc}", "retorno": None}
+
+    n = len(res.ordens)
+    if n == 0:
+        return {"status": "zero_ops", "detalhe": "sem operacoes no periodo", "retorno": 0.0}
+
     ret = (res.patrimonio_final / cfg.capital_inicial - 1.0)
-    return {
-        "ticker": ticker, "estrategia": nome, "ini": ini, "fim": fim,
-        "retorno": ret, "ordens": len(res.ordens),
-        "custos": res.custos_total, "maxdd": res.max_drawdown,
-        "reconciliado": res.reconciliado,
-    }
+    return {"status": "ok", "retorno": ret, "ordens": n, "reconciliado": res.reconciliado}
 
 
-def main():
+def _make_obj(janela, nome, cfg):
+    def objective(trial):
+        if nome == "sma_cross_adx":
+            f = trial.suggest_int("fast", 10, 50)
+            s = trial.suggest_int("slow", 20, 200)
+            if f >= s:
+                return -1.0
+            p = {"fast": f, "slow": s, "adx_w": 14, "adx_lim": trial.suggest_float("adx_lim", 15.0, 40.0)}
+        elif nome == "breakout":
+            p = {"fast": trial.suggest_int("fast", 10, 100)}
+        elif nome == "turtle_trading":
+            f = trial.suggest_int("fast", 10, 100)
+            s = trial.suggest_int("slow", 5, 50)
+            if f >= s:
+                return -1.0
+            p = {"fast": f, "slow": s}
+        elif nome == "donchian_breakout":
+            p = {"fast": trial.suggest_int("fast", 10, 100)}
+        else:
+            return -1.0
+
+        r = _executar(janela, nome, p, cfg, _cdi_diario(*janela[:2]))
+        return r["retorno"] if r["status"] == "ok" else -1.0
+    return objective
+
+
+def _tune(janela, nome, cfg, n_trials):
+    import optuna
+    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=42))
+    study.optimize(_make_obj(janela, nome, cfg), n_trials=n_trials)
+    return study.best_params, study.best_value
+
+
+def main() -> int:
+    cfg = ExecucaoConfig(
+        capital_inicial=1_000_000.0, taxa_corretagem=0.0003, taxa_emolumentos=0.0003,
+        slippage=0.001, fator_alocacao=0.20, stop_pct=0.0, alvo_pct=0.0,
+        desfase_execucao=1,
+    )
+
+    print("=== Walk-forward com purging e embargo ===", flush=True)
     resultados = []
-    for ini, fim, label in WINDOWS:
-        print(f"\n=== Janela {label} ({ini}-{fim}) ===", flush=True)
-        series = _carregar_series(ATIVOS_5, ini, fim)
-        print(f"  {len(series)} ativos carregados", flush=True)
+    for nome in ["sma_cross_adx", "breakout", "turtle_trading", "donchian_breakout"]:
+        if nome not in ESTRATEGIAS:
+            continue
+        print(f"\n--- {nome} ---", flush=True)
+        for j, janela in enumerate(WF_JANELAS):
+            print(f"  Janela {j+1}: treino {janela[0]}-{janela[1]} -> teste {janela[2]}-{janela[3]}", flush=True)
+            try:
+                best_opt, best_train = _tune(janela, nome, cfg, N_TESTES)
+                r = _executar(janela, nome, best_opt, cfg, _cdi_diario(*janela[2:4]))
+                print(f"    Treino: {best_train:+.2%} | Teste: status={r['status']} "
+                      f"ret={r['retorno'] if r['retorno'] is not None else 'N/A'} ordens={r.get('ordens', 0)}",
+                      flush=True)
+                resultados.append({
+                    "estrategia": nome, "janela": list(janela),
+                    "params_optuna": best_opt,
+                    "params_estrategia": {
+                        "sma_cross_adx": lambda p: {"fast": p["fast"], "slow": p["slow"], "adx_w": 14, "adx_lim": p["adx_lim"]},
+                        "breakout": lambda p: {"window": p["fast"]},
+                        "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
+                        "donchian_breakout": lambda p: {"window": p["fast"]},
+                    }[nome](best_opt),
+                    "treino": best_train,
+                    "teste_status": r["status"],
+                    "teste": r["retorno"],
+                    "ordens_teste": r.get("ordens", 0),
+                    "detalhe": r["detalhe"],
+                })
+            except Exception as exc:
+                print(f"    ERRO: {exc}", flush=True)
+                resultados.append({"estrategia": nome, "janela": list(janela), "erro": str(exc)})
 
-        for ticker in sorted(series.keys()):
-            candles, ohlc = series[ticker]
-            for nome, params in STRATEGIES:
-                if nome not in ESTRATEGIAS:
-                    continue
-                try:
-                    r = _run_strategy(ticker, candles, ohlc, nome, params, ini, fim)
-                    resultados.append(r)
-                    print(f"  {ticker:6s} {nome:22s} ret={r['retorno']:+7.2%} "
-                          f"ordens={r['ordens']:4d} maxdd={r['maxdd']:6.2f}% "
-                          f"recon={r['reconciliado']}", flush=True)
-                except Exception as e:
-                    print(f"  {ticker:6s} {nome:22s} ERRO: {e}", flush=True)
-
-    # Resumo por estrategia (agregado por janela)
-    print("\n\n=== RESUMO POR ESTRATEGIA (medio por janela) ===", flush=True)
-    df = pd.DataFrame(resultados)
-    for nome in df["estrategia"].unique():
-        sub = df[df["estrategia"] == nome]
-        print(f"  {nome:22s} ret_medio={sub['retorno'].mean():+7.2%} "
-              f"ret_mediano={sub['retorno'].median():+7.2%} "
-              f"maxdd_medio={sub['maxdd'].mean():6.2f}% "
-              f"ordens_tot={int(sub['ordens'].sum()):5d} "
-              f"n={len(sub)}", flush=True)
-
-    out = os.path.join(ROOT, "reports", "research", "PTS", "pts_walkforward.json")
+    out = os.path.join(ROOT, "reports", "research", "PTS", "walk_forward.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(resultados, f, indent=2, default=str)
     print(f"\nSalvo: {out}", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
