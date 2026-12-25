@@ -60,6 +60,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 > **V7/PTS (2026-12-25, concluído):** Estratégias condicionadas ao regime em `core/strategies/strategies.py` (regime_turtle, regime_reversao, regime_adaptativo). Walk-forward OOS executado (4 janelas): nenhuma estratégia robusta (turtle +5,29% médio, regime_reversao +3,02% médio, ambos abaixo CDI). Nenhuma estratégia bate o CDI (Sharpe excedente vs CDI -0,86, DSR 0,00%). Relatório: `reports/research/PTS/CONSOLIDATED_REPORT.md`.
 
+> **Optuna corrigido (2026-12-25, concluído):** correção de mapeamento de parâmetros (`E_STRAT`: Optuna `fast`/`slow`/`adx_lim` → estrategia `entry_w`/`exit_w`, `window`, `adx_w`/`adx_lim`) e validação sobre nomes da estratégia. turtle_trading 11/49: treino +4,61% → teste +7,81% (90 ordens); sma_cross_adx 34/48/18.9: +13,79% → -0,86% (60 ordens); breakout 96: -3,44% → -3,46%; donchian 55: -3,59% → +0,91%. Nenhuma estratégia bate CDI. Walk-forward corrigido (antes otimizava no teste — look-ahead): agora otimiza em janela[:2] e executa em janela[2:], carregamento único por janela, 50 trials, janelas (2021-2024→2025) e (2022-2025→2026), embargo 3 meses. `reports/research/PTS/OPTIMA_CORRECAO.md`.
+>
 > **Optuna (2026-12-25, concluído):** otimização de 4 estratégias promissoras em 5 ativos 2021-2024, validação no teste intocado 2025-2026 (15 trials/estratégia). sma_cross_adx treino +13,79% → teste -0,86% (não generaliza). turtle_trading treino +14,13% (fast=61/slow=9) mas zero operações no teste. breakout treino -3,44%, donchian_breakout treino -3,59%. Conclusão: nenhuma estratégia generaliza do treino para o teste com esses parâmetros.
 
 ## Bloqueios Atuais
