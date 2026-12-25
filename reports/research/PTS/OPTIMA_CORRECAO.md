@@ -204,3 +204,51 @@ do período, não erro do pipeline. O avaliador manteve os pontos distintos.
 Não houve promoção. Próximo: 100/500/1000 trials/janela, otimização nos 20
 ativos e novas sementes; só registrar promoção após evidência estável e fora
 da amostra.
+
+## V7.5.3 — orçamento progressivo 15/100/500/1000 com 16 workers — 2026-12-25
+
+Implementação: `_tune_parallel` em `scripts/camp_pts_optima.py` e o runner
+`scripts/camp_pts_ambiente.py` (opções `--workers`, `--levels`, `--strategies`,
+`--out`, `--resume`). O pai propõe lotes de 16 trials com `study.ask()`,
+envia os parâmetros para um `ProcessPoolExecutor` e registra os resultados em
+ordem de número de trial, preservando o TPE e contornando o bloqueio por GIL
+de threads. A seleção de parâmetros usa apenas o treino 2021-2024; o teste
+2025-2026 é executado após a otimização e não entra na escolha. O resultado
+tem 16 linhas (4 estratégias x 4 níveis), todas `status=ok`, sem erros.
+
+Retorno da estratégia (treino/teste, não excesso sobre CDI):
+
+| Estratégia | 15 | 100 | 500 | 1000 |
+|---|---|---|---|---|
+| sma_cross_adx | +13,79% / -0,86% | +16,58% / -3,26% | +21,78% / -9,45% | +24,58% / -8,30% |
+| breakout | -3,44% / -3,46% | -3,44% / -3,46% | -3,44% / -3,46% | -3,44% / -3,46% |
+| turtle_trading | +13,11% / +12,24% | +15,34% / +10,15% | +16,75% / +11,81% | +16,75% / +11,81% |
+| donchian_breakout | +4,61% / +7,81% | +4,61% / +7,81% | +4,61% / +7,81% | +4,61% / +7,81% |
+
+Parâmetros escolhidos: sma 34/48/18,90 → 43/48/17,17 → 36/43/16,94 →
+40/45/16,34; breakout window 96 em todos; turtle 65/11 → 86/10 → 85/11 →
+85/11; donchian window 11 em todos. Ordens no teste: sma 60/78/76/90,
+breakout 12 em todos, turtle 72/74/68/68, donchian 90 em todos.
+
+Leitura: aumentar trials melhora o treino de sma (+13,79%→+24,58%) e de
+turtle (+13,11%→+16,75%), mas o teste de sma piora em relação a 15/100
+(-0,86%/-3,26%) e não recupera em 1000 (-8,30%); o teste de turtle é melhor
+em 15 (+12,24%) e fica em +11,81% em 500/1000. Breakout e donchian são
+idênticos em todos os níveis (mesmos parâmetros e ordens), o que indica
+convergência ao mesmo ótimo e ausência de ganho extra fora da amostra;
+não é falha de execução, mas também não evidencia robustez ao orçamento.
+8/16 linhas têm teste positivo (turtle e donchian em todos os níveis);
+sma/breakout 0/4. Nenhum ponto bate CDI; esta rodada não calcula excesso
+sobre CDI (a referência está em V7.5.1/V7.5.2).
+
+Ressalvas: a comparação é entre estudos separados com semente 42 e o mesmo
+parquet de treino/teste; o paralelismo propõe em lotes de 16, então a
+ordem de sugestões difere de uma execução sequencial, mas o resultado é
+reproduzível para um número fixo de workers. Breakout e donchian idênticos
+podem refletir ótimo global ou paisagem plana; os 1000 trials terminaram
+sem erro e o melhor permaneceu o mesmo. Não houve promoção.
+
+Validação: suite completa 802 passed / 4 failed (PostgreSQL offline,
+esperado); `tests/test_pts_parallel.py` 4 passed. Próximo: otimização nos
+20 ativos, novas sementes e walk-forward com 1000 trials antes de
+qualquer promoção.

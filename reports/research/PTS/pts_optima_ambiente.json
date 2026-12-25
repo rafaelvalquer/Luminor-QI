@@ -1,0 +1,270 @@
+[
+  {
+    "estrategia": "sma_cross_adx",
+    "trials": 15,
+    "best_params_optuna": {
+      "fast": 34,
+      "slow": 48,
+      "adx_lim": 18.899863008405067
+    },
+    "params_estrategia": {
+      "fast": 34,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 18.899863008405067
+    },
+    "treino": 0.13789480139288623,
+    "teste_status": "ok",
+    "teste": -0.008576983949291628,
+    "ordens_teste": 60,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "trials": 100,
+    "best_params_optuna": {
+      "fast": 43,
+      "slow": 48,
+      "adx_lim": 17.171171208667918
+    },
+    "params_estrategia": {
+      "fast": 43,
+      "slow": 48,
+      "adx_w": 14,
+      "adx_lim": 17.171171208667918
+    },
+    "treino": 0.16583647146222624,
+    "teste_status": "ok",
+    "teste": -0.032646869409221235,
+    "ordens_teste": 78,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "trials": 500,
+    "best_params_optuna": {
+      "fast": 36,
+      "slow": 43,
+      "adx_lim": 16.936933066247647
+    },
+    "params_estrategia": {
+      "fast": 36,
+      "slow": 43,
+      "adx_w": 14,
+      "adx_lim": 16.936933066247647
+    },
+    "treino": 0.21784490859130856,
+    "teste_status": "ok",
+    "teste": -0.09454814504087217,
+    "ordens_teste": 76,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "sma_cross_adx",
+    "trials": 1000,
+    "best_params_optuna": {
+      "fast": 40,
+      "slow": 45,
+      "adx_lim": 16.3377845165981
+    },
+    "params_estrategia": {
+      "fast": 40,
+      "slow": 45,
+      "adx_w": 14,
+      "adx_lim": 16.3377845165981
+    },
+    "treino": 0.24578762586996983,
+    "teste_status": "ok",
+    "teste": -0.08302724761958402,
+    "ordens_teste": 90,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "breakout",
+    "trials": 15,
+    "best_params_optuna": {
+      "fast": 96
+    },
+    "params_estrategia": {
+      "window": 96
+    },
+    "treino": -0.034429993950800486,
+    "teste_status": "ok",
+    "teste": -0.03462060492107688,
+    "ordens_teste": 12,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "breakout",
+    "trials": 100,
+    "best_params_optuna": {
+      "fast": 96
+    },
+    "params_estrategia": {
+      "window": 96
+    },
+    "treino": -0.034429993950800486,
+    "teste_status": "ok",
+    "teste": -0.03462060492107688,
+    "ordens_teste": 12,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "breakout",
+    "trials": 500,
+    "best_params_optuna": {
+      "fast": 96
+    },
+    "params_estrategia": {
+      "window": 96
+    },
+    "treino": -0.034429993950800486,
+    "teste_status": "ok",
+    "teste": -0.03462060492107688,
+    "ordens_teste": 12,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "breakout",
+    "trials": 1000,
+    "best_params_optuna": {
+      "fast": 96
+    },
+    "params_estrategia": {
+      "window": 96
+    },
+    "treino": -0.034429993950800486,
+    "teste_status": "ok",
+    "teste": -0.03462060492107688,
+    "ordens_teste": 12,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "turtle_trading",
+    "trials": 15,
+    "best_params_optuna": {
+      "fast": 65,
+      "slow": 11
+    },
+    "params_estrategia": {
+      "entry_w": 65,
+      "exit_w": 11
+    },
+    "treino": 0.13108314866877846,
+    "teste_status": "ok",
+    "teste": 0.12238912351160147,
+    "ordens_teste": 72,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "turtle_trading",
+    "trials": 100,
+    "best_params_optuna": {
+      "fast": 86,
+      "slow": 10
+    },
+    "params_estrategia": {
+      "entry_w": 86,
+      "exit_w": 10
+    },
+    "treino": 0.1533791364177981,
+    "teste_status": "ok",
+    "teste": 0.10152254555369389,
+    "ordens_teste": 74,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "turtle_trading",
+    "trials": 500,
+    "best_params_optuna": {
+      "fast": 85,
+      "slow": 11
+    },
+    "params_estrategia": {
+      "entry_w": 85,
+      "exit_w": 11
+    },
+    "treino": 0.1674833663526245,
+    "teste_status": "ok",
+    "teste": 0.11814055318717265,
+    "ordens_teste": 68,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "turtle_trading",
+    "trials": 1000,
+    "best_params_optuna": {
+      "fast": 85,
+      "slow": 11
+    },
+    "params_estrategia": {
+      "entry_w": 85,
+      "exit_w": 11
+    },
+    "treino": 0.1674833663526245,
+    "teste_status": "ok",
+    "teste": 0.11814055318717265,
+    "ordens_teste": 68,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "trials": 15,
+    "best_params_optuna": {
+      "fast": 11
+    },
+    "params_estrategia": {
+      "window": 11
+    },
+    "treino": 0.04612042301058783,
+    "teste_status": "ok",
+    "teste": 0.07810110075114296,
+    "ordens_teste": 90,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "trials": 100,
+    "best_params_optuna": {
+      "fast": 11
+    },
+    "params_estrategia": {
+      "window": 11
+    },
+    "treino": 0.04612042301058783,
+    "teste_status": "ok",
+    "teste": 0.07810110075114296,
+    "ordens_teste": 90,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "trials": 500,
+    "best_params_optuna": {
+      "fast": 11
+    },
+    "params_estrategia": {
+      "window": 11
+    },
+    "treino": 0.04612042301058783,
+    "teste_status": "ok",
+    "teste": 0.07810110075114296,
+    "ordens_teste": 90,
+    "detalhe": ""
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "trials": 1000,
+    "best_params_optuna": {
+      "fast": 11
+    },
+    "params_estrategia": {
+      "window": 11
+    },
+    "treino": 0.04612042301058783,
+    "teste_status": "ok",
+    "teste": 0.07810110075114296,
+    "ordens_teste": 90,
+    "detalhe": ""
+  }
+]

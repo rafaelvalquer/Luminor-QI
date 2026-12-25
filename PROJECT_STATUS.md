@@ -217,3 +217,29 @@ V7.5.2 (2026-12-25) — NSGA-II 80 trials e avaliacao 5+20 ativos:
   periodo (sinais diferem), mas nao e erro de pipeline.
 - Sem promocao. Proximo: 100/500/1000 trials/janela, otimizacao 20 ativos e
   novas sementes antes de qualquer promocao.
+
+V7.5.3 (2026-12-25) — orcamento progressivo 15/100/500/1000 com 16 workers:
+- Runner paralelo por processos: `_tune_parallel` em scripts/camp_pts_optima.py
+  e `scripts/camp_pts_ambiente.py` (--workers/--levels/--resume). O pai propõe
+  lotes de 16 via study.ask(), envia para ProcessPoolExecutor e registra em
+  ordem de trial; a seleção usa só o treino 2021-2024 e o teste 2025-2026 é
+  avaliado após a otimização, sem reuso para escolha. 16 linhas (4 estratégias
+  x 4 níveis), todas status ok.
+- Retorno da estratégia no treino/teste (não é excesso sobre CDI):
+  sma +13,79/-0,86; +16,58/-3,26; +21,78/-9,45; +24,58/-8,30 (15/100/500/1000).
+  breakout -3,44/-3,46 em todos os níveis (window 96, 12 ordens).
+  turtle +13,11/+12,24; +15,34/+10,15; +16,75/+11,81; +16,75/+11,81.
+  donchian +4,61/+7,81 em todos os níveis (window 11, 90 ordens).
+- Mais trials aumentam o treino (sma +13,79→+24,58; turtle +13,11→+16,75),
+  mas o teste de sma piora em relação a 15/100 (-0,86/-3,26) e não recupera
+  em 1000 (-8,30); o teste de turtle é melhor em 15 (+12,24) e fica em
+  +11,81 em 500/1000. Breakout e donchian são idênticos em todos os níveis
+  (mesmos parâmetros/ordens), indicando convergência ao mesmo ótimo e ausência
+  de ganho extra fora da amostra.
+- 8/16 linhas com teste positivo (turtle e donchian em todos os níveis);
+  sma/breakout 0/4. Nenhum ponto bate CDI; este relatório não calcula
+  excesso sobre CDI (referência em V7.5.1/V7.5.2).
+- Sem promoção. Próximo: otimização 20 ativos, novas sementes e walk-forward
+  com 1000 trials antes de qualquer promoção.
+- Validação: suite completa 802 passed / 4 failed (PostgreSQL offline,
+  esperado); testes novos tests/test_pts_parallel.py 4 passed.
