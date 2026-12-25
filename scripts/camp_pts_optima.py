@@ -15,6 +15,7 @@ import json
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
 
 import optuna
 
@@ -79,12 +80,15 @@ def _preparar(series, nome, params_strat):
     return sinais, series_motor, None
 
 
-def _executar(series, nome, params_opt, cfg, cdi=None):
+def _executar(series, nome, params_opt, cfg, cdi=None, data_inicio=None):
     """Executa com parametros OPTUNA convertidos via E_STRAT.
 
     Retorna dict com: retorno, ordens, status ('ok','zero_ops','invalidos','falha'),
-    detalhe e params_strat.
+    detalhe e params_strat. `data_inicio` habilita warmup causal: a serie pode
+    incluir candles anteriores, mas o motor nao opera antes dessa data.
     """
+    if data_inicio is not None:
+        cfg = replace(cfg, data_inicio=data_inicio)
     # Converter para parametros da estrategia ANTES de validar
     params_strat = E_STRAT[nome](params_opt)
     ok, motivo = _validar_params(nome, params_strat)
@@ -159,19 +163,21 @@ def _make_obj(nome, series, cfg):
 _WORKER = {}
 
 
-def _init_worker(series, cfg, nome):
+def _init_worker(series, cfg, nome, data_inicio=None):
     _WORKER["series"] = series
     _WORKER["cfg"] = cfg
     _WORKER["nome"] = nome
+    _WORKER["data_inicio"] = data_inicio
 
 
 def _worker_eval(params):
-    r = _executar(_WORKER["series"], _WORKER["nome"], params, _WORKER["cfg"])
+    r = _executar(_WORKER["series"], _WORKER["nome"], params, _WORKER["cfg"],
+                  data_inicio=_WORKER.get("data_inicio"))
     valor = r["retorno"] if r["status"] == "ok" else -1.0
     return valor, r["status"], r["detalhe"], r["ordens"], r.get("params_strat")
 
 
-def _tune_parallel(nome, series, cfg, n_trials, workers=16, seed=42):
+def _tune_parallel(nome, series, cfg, n_trials, workers=16, seed=42, data_inicio=None):
     """Otimiza TPE com processos paralelos e exatamente n_trials trials.
 
     O pai proponha lotes de `workers` trials via study.ask(), envia os
@@ -183,7 +189,7 @@ def _tune_parallel(nome, series, cfg, n_trials, workers=16, seed=42):
                                sampler=optuna.samplers.TPESampler(seed=seed))
     with ProcessPoolExecutor(max_workers=workers,
                             initializer=_init_worker,
-                            initargs=(series, cfg, nome)) as ex:
+                            initargs=(series, cfg, nome, data_inicio)) as ex:
         while len(study.trials) < n_trials:
             remaining = n_trials - len(study.trials)
             size = min(workers, remaining)
@@ -262,7 +268,8 @@ def main() -> int:
             print(f"  Melhor treino: {best_train:+.2%} params_opt={best_opt}", flush=True)
 
             r = _executar(series_test, nome, best_opt, cfg)
-            print(f"  Teste: status={r['status']} retorno={r['retorno'] if r['retorno'] is not None else 'N/A'} "
+            teste_txt = r["retorno"] if r["retorno"] is not None else "N/A"
+            print(f"  Teste: status={r['status']} retorno={teste_txt} "
                   f"ordens={r['ordens']}", flush=True)
             if r["status"] != "ok":
                 print(f"    detalhe: {r['detalhe']}", flush=True)

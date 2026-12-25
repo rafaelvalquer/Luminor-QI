@@ -243,3 +243,25 @@ V7.5.3 (2026-12-25) — orcamento progressivo 15/100/500/1000 com 16 workers:
   com 1000 trials antes de qualquer promoção.
 - Validação: suite completa 802 passed / 4 failed (PostgreSQL offline,
   esperado); testes novos tests/test_pts_parallel.py 4 passed.
+
+V7.5.4 (2026-12-25) — otimização 20 ativos, 30 trials x 3 sementes (42/43/44):
+- Script scripts/camp_pts_optima_20ativos.py: treino 2021-2024, teste intocado 2025-2026,
+  principal 2021-2026 com warmup 250 dias, CDI acumulado (treino 47,0949%, teste 30,0455%,
+  principal 91,2903%), seleção por excesso sobre CDI no treino, relatório fora da amostra
+  (teste/principal) sem reuso para escolha. 12 linhas (4 x 3), todas status ok.
+- Melhor por treino: sma seed 43 28/57/39,02 (treino +64,28%, excesso +17,18%; teste -1,02%,
+  excesso -0,3106; principal +3,44%, excesso -0,8785); breakout seed 43 window 12
+  (treino +39,05%, excesso -8,05%; teste +0,14%; principal +25,85%); turtle seed 44
+  42/33 (treino +41,14%, excesso -5,96%; teste +8,29%; principal +33,80%); donchian
+  seed 42 window 32 (treino +46,18%, excesso -0,91%; teste +7,82%; principal +37,66%).
+- Per ativo (teste 20): sma 8/20 positivos, média -1,50%; breakout 9/20, média -0,48%;
+  turtle 10/20, média -0,92%; donchian 9/20, média -1,04%. Principal 20: sma 10/20
+  (+3,59%), breakout 9/20 (+2,39%), turtle 4/20 (+1,36%), donchian 3/20 (+1,39%);
+  mediana próxima de zero em todos.
+- Sensibilidade a semente: sma treino +32,28% a +64,28% e teste -10,36% a -1,02%;
+  donchian treino +37,92% a +46,18% e teste +7,82% a +8,85%; turtle treino +34,40%
+  a +41,14% e teste +6,11% a +8,29%. Sem estabilidade.
+- Nenhum ponto bate CDI em teste ou principal; nenhum ponto promovido.
+- Validação: suite 802 passed / 4 failed (PostgreSQL offline, esperado). Scripts
+  camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
+  por sys.path).
