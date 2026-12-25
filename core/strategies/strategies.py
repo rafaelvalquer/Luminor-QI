@@ -579,12 +579,116 @@ def lista_estrategias() -> list[str]:
     return list(ESTRATEGIAS)
 
 
+# --- Estrategias condicionadas ao regime (P5-21) ---
+# Ideia central: ficar em CDI (sinal 0) quando nao ha vantagem estatistica.
+# So operar quando o regime de mercado favorece a estrategia.
+
+def _classificar_regime(precos: Sequence[float], i: int, adx_w: int = 14,
+                         vol_w: int = 20, adx_trend: float = 25.0,
+                         adx_lateral: float = 15.0) -> str:
+    """Classifica o regime de mercado: 'tendencia', 'lateral' ou 'incerto'.
+
+    - 'tendencia': ADX alto (tendencia forte) -> usar estrategias de seguimento
+    - 'lateral': ADX baixo (mercado sem direcao) -> usar reversao a media
+    - 'incerto': ADX intermediario ou volatilidade alta -> ficar em CDI
+    """
+    if i < max(adx_w, vol_w) + 2:
+        return "incerto"
+    arr = np.asarray(precos[: i + 1], dtype=float)
+    try:
+        adx_arr = adx(arr, arr, arr, window=adx_w)
+        a = float(adx_arr[-1]) if len(adx_arr) > 0 else 0.0
+    except Exception:
+        return "incerto"
+    if not math.isfinite(a):
+        return "incerto"
+    # Volatilidade recente
+    rets = np.diff(arr) / arr[:-1]
+    if len(rets) < vol_w:
+        return "incerto"
+    vol_recent = float(np.std(rets[-vol_w:]))
+    vol_media = float(np.std(rets[-vol_w * 2:-vol_w])) if len(rets) >= vol_w * 2 else vol_recent
+    if vol_media > 0 and vol_recent > vol_media * 1.5:
+        # Volatilidade muito alta: incerto
+        return "incerto"
+    if a >= adx_trend:
+        return "tendencia"
+    if a <= adx_lateral:
+        return "lateral"
+    return "incerto"
+
+
+def regime_turtle(precos: Sequence[float], i: int,
+                  entry_w: int = 20, exit_w: int = 10,
+                  adx_w: int = 14, adx_trend: float = 25.0,
+                  high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
+    """Turtle Trading apenas em regime de tendencia (ADX alto).
+
+    Em regime lateral ou incerto: retorna 0 (ficar em CDI).
+    """
+    regime = _classificar_regime(precos, i, adx_w=adx_w, adx_trend=adx_trend)
+    if regime != "tendencia":
+        return 0
+    return turtle_trading(precos, i, entry_w=entry_w, exit_w=exit_w,
+                          high=high, low=low)
+
+
+def regime_reversao(precos: Sequence[float], i: int,
+                    window: int = 20,
+                    adx_w: int = 14, adx_lateral: float = 15.0) -> int:
+    """Reversao a media apenas em regime lateral (ADX baixo).
+
+    Em regime de tendencia ou incerto: retorna 0 (ficar em CDI).
+    """
+    regime = _classificar_regime(precos, i, adx_w=adx_w, adx_lateral=adx_lateral)
+    if regime != "lateral":
+        return 0
+    return reversao_media(precos, i, window=window)
+
+
+def regime_adaptativo(precos: Sequence[float], i: int,
+                      # Turtle params
+                      t_entry_w: int = 20, t_exit_w: int = 10,
+                      # Reversao params
+                      r_window: int = 20,
+                      # Regime params
+                      adx_w: int = 14, adx_trend: float = 25.0,
+                      adx_lateral: float = 15.0,
+                      high: Sequence[float] | None = None, low: Sequence[float] | None = None) -> int:
+    """Estrategia adaptativa por regime.
+
+    - Regime de tendencia (ADX >= adx_trend): Turtle Trading
+    - Regime lateral (ADX <= adx_lateral): Reversao a media
+    - Regime incerto: ficar em CDI (sinal 0)
+
+    Nao opera simplesmente porque nao ha sinal de cruzamento; so opera
+    quando o regime de mercado e favoravel.
+    """
+    regime = _classificar_regime(precos, i, adx_w=adx_w,
+                                 adx_trend=adx_trend, adx_lateral=adx_lateral)
+    if regime == "tendencia":
+        return turtle_trading(precos, i, entry_w=t_entry_w, exit_w=t_exit_w,
+                              high=high, low=low)
+    if regime == "lateral":
+        return reversao_media(precos, i, window=r_window)
+    return 0  # incerto: ficar em CDI
+
+
+# Registro de estrategias condicionadas ao regime
+ESTRATEGIAS.update({
+    "regime_turtle": regime_turtle,
+    "regime_reversao": regime_reversao,
+    "regime_adaptativo": regime_adaptativo,
+})
+
+
 __all__ = [
     "sma_cross", "ema_cross", "rsi_strategy", "momentum", "reversao_media",
     "breakout", "estrategia_bollinger", "adx_strategy", "macd_strategy", "combinada",
     "donchian_breakout", "supertrend", "turtle_trading", "median_cross", "pullback_ema21",
     "sma_cross_ema200", "sma_cross_adx",
     "hybrid_a", "hybrid_b", "hybrid_c",
+    "regime_turtle", "regime_reversao", "regime_adaptativo",
     "filtro_ema200", "filtro_adx", "filtro_volume_relativo", "filtro_inclinacao_media",
     "aplicar_filtro",
     "ESTRATEGIAS", "lista_estrategias",
