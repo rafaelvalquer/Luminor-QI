@@ -1,0 +1,26 @@
+[
+  {
+    "estrategia": "hybrid_a",
+    "retorno": -0.03327426948685219,
+    "ordens": 10,
+    "custos": 7896.683648999621,
+    "maxdd": 21.702975962308223,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "hybrid_b",
+    "retorno": -0.1268691023912064,
+    "ordens": 190,
+    "custos": 149716.3222354049,
+    "maxdd": 26.066105624760898,
+    "reconciliado": true
+  },
+  {
+    "estrategia": "hybrid_c",
+    "retorno": 0.02230567355429569,
+    "ordens": 10,
+    "custos": 8232.176262930092,
+    "maxdd": 18.74777481971576,
+    "reconciliado": true
+  }
+]

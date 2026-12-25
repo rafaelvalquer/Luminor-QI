@@ -1,0 +1,73 @@
+"""CAMP-PTS-Hybrid: testa apenas estrategias hibridas (P5-22)."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from scripts.camp_pts_motor import _carregar_series, _default_params, ESTRATEGIAS
+from core.execution.engine import MotorExecucao, ExecucaoConfig
+from core.execution.gestor_posicao import gestor_stop_alvo
+from core.research.dados import _construir_sinal
+
+ATIVOS_5 = ["ITUB4", "BBAS3", "PETR4", "VALE3", "WEGE3"]
+HYBRIDS = ["hybrid_a", "hybrid_b", "hybrid_c"]
+
+
+def main():
+    series = _carregar_series(ATIVOS_5, 2021, 2026)
+    print(f"Series: {len(series)} ativos")
+
+    resultados = []
+    for nome in HYBRIDS:
+        params = _default_params(nome)
+        cfg = ExecucaoConfig(
+            capital_inicial=1_000_000.0,
+            taxa_corretagem=0.003,
+            taxa_emolumentos=0.003,
+            slippage=0.001,
+            fator_alocacao=0.20,
+            stop_pct=0.0,
+            alvo_pct=0.0,
+            desfase_execucao=1,
+        )
+        sinais = {}
+        series_motor = {}
+        for ticker, (candles, ohlc) in series.items():
+            sinais[ticker] = _construir_sinal(ESTRATEGIAS[nome], params, candles)
+            series_motor[ticker] = ohlc
+
+        def sinal(ticker, ts, preco):
+            return sinais[ticker](ticker, ts, preco)
+
+        motor = MotorExecucao(cfg)
+        def gestor(estado, ts, precos_ts, altas_ts, baixas_ts, aberturas_ts):
+            gestor_stop_alvo(estado, ts, precos_ts, altas_ts, baixas_ts, aberturas_ts,
+                             stop_pct=0.0, alvo_pct=0.0, trailing_pct=0.0)
+
+        res = motor.executar(series_motor, sinal, strategy_id=nome, gestor=gestor)
+        ret = (res.patrimonio_final / cfg.capital_inicial - 1.0)
+        print(f"{nome:20s} ret={ret:7.2%} ordens={len(res.ordens):4d} custos={res.custos_total:>9,.0f} "
+              f"maxdd={res.max_drawdown:6.2f}% recon={res.reconciliado}")
+        resultados.append({
+            "estrategia": nome,
+            "retorno": ret,
+            "ordens": len(res.ordens),
+            "custos": res.custos_total,
+            "maxdd": res.max_drawdown,
+            "reconciliado": res.reconciliado,
+        })
+
+    out = os.path.join(ROOT, "reports", "research", "PTS", "pts_hybrid.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(resultados, f, indent=2, default=str)
+    print(f"\nSalvo: {out}")
+
+
+if __name__ == "__main__":
+    main()
