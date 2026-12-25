@@ -1,0 +1,41 @@
+[
+  {
+    "estrategia": "sma_cross_adx",
+    "best_params": {
+      "fast": 34,
+      "slow": 48,
+      "adx_lim": 18.899863008405067
+    },
+    "treino": 0.13789480139288623,
+    "teste": -0.008576983949291628,
+    "ordens_teste": 60
+  },
+  {
+    "estrategia": "breakout",
+    "best_params": {
+      "fast": 96
+    },
+    "treino": -0.034429993950800486,
+    "teste": null,
+    "ordens_teste": 0
+  },
+  {
+    "estrategia": "turtle_trading",
+    "best_params": {
+      "fast": 61,
+      "slow": 9
+    },
+    "treino": 0.14132508465651106,
+    "teste": null,
+    "ordens_teste": 0
+  },
+  {
+    "estrategia": "donchian_breakout",
+    "best_params": {
+      "fast": 55
+    },
+    "treino": -0.035915947749836086,
+    "teste": null,
+    "ordens_teste": 0
+  }
+]
