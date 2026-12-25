@@ -148,6 +148,10 @@ def _executar(series, nome, params_opt, cfg, cdi_diario, periodo, data_inicio=No
         "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
     "donchian_breakout": lambda p: {"window": p["fast"]},
     "regime_reversao": lambda p: {"window": p["fast"], "adx_w": 14, "adx_lateral": p["adx_lim"]},
+    "regime_adaptativo": lambda p: {
+        "t_entry_w": p["fast"], "t_exit_w": p["slow"], "r_window": p["window"],
+        "adx_w": 14, "adx_trend": p["adx_trend"], "adx_lateral": p["adx_lateral"],
+    },
 }
     params_strat = MAP[nome](params_opt)
 
@@ -275,6 +279,10 @@ def main() -> int:
                         "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
                         "donchian_breakout": lambda p: {"window": p["fast"]},
                         "regime_reversao": lambda p: {"window": p["fast"], "adx_w": 14, "adx_lateral": p["adx_lim"]},
+                        "regime_adaptativo": lambda p: {
+                            "t_entry_w": p["fast"], "t_exit_w": p["slow"], "r_window": p["window"],
+                            "adx_w": 14, "adx_trend": p["adx_trend"], "adx_lateral": p["adx_lateral"],
+                        },
                     }[nome](best_opt),
                     "treino": r_treino.get("retorno"),
                     "treino_status": r_treino["status"],

@@ -1,0 +1,26 @@
+[
+  {
+    "estrategia": "regime_adaptativo",
+    "trials": 1000,
+    "best_params_optuna": {
+      "fast": 88,
+      "slow": 13,
+      "window": 35,
+      "adx_trend": 33.812921789166715,
+      "adx_lateral": 18.59012849349892
+    },
+    "params_estrategia": {
+      "t_entry_w": 88,
+      "t_exit_w": 13,
+      "r_window": 35,
+      "adx_w": 14,
+      "adx_trend": 33.812921789166715,
+      "adx_lateral": 18.59012849349892
+    },
+    "treino": 0.2721080742752555,
+    "teste_status": "ok",
+    "teste": -0.06572444941474642,
+    "ordens_teste": 50,
+    "detalhe": ""
+  }
+]
