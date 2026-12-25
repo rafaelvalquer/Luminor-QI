@@ -183,3 +183,16 @@ V7.5 (2026-12-25) — Correcoes criticas NSGA-II/Turtle/CDI/warmup/purge/embargo
   4 failed apenas PostgreSQL offline (esperado) com 11 testes novos; smoke 2 trials
   8/8 ok com embargo (nao e evidencia estatistica). Jobs finais (25 trials/janela e
   NSGA-II 80) em andamento; resultados registrados antes de qualquer promocao.
+
+V7.5.1 (2026-12-25) — Walk-forward final 25 trials/janela (corrigido):
+- 8/8 execucoes ok; teste positivo em 4/8 (sma 2025, breakout 2025, turtle 2025,
+  donchian 2025). Nenhum parametro bate o CDI: 8/8 treino_excesso negativo e
+  8/8 excesso_teste_vs_cdi negativo.
+- CDI acumulado de treino: 47,09% (2021-2024) e 61,04% (2022-2025); teste: 14,32%
+  (2025) e 13,75% (2026). Teste: 4/8 positivas, ma +7,64% (donchian 2025) e
+  -14,00% (sma 2026); ordem maxima de teste 38.
+- Janela/treino/teste: sma 34/48/18.9 e 23/56/17.25; breakout 96 e 64;
+  turtle 61/9 e 75/10; donchian 61 e 71. Embargo 3m e warmup 250d preservados.
+- Substitui a tabela V7.4 (valores anteriores, objetivo/embargo anteriores);
+  registro antigo fica para auditoria. Proximo: resultados NSGA-II 80 e 100-1000
+  trials/janela antes de qualquer promocao.

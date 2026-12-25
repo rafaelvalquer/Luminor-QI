@@ -143,3 +143,31 @@ replicável — reforça a necessidade de multiobjetivo e de validação por jan
   PostgreSQL offline (esperado).
 - Jobs: NSGA-II 80 trials e walk-forward 25 trials/janela refeitos com as correções;
   resultados fora da amostra serão registrados antes de qualquer promoção.
+
+## V7.5.1 — Walk-forward final 25 trials/janela (corrigido) — 2026-12-25
+
+Reexecutado com o objetivo de excesso sobre CDI acumulado no treino, embargo de
+3 meses e warmup de 250 dias. 8/8 execuções ok; teste positivo em 4/8
+(sma 2025, breakout 2025, turtle 2025, donchian 2025). Nenhum ponto bate o CDI:
+8/8 `treino_excesso` negativo e 8/8 `excesso_teste_vs_cdi` negativo.
+
+| Estratégia | Janela | Treino | Treino exc. | Teste | Ordens | Excesso vs CDI | Generaliza |
+|---|---|---:|---:|---:|---:|---:|---|
+| sma_cross_adx | 2021-2024 → 2025 | +13,79% | -22,64% | +2,995% | 32 | -9,909% | sim (teste) |
+| sma_cross_adx | 2022-2025 → 2026 | +20,35% | -25,27% | -14,002% | 22 | -24,398% | não |
+| breakout | 2021-2024 → 2025 | -3,44% | -34,36% | +3,296% | 6 | -9,646% | sim (teste) |
+| breakout | 2022-2025 → 2026 | -0,68% | -38,33% | -11,087% | 8 | -21,835% | não |
+| turtle_trading | 2021-2024 → 2025 | +14,13% | -22,41% | +3,381% | 38 | -9,572% | sim (teste) |
+| turtle_trading | 2022-2025 → 2026 | +13,81% | -29,33% | -5,915% | 38 | -17,289% | não |
+| donchian_breakout | 2021-2024 → 2025 | -2,68% | -33,84% | +7,640% | 10 | -5,847% | sim (teste) |
+| donchian_breakout | 2022-2025 → 2026 | +5,36% | -34,58% | -12,119% | 10 | -22,743% | não |
+
+CDI acumulado: 47,09% (2021-2024), 61,04% (2022-2025), 14,32% (2025) e
+13,75% (2026). Parâmetros: sma 34/48/18,9 e 23/56/17,25; breakout 96 e 64;
+turtle 61/9 e 75/10; donchian 61 e 71. O teste de 2025 tem 4 resultados
+positivos, mas todos abaixo do CDI; a janela 2026 é negativa em todas as
+estratégias. A busca de 25 trials não encontrou nenhum conjunto que bata o CDI
+nem no treino (todos os `treino_excesso` são negativos), o que reforça a
+necessidade de mais trials e de validação multiobjetivo. Este registro
+substitui a tabela V7.4 para fins de leitura atual; a tabela antiga permanece
+para auditoria (objetivo/embargo anteriores).

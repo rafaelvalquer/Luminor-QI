@@ -7,6 +7,10 @@
       2025,
       2025
     ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.09909412153993702,
     "params_optuna": {
       "fast": 34,
       "slow": 48,
@@ -19,8 +23,11 @@
       "adx_lim": 18.899863008405067
     },
     "treino": 0.13789480139288623,
+    "treino_status": "ok",
+    "treino_excesso": -0.22642145451493323,
+    "cdi_treino_acumulado": 0.47094927597737035,
     "teste_status": "ok",
-    "teste": 0.03710838832108787,
+    "teste": 0.029953680576292552,
     "ordens_teste": 32,
     "detalhe": ""
   },
@@ -32,6 +39,10 @@
       2026,
       2026
     ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.243982523330603,
     "params_optuna": {
       "fast": 23,
       "slow": 56,
@@ -44,9 +55,12 @@
       "adx_lim": 17.254863609185566
     },
     "treino": 0.203534549422425,
+    "treino_status": "ok",
+    "treino_excesso": -0.25265465216521654,
+    "cdi_treino_acumulado": 0.6104128471653936,
     "teste_status": "ok",
-    "teste": -0.14130336722392123,
-    "ordens_teste": 24,
+    "teste": -0.14001904382338703,
+    "ordens_teste": 22,
     "detalhe": ""
   },
   {
@@ -57,6 +71,10 @@
       2025,
       2025
     ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.09646247308700096,
     "params_optuna": {
       "fast": 96
     },
@@ -64,8 +82,11 @@
       "window": 96
     },
     "treino": -0.034429993950800486,
+    "treino_status": "ok",
+    "treino_excesso": -0.3435735536103869,
+    "cdi_treino_acumulado": 0.47094927597737035,
     "teste_status": "ok",
-    "teste": 0.028517980301833612,
+    "teste": 0.032962292324633546,
     "ordens_teste": 6,
     "detalhe": ""
   },
@@ -77,6 +98,10 @@
       2026,
       2026
     ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.21835305989942166,
     "params_optuna": {
       "fast": 64
     },
@@ -84,6 +109,9 @@
       "window": 64
     },
     "treino": -0.006838427169619132,
+    "treino_status": "ok",
+    "treino_excesso": -0.3832875994633812,
+    "cdi_treino_acumulado": 0.6104128471653936,
     "teste_status": "ok",
     "teste": -0.11086515367134864,
     "ordens_teste": 8,
@@ -97,18 +125,25 @@
       2025,
       2025
     ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.09571820431956657,
     "params_optuna": {
-      "fast": 10,
-      "slow": 23
+      "fast": 61,
+      "slow": 9
     },
     "params_estrategia": {
-      "entry_w": 10,
-      "exit_w": 23
+      "entry_w": 61,
+      "exit_w": 9
     },
-    "treino": 0.10121362434162373,
+    "treino": 0.14132508465651106,
+    "treino_status": "ok",
+    "treino_excesso": -0.2240894344244746,
+    "cdi_treino_acumulado": 0.47094927597737035,
     "teste_status": "ok",
-    "teste": -0.001033029023836174,
-    "ordens_teste": 54,
+    "teste": 0.03381317183900334,
+    "ordens_teste": 38,
     "detalhe": ""
   },
   {
@@ -119,18 +154,25 @@
       2026,
       2026
     ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.17288982011728127,
     "params_optuna": {
-      "fast": 10,
-      "slow": 16
+      "fast": 75,
+      "slow": 10
     },
     "params_estrategia": {
-      "entry_w": 10,
-      "exit_w": 16
+      "entry_w": 75,
+      "exit_w": 10
     },
-    "treino": 0.09426567894803473,
+    "treino": 0.138084566676832,
+    "treino_status": "ok",
+    "treino_excesso": -0.29329639372906235,
+    "cdi_treino_acumulado": 0.6104128471653936,
     "teste_status": "ok",
-    "teste": 0.023617904241060472,
-    "ordens_teste": 46,
+    "teste": -0.059150052334043246,
+    "ordens_teste": 38,
     "detalhe": ""
   },
   {
@@ -141,6 +183,10 @@
       2025,
       2025
     ],
+    "inicio_teste_embargado": "2025-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.14324226892249126,
+    "excesso_teste_vs_cdi": -0.05846966992705316,
     "params_optuna": {
       "fast": 61
     },
@@ -148,6 +194,9 @@
       "window": 61
     },
     "treino": -0.026849140206767874,
+    "treino_status": "ok",
+    "treino_excesso": -0.3384198383410446,
+    "cdi_treino_acumulado": 0.47094927597737035,
     "teste_status": "ok",
     "teste": 0.07639727081193781,
     "ordens_teste": 10,
@@ -161,6 +210,10 @@
       2026,
       2026
     ],
+    "inicio_teste_embargado": "2026-03-31",
+    "embargo_meses": 3,
+    "cdi_teste_acumulado": 0.13751465107026717,
+    "excesso_teste_vs_cdi": -0.22742491257349695,
     "params_optuna": {
       "fast": 71
     },
@@ -168,9 +221,12 @@
       "window": 71
     },
     "treino": 0.053590984486059146,
+    "treino_status": "ok",
+    "treino_excesso": -0.3457634256081834,
+    "cdi_treino_acumulado": 0.6104128471653936,
     "teste_status": "ok",
-    "teste": -0.07790715258849157,
-    "ordens_teste": 8,
+    "teste": -0.12118451900046023,
+    "ordens_teste": 10,
     "detalhe": ""
   }
 ]
