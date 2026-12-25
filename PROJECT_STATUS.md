@@ -262,6 +262,16 @@ V7.5.4 (2026-12-25) — otimização 20 ativos, 30 trials x 3 sementes (42/43/44
   donchian treino +37,92% a +46,18% e teste +7,82% a +8,85%; turtle treino +34,40%
   a +41,14% e teste +6,11% a +8,29%. Sem estabilidade.
 - Nenhum ponto bate CDI em teste ou principal; nenhum ponto promovido.
+V7.5.5 (2026-12-25) — walk-forward 1000 trials (5 ativos, 2 janelas):
+- Script scripts/camp_pts_walkforward.py paralelizado com ProcessPoolExecutor (16 workers),
+  1000 trials por estratégia/janela, seed 42. Janelas 2021-2024→2025 e 2022-2025→2026,
+  embargo 3 meses (teste efetivo 2025-03-31 e 2026-03-31), CDI acumulado 47,0949%
+  (2021-2024) e 61,0415% (2022-2025).
+- Resultados teste: sma 40/45 (-0,1531/-0,2416 excesso; testes +0,95%/-14,26%),
+  breakout 96/11 (+0,0330/-0,1109; +3,30%/-11,09%), turtle 65/11 (+0,0464/-0,0522;
+  +4,64%/-5,22%), donchian 11/11 (+0,0552/-0,1131; +5,52%/-11,31%). Nenhum bate CDI.
+- Train excesso: sma -15,31%/-24,16%; breakout -34,36%/-38,33%; turtle -20,63%/-29,13%;
+  donchian -28,88%/-34,32%. Todos negativos.
 - Validação: suite 802 passed / 4 failed (PostgreSQL offline, esperado). Scripts
   camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
   por sys.path).
