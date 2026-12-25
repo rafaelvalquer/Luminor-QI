@@ -44,7 +44,15 @@ existem para distinguir anúncio/disponibilização/direito/ex/pagamento/efetiva
 ## 3. Motor de eventos corporativos (`core/corporate_actions/engine.py`)
 
 - `listar_eventos`/`obter_eventos_disponiveis` retornam **vazio** neste ambiente
-  (sem fonte). Não há eventos reais registrados.
+  (sem fonte verificada oficial). Não há eventos reais registrados para aplicação
+  automática no pipeline.
+- **Eventos documentados (confirmados por fontes secundárias) em**
+  `core/corporate_actions/confirmed_events.py`:
+  - WEGE3: split 2x (2015-04-01), bonus 1.30x (2018-04-25), split 2x (2021-04-28)
+  - SAPR4: split 3:1 (2020-03-30), bonus 1.25x (2002-03-22)
+  - PSSA3: bonus 2x (2021-10-21), split 3:1 (2008-03-31)
+- **Eventos pendentes (sem fonte confirmada) para:**
+  BBAS3, SBSP3, PETR4, VALE3, ITUB4, BBDC4.
 - Testes registram esse bloqueio (`test_eventos_corporativos_bloqueio_registrado`).
 
 ## 4. Bloqueios e próximos passos (legítimos)

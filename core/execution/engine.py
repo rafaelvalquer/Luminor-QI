@@ -113,21 +113,30 @@ class MotorExecucao:
                 tot += pos.quantidade * p
             return tot
 
+        # Index: ticker -> {ts: (idx, (dd, ab, ma, mi, fe))} for O(1) lookup
+        _idx_by_ts: dict[str, dict[object, tuple[int, tuple[Any, float, float, float, float]]]] = {}
+        for ticker, serie in hist.items():
+            d: dict[object, tuple[int, tuple[Any, float, float, float, float]]] = {}
+            for i, candle in enumerate(serie):
+                d[candle[0]] = (i, candle)
+            _idx_by_ts[ticker] = d
+
         for ts in todos_ts:
             precos_ts: dict[str, float] = {}
             altas_ts: dict[str, float] = {}
             baixas_ts: dict[str, float] = {}
             aberturas_ts: dict[str, float] = {}
-            for ticker, serie in hist.items():
-                for dd, ab, ma, mi, fe in serie:
-                    if dd == ts:
-                        precos_ts[ticker] = fe
-                        altas_ts[ticker] = ma
-                        baixas_ts[ticker] = mi
-                        aberturas_ts[ticker] = ab
-                        preco_atual[ticker] = fe
-                        break
-        # Stop/alvo com gap: verifica usando maxima/minima do candle.
+            for ticker in hist:
+                entry = _idx_by_ts[ticker].get(ts)
+                if entry is None:
+                    continue
+                _, (dd, ab, ma, mi, fe) = entry
+                precos_ts[ticker] = fe
+                altas_ts[ticker] = ma
+                baixas_ts[ticker] = mi
+                aberturas_ts[ticker] = ab
+                preco_atual[ticker] = fe
+            # Stop/alvo com gap: verifica usando maxima/minimas do candle.
             for ticker in hist:
                 if ticker not in precos_ts:
                     continue
@@ -147,7 +156,6 @@ class MotorExecucao:
                     preco_execucao = max(aberturas_ts.get(ticker, alvo), alvo)
                     estado.processar(ticker, -1, preco_execucao, ts, motivo="alvo")
             # Gestor de posicao (APM opcional): depois de stop/alvo, antes do sinal.
-            # Recebe estado e dados do bar; pode realizar vendas parciais/trailing.
             if gestor is not None:
                 gestor(estado, ts, precos_ts, altas_ts, baixas_ts, aberturas_ts)
             # Sinal defasado.
@@ -157,21 +165,20 @@ class MotorExecucao:
                 st = estado.estado.setdefault(
                     ticker, {"qtd": 0.0, "entrada": 0.0, "stop": None, "alvo": None}
                 )
-                serie = hist[ticker]
-                idx_hoje = next(i for i, (dd, _, _, _, _) in enumerate(serie) if dd == ts)
+                idx_info = _idx_by_ts[ticker].get(ts)
+                if idx_info is None:
+                    continue
+                idx_hoje = idx_info[0]
                 idx_sinal_exec = idx_hoje - cfg.desfase_execucao
                 if idx_sinal_exec < 0:
                     continue
-                d_sig, _, _, _, p_sig = serie[idx_sinal_exec]
+                d_sig, _, _, _, p_sig = hist[ticker][idx_sinal_exec]
                 acao = int(sinal(ticker, d_sig, p_sig))
                 if acao == 0:
                     continue
                 # Compra apenas se nao tem posicao. Venda sempre processa
-                # (processar rejeita se nao houver posicao).
                 if acao > 0 and st["qtd"] > 0:
                     continue
-                # Execução na abertura do pregão de execução (não no fechamento
-                # do bar do sinal): sem look-ahead e realista.
                 estado.processar(ticker, acao, aberturas_ts.get(ticker, precos_ts[ticker]), ts, motivo="sinal")
             # Remuneracao do caixa pelo CDI (aplica sobre o caixa remanescente apos todas as operacoes do dia).
             if cfg.taxa_cdi_diaria is not None:
