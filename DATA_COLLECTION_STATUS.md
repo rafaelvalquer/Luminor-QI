@@ -42,7 +42,28 @@ Consolidado (parcial): 1 arquivo obtido, 1 importado, 3,157,935 registros histó
 
 - `tests/test_real_data_collection.py`: fixtures de COTAHIST construídas do layout oficial (245 bytes) para validar **mecanismo** de coleta/importação/quarentena/DQ. Não são evidência de dados reais.
 
-## Limitações / bloqueios
+## Ciclo 4 — Resultados (2026-12-25)
+
+### Eventos corporativos confirmados (WEGE3, SAPR4, PSSA3)
+- 7 eventos registrados no CorporateActionsEngine (3 desdobramentos, 4 bonificações)
+- Ajuste de capital aplicado com preservação perfeita de patrimônio (diff=0.0000%)
+- Relatório: data/reports/corporate_events/eventos_corporativos_confirmados.json
+- Pendentes: BBAS3, SBSP3, PETR4, VALE3, ITUB4, BBDC4 (aguardando confirmação oficial B3/CVM)
+
+### Experimento quantitativo real (2000–2026)
+- Script: scripts/ciclo4_experimento_real.py
+- 5 períodos testados (bolha_pontocom, crise_2008, pandemia_2020, pos_pandemia, período_completo)
+- 5 estratégias: turtle_trading, regime_turtle, regime_reversao, regime_adaptativo, reversao_media
+- 20 ativos do universo Luminor
+- Nenhuma estratégia bate CDI em nenhum período (CDI 12.22% a.a. referência)
+- Período completo: turtle_trading +95.21% vs CDI ~1580%+ (26 anos)
+- Resultados parciais salvos em reports/research/PTS/ (processo interrompido no período_completo)
+- Reconexão: todos os resultados recon=True (MotorExecucao validado)
+
+### Bloqueios externos mantidos
+- CVM 404 (dados fundamentais) — CAMP-A, H7-04..H7-13
+- IBGE SIDRA HTTP 500 (servidor remoto)
+- Eventos corporativos pendentes (BBAS3, SBSP3, PETR4, VALE3, ITUB4, BBDC4)
 
 - Etapa D (1986–1999): não iniciada (requer arquivos/mudanças monetárias; avaliar após base principal).
 - IBGE SIDRA: HTTP 500 (servidor remoto) — verificar novamente posteriormente.
