@@ -5,8 +5,8 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** V6.2 — Engenharia científica e integridade de dados (auditoria de eventos corporativos/volume, motor corrigido, B&H via motor, estatística validada, reexecução QDL-V6.2, testes adversariais). P18 Segurança e Governança implementada/testada.
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada; suíte 627 passando, 4 falhas PostgreSQL esperadas).
-**Última atualização:** 2026-12-25 (V7/PTS concluído: motor causal MotorExecucao otimizado (lookup O(1)), estrategias OHLC reais + condicionadas ao regime, CDI SGS 12, resultados individuais por acao, walk-forward OOS em 4 janelas, estatistica DSR/PBO/bootstrap. Conclusao: nenhuma estrategia bate CDI. 785 testes passam, 4 falhas PostgreSQL esperadas).
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada em Parquet — Ciclo 4 concluído; suíte 785 passando, 4 falhas PostgreSQL esperadas).
+**Última atualização:** 2026-12-25 (Ciclo 4: COTAHIST 2000–2026 coletado/importado/validado — 27 arquivos, ~22,7M registros Parquet, 0 erros DQ; CVM e BCB disponíveis (HTTP 200); IBGE HTTP 500. V7/PTS concluído: motor causal MotorExecucao otimizado, estratégias OHLC reais + condicionadas ao regime, CDI SGS 12, walk-forward OOS, estatística DSR/PBO/bootstrap. Nenhuma estratégia bate CDI.)
 
 ## Progresso por Fase
 
@@ -64,7 +64,8 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 
 - Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado).
 - Fixação PowerShell `Get-Content ParameterBi` (ambiente Windows, não bloqueia CI).
-- Etapa D (1986–1999) e CVM/BCB/IBGE/eventos corporativos: pendentes (aguardam arquivo/autorização por fonte).
+- Etapa D (1986–1999) e IBGE/eventos corporativos: pendentes (aguardam arquivo/autorização por fonte).
+- CVM e BCB: disponíveis (coleta autorizada via endpoint direto).
 
 ## Dependências entre Fases
 
