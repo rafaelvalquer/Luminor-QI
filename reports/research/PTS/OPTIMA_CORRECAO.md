@@ -77,12 +77,47 @@ walk-forward prova que o Optuna não está olhando para o teste, mas também
 que a busca por 15-25 trials não encontra uma vantagem estatística
 reproduzível.
 
+## Validação fora da amostra — 20 ativos (parâmetros fixos)
+
+Execução `scripts/camp_pts_por_acao_20.py`: 20 ativos, carteira única por ativo,
+parâmetros otimizados no treino de 5 ativos (sma_cross_adx 34/48/18,9;
+turtle 61/9; donchian 55; breakout 96; sma_cross 20/60). Não é otimização por
+ativo; serve para verificar se a seleção se mantém fora dos 5 ativos do treino.
+
+| Período | Estratégia | n | Positivas | Média | Mediana | MaxDD mediano |
+|---|---|---|---|---|---|---|
+| crise_2008 | breakout | 13 | 10 | +4,60% | +5,58% | 2,58% |
+| crise_2008 | donchian_breakout | 13 | 9 | +4,04% | +4,39% | 6,01% |
+| crise_2008 | sma_cross | 13 | 8 | +2,84% | +1,91% | 7,19% |
+| crise_2008 | sma_cross_adx | 13 | 9 | +3,13% | +2,92% | 6,34% |
+| crise_2008 | turtle_trading | 13 | 7 | -0,03% | +1,21% | 10,14% |
+| pandemia_2020 | breakout | 20 | 7 | +1,05% | 0,00% | 0,21% |
+| pandemia_2020 | donchian_breakout | 20 | 11 | +1,50% | +0,42% | 3,04% |
+| pandemia_2020 | sma_cross | 20 | 15 | +2,57% | +1,34% | 2,89% |
+| pandemia_2020 | sma_cross_adx | 20 | 11 | +1,36% | +0,45% | 3,48% |
+| pandemia_2020 | turtle_trading | 20 | 15 | +3,04% | +1,39% | 4,33% |
+| principal | breakout | 20 | 7 | -0,03% | -1,53% | 9,90% |
+| principal | donchian_breakout | 20 | 8 | +0,68% | -2,83% | 10,07% |
+| principal | sma_cross | 20 | 6 | +0,98% | -1,43% | 9,56% |
+| principal | sma_cross_adx | 20 | 8 | +0,59% | -3,26% | 9,18% |
+| principal | turtle_trading | 20 | 10 | +0,61% | -0,08% | 8,03% |
+
+Leitura: nas janelas de crise/pandemia as médias são positivas, mas no período
+principal (2021-2026) todas ficam próximas de zero, com mediana negativa em
+quatro de cinco estratégias. O melhor ativo isolado é EMBR3 (+62,14% com
+donchian 55, 6 ordens, MaxDD 11,65%), o que é sinal de concentração em um
+ativo, não de vantagem robusta. Custos no JSON estão em reais sobre capital de
+R$ 1M (drag típico < 1%); não explique a queda do período principal. A
+expansão para 20 ativos não produz, com esses parâmetros fixos, uma vantagem
+replicável — reforça a necessidade de multiobjetivo e de validação por janela.
+
 ## Limitações e próximos passos
 
 - 25 trials/janela é orçamento pequeno; 100-1000 por janela é necessário para
   estabilidade do ótimo (16 workers quando disponível).
-- Universo de 5 ativos: sem verificação de se a seleção se mantém em 20.
+- Universo de 5 ativos: sem verificação de se a seleção se mantém em 20 (a
+  validação fixa acima mostra perda de vantagem no principal).
 - Janelas curtas (1 ano de teste) com 6-54 ordens: estatística fraca.
-- Próximo: NSGA-II (retorno excedente, Sharpe, drawdown, custos, turnover)
-  e expansão de trials por convergência, antes de promover qualquer
-  estratégia.
+- Próximo: NSGA-II (retorno excedente, Sharpe, drawdown, custos, turnover e
+  robustez por subperíodo) e expansão de trials por convergência, antes de
+  promover qualquer estratégia.
