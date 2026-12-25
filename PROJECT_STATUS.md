@@ -280,6 +280,16 @@ V7.5.6 (2026-12-25) — regime_reversao 1000 trials (prioridade 4):
   (treino +22.25%, excesso -24.09%; teste -8.84%, excesso -19.86%, 18 ordens).
 - Instabilidade de parâmetros entre janelas (window 33 vs 61, adxl 10.12 vs 18.62).
 - Nenhum bate CDI. Sem promoção.
+V7.5.7 (2026-12-25) — regime_adaptativo 1000 trials (prioridade 4):
+- Optuna 5 ativos 1000 trials: t_entry 88, t_exit 13, r_window 35, adx_trend 33.81,
+  adx_lateral 18.59 (treino +27.21%, teste -6.57%, 50 ordens). adx_trend alto
+  (33.81) faz o regime de tendencia raro.
+- Walk-forward 1000 trials: janela 1 fast 88/slow 13/window 35/adx_trend 33.81
+  (treino +27.21%, excesso -13.52%; teste +8.97%, excesso -4.69%, 32 ordens).
+  Janela 2 fast 58/slow 40/window 29/adx_trend 20.89 (treino +27.97%, excesso -20.53%;
+  teste -14.80%, excesso -25.10%, 28 ordens).
+- Instabilidade de parâmetros entre janelas (fast 88 vs 58, adx_trend 33.81 vs 20.89).
+- Nenhum bate CDI. Sem promoção.
 - Validação: suite 802 passed / 4 failed (PostgreSQL offline, esperado). Scripts
   camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
   por sys.path).
