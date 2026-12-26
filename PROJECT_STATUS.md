@@ -290,12 +290,17 @@ V7.5.7 (2026-12-25) — regime_adaptativo 1000 trials (prioridade 4):
   teste -14.80%, excesso -25.10%, 28 ordens).
 - Instabilidade de parâmetros entre janelas (fast 88 vs 58, adx_trend 33.81 vs 20.89).
 - Nenhum bate CDI. Sem promoção.
-V7.5.8 (2026-12-26) — Stage D 1986-1999: CONCLUÍDO:
+V7.5.8 (2026-12-26) — Stage D 1986-1999: CONCLUÍDO; experimento quantitativo COTAHIST iniciado:
 - População COTAHIST 1986-1999 via scripts/populacao_cotahist.py.
 - 1986: JA_EXISTE/IMPORTADO; 1987-1999: OK/VALIDADO.
-- Disco liberado ~12 GB (arquivos temporários _tmp_COTAHIST_A*.TXT e cotahist__tmp_*.csv removidos).
-- COTAHIST 2000-2026 já populado (todos VALIDADO/IMPORTADO).
+- COTAHIST 2000-2026 já populado (todos VALIDADO/IMPORTADO). Disco: ~11 GB livre.
+- Experimento quantitativo real (scripts/experimento_real.py, SMA 10/30, BacktestEngine oficial, custos reais, defasagem t+1):
+  - 2008 (crise): BBAS3 -3,78%, PETR4 -11,14%, VALE3 -3,49%, WEGE3 -4,04%; ITUB4 sem dados.
+  - 2023: ITUB4 +0,82%, BBAS3 +1,53%, PETR4 +0,16%, VALE3 -2,14%, WEGE3 -0,71%.
+  - 2024: WEGE3 +0,76%; ITUB4 -1,57%, BBAS3 -6,36%, PETR4 -4,67%, VALE3 -1,71%.
+  - 2025: todos negativos (ITUB4 -1,98%, BBAS3 -3,37%, PETR4 -6,34%, VALE3 -0,71%, WEGE3 -0,85%).
+  - Todos reconciliados=true; nenhum bate CDI acumulado.
 - Technical-fundamental: bloqueado por CVM 404 (sem dados locais).
-- Sem promoção. Próximo: experimento quantitativo COTAHIST 2000-2026 ou dados CVM externos. Scripts
+- Sem promoção. Próximo: continuar experimento 2000-2026 (mais anos/ativos) ou dados CVM externos. Scripts
   camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
   por sys.path).
