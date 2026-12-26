@@ -150,3 +150,51 @@ anos: a aguardar (verificar disponibilidade/autorização por ano; não contorna
 | EXP-REAL-ITUB4-2018 | sma_cross (MotorExecucao, walk-forward Optuna) | P4/P5 | Executado (real, à vista) | capital_final=973718.52 lucro=-26281.48 MDD=3.86% ops=2 rec=True | 2026-12-22 |
 
 | EXP-REAL-ITUB4-2018-2025 | momentum_limiares (MotorExecucao, walk-forward Optuna, 27 janelas) | P4/P5 | Executado (real, à vista) | capital_final≈985728 lucro≈-14272 MDD=7.10% ops=2 rec=True sharpe_teste=0.42 | 2026-12-22 |
+
+| EXP-REAL-ITUB4-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=980199.66 lucro=-19800.34 MDD=1.98% ops=9 rec=True | 2026-12-26 |
+
+| EXP-REAL-BBAS3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=966337.35 lucro=-33662.65 MDD=3.66% ops=10 rec=True | 2026-12-26 |
+
+| EXP-REAL-PETR4-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=936632.34 lucro=-63367.66 MDD=6.37% ops=13 rec=True | 2026-12-26 |
+
+| EXP-REAL-VALE3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=992898.57 lucro=-7101.43 MDD=3.35% ops=10 rec=True | 2026-12-26 |
+
+| EXP-REAL-WEGE3-2025 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=991529.90 lucro=-8470.10 MDD=2.60% ops=7 rec=True | 2026-12-26 |
+
+| EXP-REAL-ITUB4-2024 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=984281.75 lucro=-15718.25 MDD=1.83% ops=8 rec=True | 2026-12-26 |
+
+| EXP-REAL-BBAS3-2024 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=936369.92 lucro=-63630.08 MDD=6.55% ops=5 rec=True | 2026-12-26 |
+
+| EXP-REAL-PETR4-2024 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=953316.05 lucro=-46683.95 MDD=4.67% ops=9 rec=True | 2026-12-26 |
+
+| EXP-REAL-VALE3-2024 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=982897.57 lucro=-17102.43 MDD=2.08% ops=9 rec=True | 2026-12-26 |
+
+| EXP-REAL-WEGE3-2024 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1007594.96 lucro=7594.96 MDD=1.84% ops=11 rec=True | 2026-12-26 |
+
+| EXP-REAL-ITUB4-2023 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1008171.36 lucro=8171.36 MDD=1.32% ops=9 rec=True | 2026-12-26 |
+
+| EXP-REAL-BBAS3-2023 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1015287.74 lucro=15287.74 MDD=1.56% ops=9 rec=True | 2026-12-26 |
+
+| EXP-REAL-PETR4-2023 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1001567.33 lucro=1567.33 MDD=2.10% ops=13 rec=True | 2026-12-26 |
+
+| EXP-REAL-VALE3-2023 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=978610.56 lucro=-21389.44 MDD=2.38% ops=8 rec=True | 2026-12-26 |
+
+| EXP-REAL-WEGE3-2023 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=992890.31 lucro=-7109.69 MDD=2.26% ops=5 rec=True | 2026-12-26 |
+
+| EXP-REAL-BBAS3-2008 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=962240.96 lucro=-37759.04 MDD=4.69% ops=13 rec=True | 2026-12-26 |
+
+| EXP-REAL-PETR4-2008 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=888573.36 lucro=-111426.64 MDD=11.44% ops=15 rec=True | 2026-12-26 |
+
+| EXP-REAL-VALE3-2008 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=965085.40 lucro=-34914.60 MDD=4.82% ops=12 rec=True | 2026-12-26 |
+
+| EXP-REAL-WEGE3-2008 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=959578.03 lucro=-40421.97 MDD=4.24% ops=10 rec=True | 2026-12-26 |
+
+| EXP-REAL-ITUB4-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1020683.92 lucro=20683.92 MDD=1.56% ops=8 rec=True | 2026-12-26 |
+
+| EXP-REAL-BBAS3-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=999479.88 lucro=-520.12 MDD=2.57% ops=13 rec=True | 2026-12-26 |
+
+| EXP-REAL-PETR4-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1028330.02 lucro=28330.02 MDD=1.90% ops=11 rec=True | 2026-12-26 |
+
+| EXP-REAL-VALE3-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1060622.96 lucro=60622.96 MDD=0.93% ops=8 rec=True | 2026-12-26 |
+
+| EXP-REAL-WEGE3-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1005430.94 lucro=5430.94 MDD=4.54% ops=14 rec=True | 2026-12-26 |

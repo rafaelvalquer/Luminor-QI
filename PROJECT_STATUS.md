@@ -5,7 +5,7 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** V6.2 — Engenharia científica e integridade de dados (auditoria de eventos corporativos/volume, motor corrigido, B&H via motor, estatística validada, reexecução QDL-V6.2, testes adversariais). P18 Segurança e Governança implementada/testada.
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada em Parquet — Ciclo 4 concluído; suíte 785 passando, 4 falhas PostgreSQL esperadas).
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada em Parquet — Ciclo 4 concluído; CVM DFP/ITR 2010–2025 importado (16 anos DFP + 15 anos ITR, ~400 empresas/ano); suíte 785+ passando, 4 falhas PostgreSQL esperadas).
 **Última atualização:** 2026-12-25 (Ciclo 4: COTAHIST 2000–2026 coletado/importado/validado — 27 arquivos, ~22,7M registros Parquet, 0 erros DQ; CVM e BCB disponíveis (HTTP 200); IBGE HTTP 500. V7/PTS concluído: motor causal MotorExecucao otimizado, estratégias OHLC reais + condicionadas ao regime, CDI SGS 12, walk-forward OOS, estatística DSR/PBO/bootstrap. Nenhuma estratégia bate CDI.)
 
 ## Progresso por Fase

@@ -43,6 +43,11 @@ E_STRAT = {
     "breakout": lambda p: {"window": p["fast"]},
     "turtle_trading": lambda p: {"entry_w": p["fast"], "exit_w": p["slow"]},
     "donchian_breakout": lambda p: {"window": p["fast"]},
+    "regime_reversao": lambda p: {"window": p["fast"], "adx_w": 14, "adx_lateral": p["adx_lim"]},
+    "regime_adaptativo": lambda p: {
+        "t_entry_w": p["fast"], "t_exit_w": p["slow"], "r_window": p["window"],
+        "adx_w": 14, "adx_trend": p["adx_trend"], "adx_lateral": p["adx_lateral"],
+    },
 }
 
 # Validacao de parametros da estrategia (aplicar antes de executar)
@@ -60,8 +65,13 @@ def _validar_params(nome, params):
     if nome == "turtle_trading":
         if not _turtle_valido(params["entry_w"], params["exit_w"]):
             return False, "entry_w <= exit_w"
-    if nome in ("breakout", "donchian_breakout"):
+    if nome in ("breakout", "donchian_breakout", "regime_reversao"):
         if params["window"] < 5:
+            return False, "window < 5"
+    if nome == "regime_adaptativo":
+        if not _turtle_valido(params["t_entry_w"], params["t_exit_w"]):
+            return False, "entry <= exit"
+        if params["r_window"] < 5:
             return False, "window < 5"
     return True, ""
 
@@ -143,6 +153,20 @@ def _sugerir_params(trial, nome):
         return {"fast": f, "slow": s}
     if nome == "donchian_breakout":
         return {"fast": trial.suggest_int("fast", 10, 100)}
+    if nome == "regime_reversao":
+        return {"fast": trial.suggest_int("fast", 10, 100),
+                "adx_w": 14,
+                "adx_lim": trial.suggest_float("adx_lim", 10.0, 30.0)}
+    if nome == "regime_adaptativo":
+        f = trial.suggest_int("fast", 10, 100)
+        s = trial.suggest_int("slow", 5, 50)
+        if not _turtle_valido(f, s):
+            return None
+        return {"fast": f, "slow": s,
+                "window": trial.suggest_int("window", 10, 50),
+                "adx_w": 14,
+                "adx_trend": trial.suggest_float("adx_trend", 20.0, 35.0),
+                "adx_lateral": trial.suggest_float("adx_lateral", 10.0, 20.0)}
     return None
 
 
