@@ -290,6 +290,12 @@ V7.5.7 (2026-12-25) — regime_adaptativo 1000 trials (prioridade 4):
   teste -14.80%, excesso -25.10%, 28 ordens).
 - Instabilidade de parâmetros entre janelas (fast 88 vs 58, adx_trend 33.81 vs 20.89).
 - Nenhum bate CDI. Sem promoção.
-- Validação: suite 802 passed / 4 failed (PostgreSQL offline, esperado). Scripts
+V7.5.8 (2026-12-26) — Stage D 1986-1999: BLOQUEADO (disco cheio):
+- Tentativa de população COTAHIST 1986-1999 via scripts/populacao_cotahist.py.
+- 1986 baixado (OK) mas import falhou por falta de espaço ([Errno 28] No space left on device).
+- 1987-1999 bloqueados por falta de espaço. Disco D: 4.7 MB livre de 160 GB.
+- COTAHIST 2000-2026 já populado (todos VALIDADO/IMPORTADO).
+- Technical-fundamental: bloqueado por CVM 404 (sem dados locais).
+- Sem promoção. Próximo: liberar espaço em disco ou obter dados CVM externos. Scripts
   camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
   por sys.path).
