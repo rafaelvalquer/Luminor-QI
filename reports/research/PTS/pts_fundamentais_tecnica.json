@@ -1,0 +1,262 @@
+[
+  {
+    "estrategia": "roic_momentum",
+    "params": {
+      "window": 20,
+      "limiar_roic": 0.05
+    },
+    "ativo": "ITUB4",
+    "empresa": "ITAU UNIBANCO HOLDING",
+    "teste_status": "ok",
+    "teste_retorno": 0.0,
+    "ordens_teste": 0
+  },
+  {
+    "estrategia": "roic_momentum",
+    "params": {
+      "window": 20,
+      "limiar_roic": 0.05
+    },
+    "ativo": "BBAS3",
+    "empresa": "BANCO INDUSTRIAL DO BRASIL",
+    "teste_status": "ok",
+    "teste_retorno": 0.0,
+    "ordens_teste": 0
+  },
+  {
+    "estrategia": "roic_momentum",
+    "params": {
+      "window": 20,
+      "limiar_roic": 0.05
+    },
+    "ativo": "PETR4",
+    "empresa": "PETROBRAS",
+    "teste_status": "ok",
+    "teste_retorno": -140076.32121497323,
+    "ordens_teste": 90
+  },
+  {
+    "estrategia": "roic_momentum",
+    "params": {
+      "window": 20,
+      "limiar_roic": 0.05
+    },
+    "ativo": "VALE3",
+    "empresa": "VALE",
+    "teste_status": "ok",
+    "teste_retorno": 5210.012540455675,
+    "ordens_teste": 75
+  },
+  {
+    "estrategia": "roic_momentum",
+    "params": {
+      "window": 20,
+      "limiar_roic": 0.05
+    },
+    "ativo": "WEGE3",
+    "empresa": "WEG",
+    "teste_status": "ok",
+    "teste_retorno": 90045.5960359266,
+    "ordens_teste": 95
+  },
+  {
+    "estrategia": "valor_reversao",
+    "params": {
+      "window": 20,
+      "z": 1.0,
+      "margem_min": 0.0
+    },
+    "ativo": "ITUB4",
+    "empresa": "ITAU UNIBANCO HOLDING",
+    "teste_status": "ok",
+    "teste_retorno": -75920.76653179491,
+    "ordens_teste": 55
+  },
+  {
+    "estrategia": "valor_reversao",
+    "params": {
+      "window": 20,
+      "z": 1.0,
+      "margem_min": 0.0
+    },
+    "ativo": "BBAS3",
+    "empresa": "BANCO INDUSTRIAL DO BRASIL",
+    "teste_status": "ok",
+    "teste_retorno": 15706.651757820277,
+    "ordens_teste": 60
+  },
+  {
+    "estrategia": "valor_reversao",
+    "params": {
+      "window": 20,
+      "z": 1.0,
+      "margem_min": 0.0
+    },
+    "ativo": "PETR4",
+    "empresa": "PETROBRAS",
+    "teste_status": "ok",
+    "teste_retorno": -21786.518020872958,
+    "ordens_teste": 60
+  },
+  {
+    "estrategia": "valor_reversao",
+    "params": {
+      "window": 20,
+      "z": 1.0,
+      "margem_min": 0.0
+    },
+    "ativo": "VALE3",
+    "empresa": "VALE",
+    "teste_status": "ok",
+    "teste_retorno": -74956.45643542428,
+    "ordens_teste": 45
+  },
+  {
+    "estrategia": "valor_reversao",
+    "params": {
+      "window": 20,
+      "z": 1.0,
+      "margem_min": 0.0
+    },
+    "ativo": "WEGE3",
+    "empresa": "WEG",
+    "teste_status": "ok",
+    "teste_retorno": -188112.8988305335,
+    "ordens_teste": 60
+  },
+  {
+    "estrategia": "qualidade_turtle",
+    "params": {
+      "entry_w": 20,
+      "exit_w": 10,
+      "roe_min": 0.0,
+      "margem_min": 0.0
+    },
+    "ativo": "ITUB4",
+    "empresa": "ITAU UNIBANCO HOLDING",
+    "teste_status": "ok",
+    "teste_retorno": -14290.29047972965,
+    "ordens_teste": 80
+  },
+  {
+    "estrategia": "qualidade_turtle",
+    "params": {
+      "entry_w": 20,
+      "exit_w": 10,
+      "roe_min": 0.0,
+      "margem_min": 0.0
+    },
+    "ativo": "BBAS3",
+    "empresa": "BANCO INDUSTRIAL DO BRASIL",
+    "teste_status": "ok",
+    "teste_retorno": -134631.19706969464,
+    "ordens_teste": 85
+  },
+  {
+    "estrategia": "qualidade_turtle",
+    "params": {
+      "entry_w": 20,
+      "exit_w": 10,
+      "roe_min": 0.0,
+      "margem_min": 0.0
+    },
+    "ativo": "PETR4",
+    "empresa": "PETROBRAS",
+    "teste_status": "ok",
+    "teste_retorno": -18423.65896842489,
+    "ordens_teste": 80
+  },
+  {
+    "estrategia": "qualidade_turtle",
+    "params": {
+      "entry_w": 20,
+      "exit_w": 10,
+      "roe_min": 0.0,
+      "margem_min": 0.0
+    },
+    "ativo": "VALE3",
+    "empresa": "VALE",
+    "teste_status": "ok",
+    "teste_retorno": 3469.573975975276,
+    "ordens_teste": 65
+  },
+  {
+    "estrategia": "qualidade_turtle",
+    "params": {
+      "entry_w": 20,
+      "exit_w": 10,
+      "roe_min": 0.0,
+      "margem_min": 0.0
+    },
+    "ativo": "WEGE3",
+    "empresa": "WEG",
+    "teste_status": "ok",
+    "teste_retorno": 97303.87813106598,
+    "ordens_teste": 75
+  },
+  {
+    "estrategia": "adaptativo_cdi",
+    "params": {
+      "adx_trend": 25.0,
+      "adx_lateral": 15.0,
+      "roe_min": 0.0
+    },
+    "ativo": "ITUB4",
+    "empresa": "ITAU UNIBANCO HOLDING",
+    "teste_status": "ok",
+    "teste_retorno": -112678.03655018634,
+    "ordens_teste": 25
+  },
+  {
+    "estrategia": "adaptativo_cdi",
+    "params": {
+      "adx_trend": 25.0,
+      "adx_lateral": 15.0,
+      "roe_min": 0.0
+    },
+    "ativo": "BBAS3",
+    "empresa": "BANCO INDUSTRIAL DO BRASIL",
+    "teste_status": "ok",
+    "teste_retorno": -3634.0966836514417,
+    "ordens_teste": 25
+  },
+  {
+    "estrategia": "adaptativo_cdi",
+    "params": {
+      "adx_trend": 25.0,
+      "adx_lateral": 15.0,
+      "roe_min": 0.0
+    },
+    "ativo": "PETR4",
+    "empresa": "PETROBRAS",
+    "teste_status": "ok",
+    "teste_retorno": 39580.652198326425,
+    "ordens_teste": 25
+  },
+  {
+    "estrategia": "adaptativo_cdi",
+    "params": {
+      "adx_trend": 25.0,
+      "adx_lateral": 15.0,
+      "roe_min": 0.0
+    },
+    "ativo": "VALE3",
+    "empresa": "VALE",
+    "teste_status": "ok",
+    "teste_retorno": 75296.37765395339,
+    "ordens_teste": 30
+  },
+  {
+    "estrategia": "adaptativo_cdi",
+    "params": {
+      "adx_trend": 25.0,
+      "adx_lateral": 15.0,
+      "roe_min": 0.0
+    },
+    "ativo": "WEGE3",
+    "empresa": "WEG",
+    "teste_status": "ok",
+    "teste_retorno": -186100.29101339565,
+    "ordens_teste": 25
+  }
+]
