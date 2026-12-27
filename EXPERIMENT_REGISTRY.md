@@ -198,3 +198,10 @@ anos: a aguardar (verificar disponibilidade/autorização por ano; não contorna
 | EXP-REAL-VALE3-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1060622.96 lucro=60622.96 MDD=0.93% ops=8 rec=True | 2026-12-26 |
 
 | EXP-REAL-WEGE3-2020 | SMA 10/30 | P4/P5 | Executado (real, à vista) | capital_final=1005430.94 lucro=5430.94 MDD=4.54% ops=14 rec=True | 2026-12-26 |
+
+
+## Pesquisa historica 1986-1999 (2026-12-27)
+
+| Exp | Estrategia | Periodo | Execucao | Resultado | Data |
+|-----|-----------|--------|----------|-----------|------|
+| EXP-HIST-1986-1999 | SMA 10/30 (MotorExecucao, custos reais, t+1) | 1986-1999 | Executado (real, COTAHIST) | 35 resultados; melhores: 1990 BBD4 +173.81%, 1992 BBD4 +105.15%, 1992 ITA4 +52.39%; anos 1995-1998 majoritariamente negativos; IPCA 1986-1994 importado (SGS 433, 108 meses) | 2026-12-27 |
