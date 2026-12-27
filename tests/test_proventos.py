@@ -30,16 +30,16 @@ def _ev(tipo, ex, valor=0.0, fator=1.0, versao=1, retificacao=False, id_evento=N
 def test_split_ajusta_precose_proventos_nao_ajustam_precose():
     d0, d1, d2 = date(2025, 1, 1), date(2025, 1, 10), date(2025, 1, 20)
     precos = [(d0, 100.0), (d1, 100.0), (d2, 100.0)]
-    # desdobramento 2:1 -> fator 0.5 apos d1
+    # desdobramento 2:1 -> fator 0.5 ANTES do split (ajuste para base pós-split)
     split = _ev("split", d1, fator=0.5, id_evento="spl1")
     adj = serie_ajustada(precos, [split])
-    assert adj[0][1] == pytest.approx(100.0)
-    assert adj[1][1] == pytest.approx(50.0)  # preço ajustado pelo split
-    assert adj[2][1] == pytest.approx(50.0)
+    assert adj[0][1] == pytest.approx(50.0)  # preço antes do split ajustado para base pós-split
+    assert adj[1][1] == pytest.approx(100.0)  # preço depois do split já na base correta
+    assert adj[2][1] == pytest.approx(100.0)
     # Provento (dividend) NAO altera o preco ajustado (e caixa, no retorno total)
     div = _ev("dividend", d2, valor=10.0, id_evento="div1")
     adj2 = serie_ajustada(precos, [split, div])
-    assert adj2[2][1] == pytest.approx(50.0)  # dividendo nao muda preco
+    assert adj2[2][1] == pytest.approx(100.0)  # dividendo nao muda preco
 
 
 def test_retorno_total_inclui_provento_uma_vez():
@@ -60,9 +60,10 @@ def test_provento_e_split_no_mesmo_ex_sem_dupla_contabilizacao():
     split = _ev("split", d1, fator=0.5, id_evento="s1")
     div = _ev("dividend", d1, valor=5.0, id_evento="d1")
     rt = retorno_total(precos, [split, div])
-    # Preco ajustado cai para 50; provento 5 sobre preco anterior ajustado 100:
-    # r_preco = (50/100 - 1) = -0.5 ; + provento/100 = 0.05 => -0.45
-    assert rt[1][1] == pytest.approx(-0.45)
+    # Preco ajustado: d0=50 (antes do split), d1=100 (depois do split).
+    # r_preco = (100/50 - 1) = 1.0 ; + provento/50 = 0.10 => 1.10
+    # (o split nao gera retorn; o provento entra uma vez sobre o preco ajustado anterior)
+    assert rt[1][1] == pytest.approx(1.10)
     # E NAO ha alerta de dupla contabilizacao para essa combinacao legitima
     alertas = detectar_dupla_contabilizacao(precos, [split, div])
     assert not any("duplicados" in a for a in alertas)

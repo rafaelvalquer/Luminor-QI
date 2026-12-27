@@ -144,9 +144,12 @@ def serie_ajustada(
     )
     out: list[tuple[date, float]] = []
     for d, p in precos:
+        # Ajuste para a base mais recente (post-split): precos ANTES do split sao
+        # multiplicados pelo fator (1/N para N:1); precos DEPOIS do split ja estao
+        # na base correta e NAO sao ajustados por aquele split.
         fator = 1.0
         for e in splits:
-            if e.data_ex <= d:
+            if e.data_ex > d:
                 fator *= e.fator_ajuste
         out.append((d, p * fator))
     return out
@@ -178,9 +181,11 @@ def retorno_total(
             proventos_por_ex[e.data_ex] = proventos_por_ex.get(e.data_ex, 0.0) + e.valor_por_acao
 
     def fator_ate(d: date) -> float:
+        # Base mais recente: aplica splits QUE OCORREM DEPOIS de d (precos antes
+        # do split sao ajustados para a base pós-split; precos após não são).
         f = 1.0
         for e in splits:
-            if e.data_ex <= d:
+            if e.data_ex > d:
                 f *= e.fator_ajuste
         return f
 
