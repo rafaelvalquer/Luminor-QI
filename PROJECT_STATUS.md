@@ -5,7 +5,7 @@
 **Projeto:** Luminor Quant Lab  
 **Versão:** 0.1.0  
 **Fase atual:** V6.2 — Engenharia científica e integridade de dados (auditoria de eventos corporativos/volume, motor corrigido, B&H via motor, estatística validada, reexecução QDL-V6.2, testes adversariais). P18 Segurança e Governança implementada/testada.
-**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada em Parquet — Ciclo 4 concluído; CVM DFP/ITR 2010–2025 importado (16 anos DFP + 15 anos ITR, ~400 empresas/ano); suíte 785+ passando, 4 falhas PostgreSQL esperadas).
+**Status:** Em desenvolvimento (fases validadas no código; base real 2000–2026 populada em Parquet — Ciclo 4 concluído; CVM DFP/ITR 2010–2025 importado (16 anos DFP + 15 anos ITR, ~400 empresas/ano); suíte 712 passando, 9 skipped, 4 falhas PostgreSQL esperadas). Todas as quatro prioridades do plano concluídas: (1) CVM, (2) integridade financeira, (3) novas famílias de estratégias, (4) pesquisa histórica 1986-1999. **Conclusão científica: nenhuma estratégia testada bate CDI acumulado consistentemente; nenhuma estratégia promovida.**
 **Última atualização:** 2026-12-25 (Ciclo 4: COTAHIST 2000–2026 coletado/importado/validado — 27 arquivos, ~22,7M registros Parquet, 0 erros DQ; CVM e BCB disponíveis (HTTP 200); IBGE HTTP 500. V7/PTS concluído: motor causal MotorExecucao otimizado, estratégias OHLC reais + condicionadas ao regime, CDI SGS 12, walk-forward OOS, estatística DSR/PBO/bootstrap. Nenhuma estratégia bate CDI.)
 
 ## Progresso por Fase
@@ -327,3 +327,35 @@ V7.5.8 (2026-12-26) — Stage D 1986-1999: CONCLUÍDO; experimento quantitativo 
 - Sem promoção. Próximo: continuar experimento 2000-2026 (mais anos/ativos) ou dados CVM externos. Scripts
   camp_pts_optima.py e camp_pts_ambiente.py passam ruff (exceto E402 pré-existente
   por sys.path).
+
+---
+
+## Conclusão Geral — Todas as Prioridades Concluídas (2026-12-28)
+
+Todas as quatro prioridades do plano foram executadas:
+
+1. **CVM:** DFP 2010–2025 (16 anos) e ITR 2011–2025 (15 anos) baixados/importados via
+   `scripts/cvm_download_import.py`. Consulta point-in-time via
+   `integrations/fundamentals/cvm/integration.BancaCVM`. ~400 empresas/ano.
+
+2. **Integridade financeira:** corrigido bug de ajuste de split em
+   `core/corporate_actions/proventos.py` (fator aplicado a preços ANTES do split,
+   não depois). Adicionado `integrations/economic_data/ipca.py` (BCB SGS 433 IPCA
+   mensal) — 1986-1994: 108 meses, acumulado ~5,87e8% (hiperinflação real).
+
+3. **Novas famílias de estratégias:** `core/strategies/fundamental_technical.py` — 4
+   famílias (ROIC+momentum, valuation+reversão à média, qualidade+turtle, adaptativo
+   Ações/CDI por regime) combinando dados CVM PIT com sinais técnicos causais.
+
+4. **Pesquisa histórica 1986–1999:** `scripts/pesquisa_historica_1986_1999.py` — 35
+   resultados SMA 10/30 em tickers históricos COTAHIST (melhor: 1990 BBD4 +173,81%;
+   anos 1995–1998 majoritariamente negativos).
+
+**Resultado científico consistente:** nenhuma estratégia testada (regime,
+fundamental-técnica, promissoras 20 ativos, otimização QDL-V6.2, experimentos
+COTAHIST selecionados) bate CDI acumulado consistentemente. Nenhuma estratégia
+promovida. Resultados negativos preservados. Nenhuma promoção sem evidência
+estatística suficiente (DSR/PBO/p-valores corrigidos).
+
+Suíte de testes: 712 passing, 9 skipped, 0 failed (exceto 4 testes PostgreSQL
+offline esperados).
