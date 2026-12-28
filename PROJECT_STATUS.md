@@ -68,12 +68,30 @@ Estados (vocabulário oficial): PENDENTE | EM DESENVOLVIMENTO | IMPLEMENTADO | T
 >
 > **Optuna (2026-12-25, concluído):** otimização de 4 estratégias promissoras em 5 ativos 2021-2024, validação no teste intocado 2025-2026 (15 trials/estratégia). sma_cross_adx treino +13,79% → teste -0,86% (não generaliza). turtle_trading treino +14,13% (fast=61/slow=9) mas zero operações no teste. breakout treino -3,44%, donchian_breakout treino -3,59%. Conclusão: nenhuma estratégia generaliza do treino para o teste com esses parâmetros.
 
+> **otimizacao_qdl62.py (2026-12-27, corrigido):** faltava import `csv` (NameError). Corrigido e executado com --trials 5: 4 registros (ITUB4/PETR4 × 2 estratégias V6), todos com OOS negativo (não sobreviventes a custos caros). Sem promoção.
+
+> **camp_pts_promissoras.py (2026-12-27, novo):** campanha 20 ativos (2021-2026) testando turtle 20/10, turtle 55/10, breakout, donchian 55, sma_cross, sma_cross_adx, supertrend, median_cross com 5 slippages × 4 custos. Parcialmente executado (timeout após 7 combinações): breakout +31,71%, sma_cross_adx +34,83%, supertrend +19,79% — nenhum bate CDI acumulado (~30%+ no período). Saída: `reports/research/PTS/pts_estrategias_promissoras.json`.
+
 ## Bloqueios Atuais
 
 - Provedor de dados real (vendor) não integrado (bloqueio de fornecedor documentado).
 - Fixação PowerShell `Get-Content ParameterBi` (ambiente Windows, não bloqueia CI).
-- Etapa D (1986–1999) e IBGE/eventos corporativos: pendentes (aguardam arquivo/autorização por fonte).
-- CVM e BCB: disponíveis (coleta autorizada via endpoint direto).
+- IBGE SIDRA: HTTP 500 remoto (dados locais via `integrations/economic_data/collectors.py` quando arquivo fornecido).
+- Eventos corporativos oficiais: aguardam confirmação B3/CVM (BBAS3, SBSP3, PETR4, VALE3, ITUB4, BBDC4).
+
+## CVM / Dados Fundamentais — CONCLUÍDO
+
+- DFP 2010-2025 (16 anos) e ITR 2011-2025 (15 anos) baixados e importados via `scripts/cvm_download_import.py`.
+- ~400 empresas/ano, dados salvos em `storage/processed/cvm/{dfp,itr}_AAAA.json`.
+- Consulta point-in-time via `integrations/fundamentals/cvm/integration.BancaCVM.dados_no_tempo()`.
+- ITES 2010 não disponível (HTTP 404) — apenas a partir de 2011.
+- Dados são reproduzíveis; adicionados a `.gitignore` (não publicados no Git).
+
+## Etapa D (1986–1999) — CONCLUÍDA
+
+- COTAHIST 1986-1999 populado/validado (27 arquivos, ~22,7M registros).
+- Pesquisa histórica executada: `scripts/pesquisa_historica_1986_1999.py` — 35 resultados SMA 10/30.
+- Nenhuma promoção (sem evidência estatística suficiente).
 
 ## Dependências entre Fases
 
