@@ -11,6 +11,7 @@ Ativos: ITUB4, PETR4. Treino 2010-2018; OOS 2019-2026.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import random

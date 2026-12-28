@@ -40,6 +40,7 @@ storage/*.csv
 storage/*.parquet
 storage/*_manifesto*.json
 storage/_tmp_*
+storage/processed/cvm/
 *.zip
 *.CSV
 *.txt
